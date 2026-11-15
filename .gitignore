@@ -6,3 +6,6 @@ __pycache__/
 .pytest_cache/
 # runtime data
 *.db
+
+# local model files
+models/

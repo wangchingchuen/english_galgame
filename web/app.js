@@ -14,7 +14,7 @@ const el = {
   dialog: $('#dialog'), nameplate: $('#nameplate'), dlgText: $('#dlgText'), nextMark: $('#nextMark'),
   logBtn: $('#logBtn'), ttsBtn: $('#ttsBtn'), traceBtn: $('#traceBtn'),
   inputBar: $('#inputBar'), textIn: $('#textIn'), sendBtn: $('#sendBtn'), micBtn: $('#micBtn'), hint: $('#hint'),
-  title: $('#title'), providerSel: $('#providerSel'), startBtn: $('#startBtn'), connStatus: $('#connStatus'),
+  title: $('#title'), providerSel: $('#providerSel'), voiceSel: $('#voiceSel'), voicePreview: $('#voicePreview'), startBtn: $('#startBtn'), connStatus: $('#connStatus'),
   logOverlay: $('#logOverlay'), logList: $('#logList'),
   evaluating: $('#evaluating'), result: $('#result'), resultCard: $('#resultCard'),
   connBanner: $('#connBanner'), reconnectBtn: $('#reconnectBtn'), toasts: $('#toasts'),
@@ -38,6 +38,9 @@ const game = {
   tokTurn: 0,
   tokTotal: 0,
   tts: false,
+  ttsInfo: null,      // server-side neural TTS (Kokoro): { available, voices, default }
+  voice: null,
+  lineId: 0,
 };
 
 // ---------- art ----------
@@ -133,7 +136,11 @@ function handle(msg) {
     case 'clerk':
       game.waiting = false; updateInputState();
       logAdd('maya', msg.line);
-      enqueue({ kind: 'line', speaker: 'maya', text: msg.line || '', emotion: msg.emotion || 'neutral' });
+      if (msg.id) game.lineId = msg.id;
+      enqueue({ kind: 'line', speaker: 'maya', text: msg.line || '', emotion: msg.emotion || 'neutral', id: msg.id });
+      break;
+    case 'voice':
+      voicePlayer.add(msg);
       break;
     case 'usage':
       game.tokTurn = Number(msg.tokens) || 0;
@@ -193,7 +200,49 @@ function onInfo(msg) {
     startScene(game.provider);
   }
   game.reconnecting = false;
+  onTtsInfo(msg.tts);
 }
+
+function onTtsInfo(info) {
+  game.ttsInfo = info || null;
+  const sel = el.voiceSel;
+  sel.innerHTML = '';
+  if (info && info.available) {
+    for (const v of info.voices || []) {
+      const o = document.createElement('option');
+      o.value = v.id; o.textContent = v.label;
+      sel.appendChild(o);
+    }
+    let saved = null;
+    try { saved = localStorage.getItem('mcm_voice'); } catch {}
+    sel.value = (info.voices || []).some((v) => v.id === saved) ? saved : info.default;
+    game.voice = sel.value;
+    sel.disabled = false;
+    el.voicePreview.disabled = false;
+  } else {
+    sel.innerHTML = '<option value="">瀏覽器語音 Browser voice</option>';
+    sel.disabled = true;
+    el.voicePreview.disabled = true;
+    game.voice = null;
+  }
+}
+el.voiceSel.addEventListener('change', () => {
+  game.voice = el.voiceSel.value;
+  try { localStorage.setItem('mcm_voice', game.voice); } catch {}
+  send({ type: 'voice', on: game.tts, voice: game.voice });
+});
+el.voicePreview.addEventListener('click', async () => {
+  if (!voicePlayer.ensure()) return;
+  const btn = el.voicePreview;
+  btn.disabled = true; btn.textContent = '生成中…';
+  try {
+    const r = await fetch(`/tts/preview?voice=${encodeURIComponent(el.voiceSel.value)}`);
+    const { urls } = await r.json();
+    voicePlayer.reset(-1);
+    urls.forEach((url, seq) => voicePlayer.add({ id: -1, seq, url }, true));
+  } catch (e) { toast('試聽失敗 Preview failed'); }
+  btn.disabled = false; btn.textContent = '▶ 試聽';
+});
 
 // ---------- HUD ----------
 function renderState(s) {
@@ -372,9 +421,9 @@ function pickVoice() {
   const fem = /(female|samantha|zira|aria|jenny|ava|allison|susan|emma|michelle|google us english)/i;
   voice = vs.find((v) => fem.test(v.name) && /natural|online|neural/i.test(v.name)) || vs.find((v) => fem.test(v.name)) || vs[0] || null;
 }
-if (!synth) el.ttsBtn.hidden = true;
-else { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
-try { game.tts = localStorage.getItem('mcm_tts') === '1'; } catch {}
+if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
+game.tts = true; // 預設開啟；玩家關掉過就記住
+try { if (localStorage.getItem('mcm_tts') === '0') game.tts = false; } catch {}
 function renderTtsBtn() {
   el.ttsBtn.textContent = game.tts ? '🔊 VOICE' : '🔇 VOICE';
   el.ttsBtn.setAttribute('aria-pressed', String(game.tts));
@@ -385,17 +434,104 @@ el.ttsBtn.addEventListener('click', (e) => {
   game.tts = !game.tts;
   try { localStorage.setItem('mcm_tts', game.tts ? '1' : '0'); } catch {}
   renderTtsBtn();
-  if (!game.tts) stopSpeech();
+  if (game.tts) voicePlayer.ensure();
+  else stopSpeech();
+  send({ type: 'voice', on: game.tts, voice: game.voice });
 });
+// 有 server 的神經網路語音就用它；沒有才用瀏覽器內建語音
+const serverVoice = () => game.tts && !!(game.ttsInfo && game.ttsInfo.available);
 function speak(text) {
-  if (!game.tts || !synth || !text) return;
+  if (!game.tts || serverVoice()) return;
+  browserSpeak(text);
+}
+function browserSpeak(text) {
+  if (!synth || !text) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
   if (voice) u.voice = voice;
   u.rate = 1.0; u.pitch = 1.1;
   synth.speak(u);
 }
-function stopSpeech() { try { synth && synth.cancel(); } catch {} }
+function stopSpeech() { try { synth && synth.cancel(); } catch {} voicePlayer.stop(); }
+
+// ---------- neural voice player: 逐句排隊播放 + 用音量驅動嘴型 ----------
+const voicePlayer = {
+  ctx: null, analyser: null, nextAt: 0, sources: [], lineId: 0, expect: 0, pending: new Map(), raf: 0, lastFlip: 0,
+  ensure() {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    if (!this.ctx) {
+      this.ctx = new C();
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 1024;
+      this.analyser.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  reset(id) {
+    this.stopSources();
+    this.lineId = id; this.expect = 0; this.pending.clear(); this.nextAt = 0;
+  },
+  async add(msg, force = false) {
+    if ((!game.tts && !force) || !this.ensure()) return;
+    if (msg.id !== this.lineId) {
+      if (msg.id > 0 && msg.id < this.lineId) return; // 舊台詞的語音，玩家已經往下了
+      this.reset(msg.id);
+    }
+    let item = { text: msg.text };
+    if (msg.url) {
+      try {
+        const buf = await (await fetch(msg.url)).arrayBuffer();
+        item = { audio: await this.ctx.decodeAudioData(buf) };
+      } catch (e) { console.warn('voice fetch failed', e); }
+    }
+    if (msg.id !== this.lineId) return;
+    this.pending.set(msg.seq, item);
+    while (this.pending.has(this.expect)) {
+      const it = this.pending.get(this.expect);
+      this.pending.delete(this.expect++);
+      if (it.audio) this.play(it.audio);
+      else if (it.text) browserSpeak(it.text);
+    }
+  },
+  play(buffer) {
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(this.analyser);
+    const t = Math.max(this.ctx.currentTime + 0.03, this.nextAt);
+    src.start(t);
+    this.nextAt = t + buffer.duration;
+    this.sources.push(src);
+    src.onended = () => { this.sources = this.sources.filter((x) => x !== src); };
+    this.lip();
+  },
+  lip() {
+    if (this.raf) return;
+    const data = new Float32Array(this.analyser.fftSize);
+    const loop = (now) => {
+      this.analyser.getFloatTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+      const rms = Math.sqrt(sum / data.length);
+      const open = el.maya.classList.contains('talk');
+      // 有聲音就張嘴；加一點遲滯和最短間隔，避免嘴巴抖動
+      if (now - this.lastFlip > 70 && ((rms > 0.045 && !open) || (rms < 0.02 && open))) {
+        el.maya.classList.toggle('talk');
+        this.lastFlip = now;
+      }
+      if (this.sources.length || this.ctx.currentTime < this.nextAt) this.raf = requestAnimationFrame(loop);
+      else { this.raf = 0; el.maya.classList.remove('talk'); }
+    };
+    this.raf = requestAnimationFrame(loop);
+  },
+  stopSources() {
+    for (const s of this.sources) { try { s.stop(); } catch {} }
+    this.sources = [];
+    this.nextAt = 0;
+  },
+  stop() { this.stopSources(); this.pending.clear(); },
+};
 
 // ---------- dialogue: typewriter + queue ----------
 const CPS = 30;
@@ -426,14 +562,14 @@ function typeLine(who, text, cps = CPS) {
     const chars = Array.from(text);
     let done = false, raf = 0;
     const t0 = performance.now();
-    if (who === 'maya') startMouth();
+    if (who === 'maya' && !serverVoice()) startMouth();
     const finish = () => {
       if (done) return;
       done = true;
       cancelAnimationFrame(raf);
       el.dlgText.textContent = text;
       el.dlgText.scrollTop = el.dlgText.scrollHeight;
-      stopMouth();
+      if (!serverVoice()) stopMouth();
       el.nextMark.hidden = false;
       typing = null;
       resolve();
@@ -586,11 +722,12 @@ function updateTok() { el.tokInfo.textContent = `tokens · turn ${game.tokTurn} 
 el.startBtn.addEventListener('click', () => {
   const id = el.providerSel.value;
   if (!id) return;
+  if (game.tts) voicePlayer.ensure(); // 瀏覽器規定要在點擊時才能開始播放聲音
   startScene(id);
 });
 
 function startScene(providerId) {
-  if (!send({ type: 'start', provider: providerId })) return;
+  if (!send({ type: 'start', provider: providerId, voice_on: game.tts, voice: game.voice })) return;
   game.provider = providerId;
   game.inGame = true;
   game.waiting = true;

@@ -1,18 +1,34 @@
 """網頁版：python server.py，然後打開 http://localhost:8000
 
 每個瀏覽器分頁一條 WebSocket、一場獨立的遊戲（各自的記憶體資料庫）。
+Maya 每說一句話，server 就在背景逐句生成語音，生好一句就通知畫面播放。
 """
+import asyncio
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from ai import models
+from ai import models, skills
 from ai.session import Scene
+from ai.tts import TTS, split_sentences
 
 WEB = Path(__file__).with_name("web")
-app = FastAPI(title="Study Abroad Galgame")
+tts = TTS()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    meta = skills.load("supermarket").meta  # 固定台詞先生成，開場白不用等
+    lines = [(meta["greeting"], meta.get("greeting_emotion", "happy")), (meta["language_refusal"], "confused")]
+    threading.Thread(target=tts.warm, args=(lines,), daemon=True).start()
+    yield
+
+
+app = FastAPI(title="Study Abroad Galgame", lifespan=lifespan)
 
 
 @app.get("/")
@@ -20,37 +36,112 @@ def index():
     return FileResponse(WEB / "index.html")
 
 
+@app.get("/tts/{key}.wav")
+def tts_audio(key: str):
+    data = tts.get(key)
+    if data is None:
+        raise HTTPException(404, "not generated")
+    return Response(data, media_type="audio/wav", headers={"Cache-Control": "max-age=86400"})
+
+
+@app.get("/tts/preview")
+async def tts_preview(voice: str | None = None):
+    """標題畫面的試聽：用開場白生成這個聲音，回傳每句的音檔網址。"""
+    if not tts.available:
+        raise HTTPException(503, "TTS not available")
+    meta = skills.load("supermarket").meta
+    urls = []
+    for s in split_sentences(meta["greeting"])[:2]:  # 前兩句就夠聽出差別，等待時間少一半
+        key, _ = await asyncio.to_thread(tts.synth, s, voice, meta.get("greeting_emotion", "happy"))
+        urls.append(f"/tts/{key}.wav")
+    return {"urls": urls}
+
+
+class Connection:
+    """一條 WebSocket 的狀態：送訊息要排隊（語音任務和對話會同時送），語音一次只做最新的一句。"""
+
+    def __init__(self, ws: WebSocket):
+        self.ws = ws
+        self.lock = asyncio.Lock()
+        self.voice_on = False
+        self.voice = None
+        self.line_id = 0
+        self.voice_task: asyncio.Task | None = None
+
+    async def send(self, ev: dict):
+        async with self.lock:
+            await self.ws.send_json(ev)
+
+    async def emit(self, ev: dict):
+        if ev.get("type") == "clerk":
+            self.line_id += 1
+            ev = {**ev, "id": self.line_id}
+            await self.send(ev)
+            self.speak(ev)
+        else:
+            await self.send(ev)
+
+    def speak(self, ev: dict):
+        if self.voice_task and not self.voice_task.done():
+            self.voice_task.cancel()  # 玩家已經往下講了，舊台詞的語音不用做完
+        if self.voice_on and tts.available:
+            self.voice_task = asyncio.create_task(self._voice(ev))
+
+    async def _voice(self, ev: dict):
+        sentences = split_sentences(ev["line"])
+        for i, s in enumerate(sentences):
+            try:
+                key, _ = await asyncio.to_thread(tts.synth, s, self.voice, ev.get("emotion", "neutral"))
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:  # 生成失敗 → 畫面改用瀏覽器語音念這句
+                await self.send({"type": "voice", "id": ev["id"], "seq": i, "error": str(e)[:200], "text": s,
+                                 "last": i == len(sentences) - 1})
+                continue
+            await self.send({"type": "voice", "id": ev["id"], "seq": i, "url": f"/tts/{key}.wav",
+                             "last": i == len(sentences) - 1})
+
+
 @app.websocket("/ws")
 async def play(ws: WebSocket):
     await ws.accept()
-    await ws.send_json(models.info())
+    conn = Connection(ws)
+    await conn.send({**models.info(), "tts": tts.info()})
     scene: Scene | None = None
     try:
         while True:
             msg = await ws.receive_json()
             kind = msg.get("type")
             try:
-                if kind == "start":
+                if kind == "voice":  # 畫面上開關語音、換聲音
+                    conn.voice_on = bool(msg.get("on"))
+                    conn.voice = msg.get("voice") or conn.voice
+                elif kind == "start":
+                    conn.voice_on = bool(msg.get("voice_on", conn.voice_on))
+                    conn.voice = msg.get("voice") or conn.voice
                     scene = Scene(msg.get("provider"))
-                    await ws.send_json(scene.state())
-                    await ws.send_json(scene.greeting())
+                    await conn.send(scene.state())
+                    await conn.emit(scene.greeting())
                 elif scene is None:
-                    await ws.send_json({"type": "error", "message": "請先按 Start 開始遊戲"})
+                    await conn.send({"type": "error", "message": "請先按 Start 開始遊戲"})
                 elif kind == "say" and (text := str(msg.get("text", "")).strip()[:500]):
                     if scene.ctx.checked_out:
-                        await ws.send_json({"type": "scene_over"})
+                        await conn.send({"type": "scene_over"})
                         continue
                     async for ev in scene.turn(text):
-                        await ws.send_json(ev)
+                        await conn.emit(ev)
                 elif kind == "end":
-                    await ws.send_json({"type": "evaluating"})
-                    await ws.send_json(await scene.finish())
+                    await conn.send({"type": "evaluating"})
+                    await conn.send(await scene.finish())
             except WebSocketDisconnect:
                 raise
             except Exception as e:  # 網路斷線、額度用完時不讓整場遊戲當掉
-                await ws.send_json({"type": "error", "message": f"{type(e).__name__}: {str(e)[:300]}"})
+                await conn.send({"type": "error", "message": f"{type(e).__name__}: {str(e)[:300]}"})
     except WebSocketDisconnect:
         pass
+    finally:
+        if conn.voice_task:
+            conn.voice_task.cancel()
 
 
 app.mount("/", StaticFiles(directory=WEB), name="web")

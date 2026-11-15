@@ -327,6 +327,8 @@ button:disabled { cursor: not-allowed; }
 .subtitle { margin: 0.4em 0 0.8em; font-size: 1.25em; font-weight: 700; letter-spacing: 0.25em; color: var(--ink-soft); }
 .howto { list-style: none; padding: 0.7em 1em; margin: 0 auto 1em; text-align: left; background: rgba(255,255,255,0.6); border-radius: 14px; border: 1.5px dashed #e0bf95; display: grid; gap: 0.3em; max-width: 34em; }
 .provider { display: flex; gap: 0.7em; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 0.9em; flex-wrap: wrap; }
+.btn-preview { font-size: 0.85em; padding: 0.35em 0.9em; border-radius: 10px; border: 2px solid #e0bf95; background: #fff8ee; color: var(--ink); font-weight: 800; cursor: pointer; }
+.btn-preview:disabled { opacity: 0.55; cursor: default; }
 .provider select { font-size: 1em; padding: 0.35em 0.8em; border-radius: 10px; border: 2px solid #e0bf95; background: #fff; color: var(--ink); font-weight: 700; max-width: 100%; }
 .btn-start { font-size: 1.4em; padding: 0.45em 2.4em; }
 .conn-status { margin: 0.7em 0 0; font-size: 0.85em; color: var(--ink-soft); min-height: 1.2em; }
