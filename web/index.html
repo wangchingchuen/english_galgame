@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Study Abroad: Maple Corner Market</title>
+  <title>Study Abroad: Campus Life</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <main id="stage" aria-label="Maple Corner Market">
+  <main id="stage" aria-label="Study Abroad">
     <div id="bg" class="layer"></div>
     <div id="maya" class="layer"></div>
     <div id="counter" class="layer"></div>
@@ -21,21 +21,33 @@
     <aside id="hud" class="panel">
       <button id="hudToggle" class="hud-toggle" type="button" aria-expanded="true" title="收合 / 展開">📋</button>
       <div class="hud-body">
+        <p id="hudGoal" class="hud-goal" hidden></p>
+        <p id="hudSummary" class="hud-summary"></p>
         <section class="hud-sec">
-          <h2>購物清單 <span class="en">Shopping list</span></h2>
-          <ul id="shopList" class="shop-list"></ul>
+          <h2 id="objTitle">目標 <span class="en">Goals</span></h2>
+          <ul id="objList" class="shop-list"></ul>
         </section>
-        <section class="hud-sec money-row">
+        <section id="walletRow" class="hud-sec money-row" hidden>
           <span class="money-label">💵 錢包 <span class="en">Wallet</span></span>
           <span id="money" class="money">$0.00</span>
         </section>
-        <section class="hud-sec">
-          <h2>🛒 購物車 <span class="en">Cart</span> <span id="paidBadge" class="badge" hidden>已結帳 Paid</span></h2>
-          <table class="cart"><tbody id="cartBody"></tbody></table>
-          <div class="cart-total"><span>合計 Total</span><span id="cartTotal">$0.00</span></div>
+        <section id="panelSec" class="hud-sec" hidden>
+          <h2 id="panelTitle"></h2>
+          <table class="cart"><tbody id="panelBody"></tbody></table>
+          <div id="panelTotalRow" class="cart-total"><span>合計 Total</span><span id="panelTotal"></span></div>
         </section>
-        <button id="endBtn" class="btn btn-end" type="button">🚪 離開超市 <span class="en">End scene</span></button>
+        <button id="handoutBtn" class="btn btn-handout" type="button" hidden>📄 講義 <span class="en">Handout</span></button>
+        <button id="endBtn" class="btn btn-end" type="button">🚪 離開 <span class="en">End scene</span></button>
       </div>
+    </aside>
+
+    <!-- Handout (stays open while typing) -->
+    <aside id="handout" class="panel handout" hidden aria-label="Handout">
+      <header class="handout-head">
+        <strong id="handoutTitle">📄 講義 Handout</strong>
+        <button id="handoutClose" class="mini" type="button" title="關閉 Close">✕</button>
+      </header>
+      <div id="handoutBody" class="handout-body"></div>
     </aside>
 
     <!-- Trace / dev panel -->
@@ -51,45 +63,69 @@
 
     <!-- Dialogue -->
     <section id="dialog" class="dialog" aria-live="polite">
-      <div id="nameplate" class="nameplate maya">Maya</div>
+      <div id="nameplate" class="nameplate maya"></div>
       <div id="dlgText" class="dlg-text"></div>
       <div id="nextMark" class="next-mark" hidden>▼</div>
       <nav class="quick-menu">
+        <button id="qmHandout" type="button" title="講義 Handout" aria-pressed="false" hidden>📄<span class="qm-txt"> 講義</span></button>
         <button id="logBtn" type="button" title="對話紀錄 Backlog">LOG</button>
-        <button id="ttsBtn" type="button" title="語音朗讀 Voice" aria-pressed="false">🔇 VOICE</button>
+        <button id="ttsBtn" type="button" title="語音朗讀 Voice" aria-pressed="false">🔇<span class="qm-txt"> VOICE</span></button>
         <button id="traceBtn" type="button" title="開發者面板 Trace (`)">🛠</button>
       </nav>
     </section>
 
     <form id="inputBar" class="input-bar" autocomplete="off">
       <button id="micBtn" class="btn-round mic" type="button" title="按住說話 Hold to talk">🎤</button>
-      <input id="textIn" type="text" placeholder="用英文跟 Maya 說話… Say something in English" maxlength="400" enterkeyhint="send">
+      <input id="textIn" type="text" placeholder="用英文說話… Say something in English" maxlength="400" enterkeyhint="send">
       <button id="sendBtn" class="btn btn-send" type="submit">Send ➤</button>
     </form>
-    <div id="hint" class="hint" hidden>按「離開超市」看結果 <span class="en">Press “End scene” to see your results</span></div>
+    <div id="hint" class="hint" hidden></div>
 
     <!-- Title -->
     <section id="title" class="screen title-screen">
       <div class="title-card">
         <div id="titleLeaf" class="title-leaf"></div>
-        <h1>Study Abroad<span>Maple Corner Market</span></h1>
-        <p class="subtitle">留學生活｜超市篇</p>
+        <h1>Study Abroad<span>Campus Life</span></h1>
+        <p class="subtitle">留學生活</p>
         <ul class="howto">
-          <li>🗣️ 用<b>英文</b>和店員 Maya 對話 — <span class="en">talk in English</span></li>
-          <li>📝 買齊<b>購物清單</b>上的所有東西 — <span class="en">buy everything on the list</span></li>
-          <li>💵 不要超出<b>預算</b>，最後記得結帳 — <span class="en">stay within budget &amp; check out</span></li>
+          <li>🗣️ 用<b>英文</b>和店員、教授對話 — <span class="en">talk in English with the people you meet</span></li>
+          <li>🗓️ 每天選擇要去哪裡，注意<b>體力</b>和<b>錢包</b> — <span class="en">plan your day, watch energy &amp; money</span></li>
+          <li>🎓 買東西、上課回答問題、學新單字 — <span class="en">shop, answer in class, learn new words</span></li>
         </ul>
         <label class="provider">
           <span>模型 Model</span>
           <select id="providerSel" disabled><option>連線中… Connecting</option></select>
         </label>
         <label class="provider">
-          <span>聲音 Voice</span>
+          <span>Maya 的聲音 Voice</span>
           <select id="voiceSel" disabled><option>連線中… Connecting</option></select>
           <button id="voicePreview" class="btn btn-preview" type="button" disabled>▶ 試聽</button>
         </label>
         <button id="startBtn" class="btn btn-start" type="button" disabled>Start ▶</button>
         <p id="connStatus" class="conn-status">連線中… Connecting</p>
+      </div>
+    </section>
+
+    <!-- Campus menu -->
+    <section id="menu" class="screen title-screen" hidden>
+      <div class="campus-card">
+        <header class="campus-head">
+          <div id="menuLeaf" class="campus-leaf"></div>
+          <div>
+            <h1 id="menuDay">Week 1 · Day 1</h1>
+            <p class="campus-sub">校園 <span class="en">Campus</span> — 今天要去哪裡？ <span class="en">Where to today?</span></p>
+          </div>
+        </header>
+        <div class="campus-grid">
+          <aside id="profileBox" class="rbox profile"></aside>
+          <div>
+            <div id="sceneCards" class="scene-cards"></div>
+            <div class="campus-actions">
+              <button id="endDayBtn" class="btn btn-night" type="button">結束今天 <span class="en">End day</span> 🌙</button>
+              <button id="newGameBtn" class="btn btn-ghost" type="button">新遊戲 <span class="en">New game</span></button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

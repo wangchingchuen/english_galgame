@@ -1,20 +1,37 @@
-// app.js — game client for "Study Abroad: Maple Corner Market"
-import { renderMaya, renderBackground, renderCounter, leafIcon } from './art.js';
+// app.js — game client for "Study Abroad" (campus menu + supermarket / classroom scenes)
+import { renderNpc, renderBackground, renderCounter, leafIcon } from './art.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => `$${(Number(n) || 0).toFixed(2)}`;
+const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n)}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+/** "離開超市 End scene" → ["離開超市", "End scene"]; pure English → ["", "End scene"]. */
+function splitLabel(label) {
+  const s = String(label ?? '').trim();
+  const m = s.match(/^(.*?[^\x00-\x7f][^A-Za-z]*?)\s+([A-Za-z].*)$/);
+  return m ? [m[1].trim(), m[2].trim()] : (/[^\x00-\x7f]/.test(s) ? [s, ''] : ['', s]);
+}
+const labelHtml = (label) => { const [zh, en] = splitLabel(label); return zh && en ? `${esc(zh)} <span class="en">${esc(en)}</span>` : esc(zh || en); };
 
 const el = {
   bg: $('#bg'), maya: $('#maya'), counter: $('#counter'),
-  hud: $('#hud'), hudToggle: $('#hudToggle'), shopList: $('#shopList'), money: $('#money'),
-  cartBody: $('#cartBody'), cartTotal: $('#cartTotal'), paidBadge: $('#paidBadge'), endBtn: $('#endBtn'),
+  hud: $('#hud'), hudToggle: $('#hudToggle'), hudGoal: $('#hudGoal'), hudSummary: $('#hudSummary'),
+  objTitle: $('#objTitle'), objList: $('#objList'), walletRow: $('#walletRow'), money: $('#money'),
+  panelSec: $('#panelSec'), panelTitle: $('#panelTitle'), panelBody: $('#panelBody'), panelTotalRow: $('#panelTotalRow'), panelTotal: $('#panelTotal'),
+  handoutBtn: $('#handoutBtn'), endBtn: $('#endBtn'),
+  handout: $('#handout'), handoutTitle: $('#handoutTitle'), handoutBody: $('#handoutBody'), qmHandout: $('#qmHandout'),
   trace: $('#trace'), traceList: $('#traceList'), tokInfo: $('#tokInfo'),
   dialog: $('#dialog'), nameplate: $('#nameplate'), dlgText: $('#dlgText'), nextMark: $('#nextMark'),
   logBtn: $('#logBtn'), ttsBtn: $('#ttsBtn'), traceBtn: $('#traceBtn'),
   inputBar: $('#inputBar'), textIn: $('#textIn'), sendBtn: $('#sendBtn'), micBtn: $('#micBtn'), hint: $('#hint'),
   title: $('#title'), providerSel: $('#providerSel'), voiceSel: $('#voiceSel'), voicePreview: $('#voicePreview'), startBtn: $('#startBtn'), connStatus: $('#connStatus'),
+  menu: $('#menu'), menuDay: $('#menuDay'), profileBox: $('#profileBox'), sceneCards: $('#sceneCards'), endDayBtn: $('#endDayBtn'), newGameBtn: $('#newGameBtn'),
   logOverlay: $('#logOverlay'), logList: $('#logList'),
   evaluating: $('#evaluating'), result: $('#result'), resultCard: $('#resultCard'),
   connBanner: $('#connBanner'), reconnectBtn: $('#reconnectBtn'), toasts: $('#toasts'),
@@ -24,15 +41,26 @@ const game = {
   ws: null,
   connected: false,
   providers: [],
-  provider: null,
+  provider: store.get('mcm_provider'),
+  started: false,     // left the title screen (menu has been requested at least once)
+  scenes: [],         // from the last `menu`
+  lastDay: null,
+  sceneId: 'supermarket',
+  scene: null,        // last `scene` message
+  npcName: 'Maya',
+  artScene: null,     // scene currently drawn
+  awaitingScene: false,
   inGame: false,
-  waiting: false,     // waiting for Maya's reply
+  waiting: false,     // waiting for the NPC's reply
   sceneOver: false,
+  finished: false,
   ending: false,      // "end" sent
   resultShown: false,
   emotion: 'neutral',
   money: null,
-  cartNames: new Set(),
+  panelRows: new Set(),
+  objTitle: '',
+  handout: null,
   backlog: [],
   turn: 0,
   tokTurn: 0,
@@ -44,16 +72,25 @@ const game = {
 };
 
 // ---------- art ----------
-el.bg.innerHTML = renderBackground();
-el.counter.innerHTML = renderCounter();
 $('#titleLeaf').innerHTML = leafIcon(64);
-setEmotion('neutral', false);
+$('#menuLeaf').innerHTML = leafIcon(52);
+setScene('supermarket');
+
+function setScene(id) {
+  if (id === game.artScene) return;
+  game.artScene = id;
+  el.bg.innerHTML = renderBackground(id);
+  el.counter.innerHTML = renderCounter(id);
+  el.maya.dataset.scene = id;
+  game.emotion = null;
+  setEmotion('neutral', false);
+}
 
 function setEmotion(emotion, bounce = true) {
   const changed = emotion !== game.emotion || !el.maya.firstChild;
   game.emotion = emotion;
   if (!changed) return;
-  renderMaya(emotion, el.maya);
+  renderNpc(game.artScene, emotion, el.maya);
   if (bounce) {
     el.maya.classList.remove('bounce');
     void el.maya.offsetWidth; // restart animation
@@ -84,6 +121,7 @@ function connect() {
     game.connected = true;
     el.connBanner.hidden = true;
     el.connStatus.textContent = '已連線 Connected';
+    updateMenuButtons();
   };
   ws.onmessage = (ev) => {
     let msg;
@@ -104,6 +142,7 @@ function onClosed() {
   if (wasConnected) toast('連線中斷 Connection lost', 'err');
   if (game.waiting) { game.waiting = false; hideThinking(); }
   updateInputState();
+  updateMenuButtons();
 }
 
 function send(obj) {
@@ -122,6 +161,8 @@ el.reconnectBtn.addEventListener('click', () => { game.reconnecting = true; conn
 function handle(msg) {
   switch (msg.type) {
     case 'info': onInfo(msg); break;
+    case 'menu': showMenu(msg); break;
+    case 'scene': onScene(msg); break;
     case 'state': renderState(msg); break;
     case 'thinking':
       game.waiting = true; updateInputState();
@@ -133,12 +174,14 @@ function handle(msg) {
     case 'guardrail':
       traceAdd('guard', msg);
       break;
-    case 'clerk':
+    case 'clerk': {
       game.waiting = false; updateInputState();
-      logAdd('maya', msg.line);
+      const name = msg.speaker || game.npcName;
+      logAdd('npc', msg.line, name);
       if (msg.id) game.lineId = msg.id;
-      enqueue({ kind: 'line', speaker: 'maya', text: msg.line || '', emotion: msg.emotion || 'neutral', id: msg.id });
+      enqueue({ kind: 'line', speaker: 'npc', name, text: msg.line || '', emotion: msg.emotion || 'neutral', id: msg.id });
       break;
+    }
     case 'voice':
       voicePlayer.add(msg);
       break;
@@ -153,16 +196,18 @@ function handle(msg) {
       traceAdd('err', msg);
       if (game.waiting) { game.waiting = false; hideThinking(true); }
       if (game.ending && !game.resultShown) { game.ending = false; el.evaluating.hidden = true; }
+      if (game.awaitingScene) { game.awaitingScene = false; send({ type: 'menu' }); } // start was refused
       updateInputState();
       break;
     case 'scene_over':
       game.sceneOver = true; game.waiting = false;
-      logAdd('sys', '結帳完成！Checkout complete.');
+      logAdd('sys', game.sceneId === 'supermarket' ? '結帳完成！Checkout complete.' : '目標完成！All done.');
       updateInputState();
       break;
     case 'evaluating':
       game.waiting = false;
       el.evaluating.hidden = false;
+      closeHandout();
       updateInputState();
       break;
     case 'result':
@@ -189,19 +234,24 @@ function onInfo(msg) {
   const want = game.providers.find((p) => p.id === prev && p.available !== false)
     || game.providers.find((p) => p.id === msg.default && p.available !== false)
     || game.providers.find((p) => p.available !== false);
-  if (want) sel.value = want.id;
+  if (want) { sel.value = want.id; game.provider = want.id; }
   sel.disabled = !game.providers.length;
   el.startBtn.disabled = !want;
   el.connStatus.textContent = want ? '已連線 Connected — 準備好了嗎？' : '沒有可用的模型 No model available';
+  onTtsInfo(msg.tts);
 
-  // Reconnected mid-game: the server session is per-connection, so restart the scene.
-  if (game.reconnecting && game.inGame && !game.resultShown && game.provider) {
-    toast('已重新連線，場景重新開始 Reconnected — scene restarted');
-    startScene(game.provider);
+  // Reconnected after leaving the title: the server session is per-connection, so go back to campus.
+  if (game.reconnecting && game.started) {
+    toast('已重新連線，回到校園 Reconnected — back to campus');
+    send({ type: 'menu' });
   }
   game.reconnecting = false;
-  onTtsInfo(msg.tts);
 }
+
+el.providerSel.addEventListener('change', () => {
+  game.provider = el.providerSel.value;
+  store.set('mcm_provider', game.provider);
+});
 
 function onTtsInfo(info) {
   game.ttsInfo = info || null;
@@ -213,8 +263,7 @@ function onTtsInfo(info) {
       o.value = v.id; o.textContent = v.label;
       sel.appendChild(o);
     }
-    let saved = null;
-    try { saved = localStorage.getItem('mcm_voice'); } catch {}
+    const saved = store.get('mcm_voice');
     sel.value = (info.voices || []).some((v) => v.id === saved) ? saved : info.default;
     game.voice = sel.value;
     sel.disabled = false;
@@ -228,8 +277,8 @@ function onTtsInfo(info) {
 }
 el.voiceSel.addEventListener('change', () => {
   game.voice = el.voiceSel.value;
-  try { localStorage.setItem('mcm_voice', game.voice); } catch {}
-  send({ type: 'voice', on: game.tts, voice: game.voice });
+  store.set('mcm_voice', game.voice);
+  if (game.inGame) send({ type: 'voice', on: game.tts, voice: game.voice });
 });
 el.voicePreview.addEventListener('click', async () => {
   if (!voicePlayer.ensure()) return;
@@ -244,29 +293,193 @@ el.voicePreview.addEventListener('click', async () => {
   btn.disabled = false; btn.textContent = '▶ 試聽';
 });
 
+// ---------- campus menu ----------
+const STAT_LABELS = { fluency: ['流暢度', 'Fluency'], politeness: ['禮貌', 'Politeness'], accuracy: ['正確性', 'Accuracy'] };
+
+function hearts(n) {
+  const v = Number(n) || 0;
+  if (v < 0) return `<span class="hearts neg" title="${v}">💔 ${signed(v)}</span>`;
+  const k = Math.min(5, v);
+  return `<span class="hearts" title="${v}"><span class="on">${'♥'.repeat(k)}</span><span class="off">${'♥'.repeat(5 - k)}</span>${v > 5 ? ` <small>${v}</small>` : ''}</span>`;
+}
+
+function renderProfile(p) {
+  const energy = Number(p.energy) || 0, maxE = Number(p.max_energy) || 100;
+  const pct = Math.max(0, Math.min(100, (energy / maxE) * 100));
+  const eng = p.english || {};
+  const stats = Object.keys(STAT_LABELS).map((k) => {
+    const v = Math.round(Number(eng[k]) || 0);
+    return `<div class="stat ${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}"><b>${signed(v)}</b><span>${STAT_LABELS[k][0]}<br><span class="en">${STAT_LABELS[k][1]}</span></span></div>`;
+  }).join('');
+  const rel = Object.entries(p.relationships || {});
+  const relHtml = rel.length
+    ? rel.map(([name, v]) => `<li><span>${esc(name)}</span>${hearts(v)}</li>`).join('')
+    : '<li class="muted">—</li>';
+  const grades = Object.entries(p.grades || {}).filter(([, arr]) => Array.isArray(arr) ? arr.length : arr != null);
+  const gradeHtml = grades.length
+    ? grades.map(([cls, arr]) => {
+      const list = (Array.isArray(arr) ? arr : [arr]).map(Number).filter((x) => !Number.isNaN(x));
+      const latest = list[list.length - 1];
+      const avg = list.reduce((a, b) => a + b, 0) / list.length;
+      return `<li><span>${esc(cls)}</span><span><b>${Math.round(latest)}%</b> <small class="muted">avg ${Math.round(avg)}%</small></span></li>`;
+    }).join('')
+    : '<li class="muted">還沒有成績 <span class="en">No grades yet</span></li>';
+  const vocab = Array.isArray(p.vocab) ? p.vocab.slice(-8) : [];
+  const vocabHtml = vocab.length
+    ? `<div class="chips">${vocab.map((w) => `<span class="chip">${esc(w)}</span>`).join('')}</div>`
+    : '<p class="muted">還沒有新單字 <span class="en">No words yet</span></p>';
+  el.profileBox.innerHTML = `
+    <div class="pf-top">
+      <div class="pf-money">💵 <b>${money(p.money)}</b></div>
+      <div class="pf-energy" title="${energy}/${maxE}">
+        <span>⚡ 體力 <span class="en">Energy</span></span>
+        <div class="ebar ${pct < 25 ? 'low' : ''}"><i style="width:${pct}%"></i></div>
+        <b>${energy}/${maxE}</b>
+      </div>
+    </div>
+    <h3>🗣️ 英文能力 <span class="en">English</span></h3>
+    <div class="stats">${stats}</div>
+    <h3>💞 關係 <span class="en">Relationships</span></h3>
+    <ul class="pf-list">${relHtml}</ul>
+    <h3>🎓 成績 <span class="en">Grades</span></h3>
+    <ul class="pf-list">${gradeHtml}</ul>
+    <h3>📚 最近單字 <span class="en">Recent words</span></h3>
+    ${vocabHtml}`;
+}
+
+function renderSceneCards(scenes) {
+  el.sceneCards.innerHTML = scenes.map((s) => {
+    const ok = s.available !== false;
+    return `<button class="scene-card${ok ? '' : ' locked'}" type="button" data-id="${esc(s.id)}" ${ok ? '' : 'disabled'}>
+      <span class="sc-icon">${esc(s.icon || '📍')}</span>
+      <span class="sc-main">
+        <b>${esc(s.title)}</b>
+        <small>${esc(s.subtitle || '')}${s.npc ? ` · 👤 ${esc(s.npc)}` : ''}</small>
+        ${!ok && s.reason ? `<em class="sc-reason">🔒 ${esc(s.reason)}</em>` : ''}
+      </span>
+      <span class="sc-cost">⚡ ${esc(s.energy_cost ?? 0)}</span>
+    </button>`;
+  }).join('') || '<p class="muted">沒有可去的地方 Nowhere to go</p>';
+}
+el.sceneCards.addEventListener('click', (e) => {
+  const card = e.target.closest('.scene-card');
+  if (!card || card.disabled) return;
+  startScene(card.dataset.id);
+});
+
+function showMenu(m) {
+  game.started = true;
+  game.inGame = false;
+  game.resultShown = false;
+  game.ending = false;
+  game.waiting = false;
+  game.awaitingScene = false;
+  resetDialog();
+  closeHandout();
+  el.title.hidden = true;
+  el.result.hidden = true;
+  el.evaluating.hidden = true;
+  el.menu.hidden = false;
+  const p = m.profile || {};
+  if (game.lastDay != null && p.day != null && p.day !== game.lastDay) toast(`🌅 新的一天 Week ${p.week ?? 1} · Day ${p.day}`);
+  game.lastDay = p.day ?? null;
+  game.scenes = Array.isArray(m.scenes) ? m.scenes : [];
+  el.menuDay.textContent = `Week ${p.week ?? 1} · Day ${p.day ?? 1}`;
+  renderProfile(p);
+  renderSceneCards(game.scenes);
+  updateMenuButtons();
+  updateInputState();
+}
+
+let newGameTimer = 0;
+function resetNewGameBtn() {
+  clearTimeout(newGameTimer);
+  el.newGameBtn.classList.remove('confirm');
+  el.newGameBtn.innerHTML = '新遊戲 <span class="en">New game</span>';
+}
+el.newGameBtn.addEventListener('click', () => {
+  if (!el.newGameBtn.classList.contains('confirm')) {
+    el.newGameBtn.classList.add('confirm');
+    el.newGameBtn.innerHTML = '確定重來？ <span class="en">Click again to reset</span>';
+    clearTimeout(newGameTimer);
+    newGameTimer = setTimeout(resetNewGameBtn, 3500);
+    return;
+  }
+  resetNewGameBtn();
+  if (send({ type: 'new_game' })) { game.lastDay = null; toast('🌱 新遊戲開始 New game started'); }
+});
+el.endDayBtn.addEventListener('click', () => { send({ type: 'end_day' }); });
+function updateMenuButtons() {
+  el.endDayBtn.disabled = !game.connected;
+  el.newGameBtn.disabled = !game.connected;
+}
+
+// ---------- scene ----------
+function endLabel() { return splitLabel((game.scene && game.scene.end_label) || '離開 End scene'); }
+function endIcon() { return game.sceneId === 'classroom' ? '🔔' : '🚪'; }
+
+function onScene(msg) {
+  game.awaitingScene = false;
+  game.scene = msg;
+  game.sceneId = msg.id || game.sceneId;
+  game.npcName = msg.npc || game.npcName;
+  setScene(game.sceneId);
+  document.title = `Study Abroad: ${msg.title || ''}`;
+  el.hudGoal.hidden = !msg.goal;
+  el.hudGoal.textContent = msg.goal ? `🎯 ${msg.goal}` : '';
+  if (msg.goal && el.hud.classList.contains('collapsed')) toast(`🎯 ${msg.goal}`, '', 3500); // HUD shows it otherwise
+  if (!thinkingShown) setSpeaker('npc', game.npcName);
+  else el.nameplate.textContent = game.npcName;
+  resetEndBtn();
+  updateInputState();
+}
+
 // ---------- HUD ----------
 function renderState(s) {
-  // shopping list
-  const list = Array.isArray(s.list) ? s.list : [];
-  el.shopList.innerHTML = list.map((it) => {
-    const need = Number(it.need) || 1;
-    const qty = need > 1 ? ` <span class="qty">×${need}${it.bought ? ` (${it.bought}/${need})` : ''}</span>` : '';
-    const cart = !it.done && it.in_cart > 0 ? `<span class="incart" title="在購物車 In cart">🛒${it.in_cart > 1 || need > 1 ? ` ${it.in_cart}` : ''}</span>` : '';
-    return `<li class="${it.done ? 'done' : ''}"><span class="cb">${it.done ? '✓' : ''}</span><span class="lbl">${esc(it.label)}</span>${qty}${cart}</li>`;
+  // objectives
+  const obj = s.objectives || {};
+  const items = Array.isArray(obj.items) ? obj.items : [];
+  game.objTitle = obj.title || '';
+  el.objTitle.innerHTML = labelHtml(obj.title || '目標 Goals');
+  el.objList.innerHTML = items.map((it) => {
+    const cls = [it.done ? 'done' : '', it.active && !it.done ? 'active' : ''].join(' ').trim();
+    return `<li class="${cls}"><span class="cb">${it.done ? '✓' : ''}</span><span class="lbl">${esc(it.label)}</span>${it.note ? `<span class="note">${esc(it.note)}</span>` : ''}</li>`;
   }).join('') || '<li class="lbl">—</li>';
+  const done = items.filter((i) => i.done).length;
+  const [objZh, objEn] = splitLabel(obj.title || '');
+  el.hudSummary.textContent = items.length ? `📋 ${objZh || objEn || ''} ${done}/${items.length}` : '';
 
-  // money
-  if (typeof s.money === 'number') animateMoney(s.money);
+  // wallet
+  const hasWallet = typeof s.wallet === 'number';
+  el.walletRow.hidden = !hasWallet;
+  el.hud.classList.toggle('has-wallet', hasWallet);
+  if (hasWallet) animateMoney(s.wallet);
+  else game.money = null;
 
-  // cart
-  const cart = Array.isArray(s.cart) ? s.cart : [];
-  const names = new Set(cart.map((c) => c.name));
-  el.cartBody.innerHTML = cart.length
-    ? cart.map((c) => `<tr class="${game.cartNames.has(c.name) ? '' : 'new'}"><td class="n">${esc(c.name)}${c.unit ? `<small>${esc(c.unit)} · ${money(c.price)}</small>` : ''}</td><td class="q">×${esc(c.qty)}</td><td class="p">${money(c.line_total)}</td></tr>`).join('')
-    : '<tr><td class="empty" colspan="3">購物車是空的 Cart is empty</td></tr>';
-  game.cartNames = names;
-  el.cartTotal.textContent = money(s.total);
-  el.paidBadge.hidden = !s.checked_out;
+  // side panel (e.g. cart)
+  const p = s.panel;
+  el.panelSec.hidden = !p;
+  if (p) {
+    const rows = Array.isArray(p.rows) ? p.rows : [];
+    el.panelTitle.innerHTML = labelHtml(p.title || '');
+    el.panelBody.innerHTML = rows.length
+      ? rows.map((r) => `<tr class="${game.panelRows.has(r.label) ? '' : 'new'}"><td class="n">${esc(r.label)}</td><td class="p">${esc(r.value ?? '')}</td></tr>`).join('')
+      : `<tr><td class="empty" colspan="2">${esc(p.empty || '—')}</td></tr>`;
+    game.panelRows = new Set(rows.map((r) => r.label));
+    el.panelTotalRow.hidden = p.total == null;
+    el.panelTotal.textContent = p.total ?? '';
+  } else {
+    game.panelRows = new Set();
+  }
+
+  // handout
+  game.handout = s.handout || null;
+  el.handoutBtn.hidden = !game.handout;
+  el.qmHandout.hidden = !game.handout;
+  if (!game.handout) closeHandout();
+  else if (!el.handout.hidden) renderHandout();
+
+  game.finished = !!s.finished;
 }
 
 let moneyAnim = 0;
@@ -295,13 +508,39 @@ el.hudToggle.addEventListener('click', () => {
 });
 if (matchMedia('(max-aspect-ratio: 1/1)').matches) el.hud.classList.add('collapsed');
 
+// ---------- handout ----------
+function renderHandout() {
+  const h = game.handout || {};
+  el.handoutTitle.textContent = `📄 ${h.title || '講義 Handout'}`;
+  const secs = Array.isArray(h.sections) ? h.sections : [];
+  el.handoutBody.innerHTML = secs.map((sec) => `<section><h3>${esc(sec.heading)}</h3><p>${esc(sec.text)}</p></section>`).join('') || '<p class="muted">—</p>';
+}
+function openHandout() {
+  if (!game.handout) return;
+  renderHandout();
+  el.handout.hidden = false;
+  el.handoutBtn.setAttribute('aria-pressed', 'true');
+  el.qmHandout.setAttribute('aria-pressed', 'true');
+  // keep the conversation going: give the input focus back on desktop
+  if (!el.textIn.disabled && matchMedia('(pointer: fine)').matches) el.textIn.focus();
+}
+function closeHandout() {
+  el.handout.hidden = true;
+  el.handoutBtn.setAttribute('aria-pressed', 'false');
+  el.qmHandout.setAttribute('aria-pressed', 'false');
+}
+const toggleHandout = (e) => { e.stopPropagation(); if (el.handout.hidden) openHandout(); else closeHandout(); };
+el.handoutBtn.addEventListener('click', toggleHandout);
+el.qmHandout.addEventListener('click', toggleHandout);
+$('#handoutClose').addEventListener('click', closeHandout);
+
 // ---------- End button (two-step confirm) ----------
 let endConfirmTimer = 0;
 el.endBtn.addEventListener('click', () => {
   if (!game.inGame || game.ending) return;
-  if (!game.sceneOver && !el.endBtn.classList.contains('confirm')) {
+  if (!game.sceneOver && !game.finished && !el.endBtn.classList.contains('confirm')) {
     el.endBtn.classList.add('confirm');
-    el.endBtn.innerHTML = '確定離開？ <span class="en">Click again to leave</span>';
+    el.endBtn.innerHTML = '確定結束？ <span class="en">Click again to leave</span>';
     clearTimeout(endConfirmTimer);
     endConfirmTimer = setTimeout(resetEndBtn, 3500);
     return;
@@ -316,19 +555,24 @@ el.endBtn.addEventListener('click', () => {
 function resetEndBtn() {
   clearTimeout(endConfirmTimer);
   el.endBtn.classList.remove('confirm');
-  el.endBtn.innerHTML = '🚪 離開超市 <span class="en">End scene</span>';
+  const [zh, en] = endLabel();
+  el.endBtn.innerHTML = `${endIcon()} ${esc(zh)} ${en ? `<span class="en">${esc(en)}</span>` : ''}`;
 }
 
 // ---------- input ----------
 function updateInputState() {
   const canTalk = game.inGame && game.connected && !game.sceneOver && !game.ending && !game.resultShown;
+  const [endZh, endEn] = endLabel();
+  const npc = game.npcName;
   el.textIn.disabled = !canTalk;
   el.sendBtn.disabled = !canTalk || game.waiting;
   el.micBtn.disabled = !canTalk || game.waiting;
   el.endBtn.disabled = !game.inGame || game.ending || game.resultShown;
-  el.hint.hidden = !(game.sceneOver && !game.ending && !game.resultShown);
+  el.hint.hidden = !(game.inGame && game.sceneOver && !game.ending && !game.resultShown);
+  el.hint.innerHTML = `按「${esc(endZh || endEn)}」看結果 <span class="en">Press “${esc(endEn || endZh)}” to see your results</span>`;
   el.endBtn.classList.toggle('glow', game.sceneOver && !game.ending);
-  el.textIn.placeholder = game.sceneOver ? '已結帳 — 按「離開超市」看結果' : (game.waiting ? 'Maya 正在回應… Maya is replying' : '用英文跟 Maya 說話… Say something in English');
+  el.textIn.placeholder = game.sceneOver ? `已完成 — 按「${endZh || endEn}」看結果`
+    : (game.waiting ? `${npc} 正在回應… ${npc} is replying` : `用英文跟 ${npc} 說話… Say something in English`);
 }
 
 el.inputBar.addEventListener('submit', (e) => { e.preventDefault(); sendSay(); });
@@ -344,8 +588,8 @@ function sendSay() {
   logAdd('you', text);
   stopSpeech();
   if (typing) typing.skip();
-  // flush pending Maya lines, the player has moved on
-  for (const q of queue) if (q.kind === 'line' && q.speaker === 'maya') q.fast = true;
+  // flush pending NPC lines, the player has moved on
+  for (const q of queue) if (q.kind === 'line' && q.speaker === 'npc') q.fast = true;
   if (advanceResolve) advanceResolve();
   enqueue({ kind: 'line', speaker: 'you', text });
   updateInputState();
@@ -356,7 +600,10 @@ document.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   const inField = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
   if (e.key === '`') { e.preventDefault(); toggleTrace(); return; }
-  if (e.key === 'Escape') { if (!el.logOverlay.hidden) { el.logOverlay.hidden = true; return; } }
+  if (e.key === 'Escape') {
+    if (!el.logOverlay.hidden) { el.logOverlay.hidden = true; return; }
+    if (!el.handout.hidden) { closeHandout(); return; }
+  }
   if (inField || tag === 'BUTTON') return;
   if (!game.inGame || !el.logOverlay.hidden || game.resultShown) return;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advance(); return; }
@@ -414,25 +661,28 @@ if (!SR) {
 
 // ---------- TTS ----------
 const synth = window.speechSynthesis;
-let voice = null;
+const voices = { female: null, male: null };
 function pickVoice() {
   if (!synth) return;
   const vs = synth.getVoices().filter((v) => /^en[-_]US/i.test(v.lang));
   const fem = /(female|samantha|zira|aria|jenny|ava|allison|susan|emma|michelle|google us english)/i;
-  voice = vs.find((v) => fem.test(v.name) && /natural|online|neural/i.test(v.name)) || vs.find((v) => fem.test(v.name)) || vs[0] || null;
+  const mal = /(male|david|guy|mark|christopher|andrew|eric|roger|steffan|brian|davis|tony|alex)/i;
+  voices.female = vs.find((v) => fem.test(v.name) && /natural|online|neural/i.test(v.name)) || vs.find((v) => fem.test(v.name)) || vs[0] || null;
+  voices.male = vs.find((v) => mal.test(v.name) && !/female/i.test(v.name) && /natural|online|neural/i.test(v.name))
+    || vs.find((v) => mal.test(v.name) && !/female/i.test(v.name)) || voices.female;
 }
 if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
 game.tts = true; // 預設開啟；玩家關掉過就記住
-try { if (localStorage.getItem('mcm_tts') === '0') game.tts = false; } catch {}
+if (store.get('mcm_tts') === '0') game.tts = false;
 function renderTtsBtn() {
-  el.ttsBtn.textContent = game.tts ? '🔊 VOICE' : '🔇 VOICE';
+  el.ttsBtn.innerHTML = `${game.tts ? '🔊' : '🔇'}<span class="qm-txt"> VOICE</span>`;
   el.ttsBtn.setAttribute('aria-pressed', String(game.tts));
 }
 renderTtsBtn();
 el.ttsBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   game.tts = !game.tts;
-  try { localStorage.setItem('mcm_tts', game.tts ? '1' : '0'); } catch {}
+  store.set('mcm_tts', game.tts ? '1' : '0');
   renderTtsBtn();
   if (game.tts) voicePlayer.ensure();
   else stopSpeech();
@@ -446,10 +696,12 @@ function speak(text) {
 }
 function browserSpeak(text) {
   if (!synth || !text) return;
+  const male = game.sceneId === 'classroom';
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
-  if (voice) u.voice = voice;
-  u.rate = 1.0; u.pitch = 1.1;
+  const v = male ? voices.male : voices.female;
+  if (v) u.voice = v;
+  u.rate = male ? 0.96 : 1.0; u.pitch = male ? 0.9 : 1.1;
   synth.speak(u);
 }
 function stopSpeech() { try { synth && synth.cancel(); } catch {} voicePlayer.stop(); }
@@ -542,10 +794,11 @@ const queue = [];
 let pumping = false;
 let thinkingShown = false;
 
-function setSpeaker(who) {
-  el.nameplate.className = `nameplate ${who === 'you' ? 'you' : who === 'sys' ? 'sys' : 'maya'}`;
-  el.nameplate.textContent = who === 'you' ? 'You' : who === 'sys' ? 'System' : 'Maya';
-  el.dlgText.className = `dlg-text ${who === 'you' ? 'you' : who === 'sys' ? 'sys' : ''}`;
+function setSpeaker(who, name) {
+  const kind = who === 'you' ? 'you' : who === 'sys' ? 'sys' : 'maya';
+  el.nameplate.className = `nameplate ${kind}`;
+  el.nameplate.textContent = who === 'you' ? 'You' : who === 'sys' ? 'System' : (name || game.npcName);
+  el.dlgText.className = `dlg-text ${kind === 'maya' ? '' : kind}`;
 }
 
 function startMouth() {
@@ -554,15 +807,15 @@ function startMouth() {
 }
 function stopMouth() { clearInterval(mouthTimer); mouthTimer = 0; el.maya.classList.remove('talk'); }
 
-function typeLine(who, text, cps = CPS) {
+function typeLine(who, text, cps = CPS, name) {
   return new Promise((resolve) => {
-    setSpeaker(who);
+    setSpeaker(who, name);
     el.nextMark.hidden = true;
     el.dlgText.textContent = '';
     const chars = Array.from(text);
     let done = false, raf = 0;
     const t0 = performance.now();
-    if (who === 'maya' && !serverVoice()) startMouth();
+    if (who === 'npc' && !serverVoice()) startMouth();
     const finish = () => {
       if (done) return;
       done = true;
@@ -599,7 +852,7 @@ el.dialog.addEventListener('click', (e) => { if (!e.target.closest('.quick-menu'
 function showThinking() {
   thinkingShown = true;
   setEmotion('thinking');
-  setSpeaker('maya');
+  setSpeaker('npc', game.npcName);
   el.nextMark.hidden = true;
   el.dlgText.innerHTML = '<span class="thinking-dots"><span>.</span><span>.</span><span>.</span></span>';
 }
@@ -630,11 +883,11 @@ async function pump() {
         continue;
       }
       thinkingShown = false;
-      if (it.speaker === 'maya') {
+      if (it.speaker === 'npc') {
         setEmotion(it.emotion);
         speak(it.text);
-        await typeLine('maya', it.text, it.fast ? 400 : CPS);
-        if (queue.some((q) => q.kind === 'line' && q.speaker === 'maya') && !it.fast) await waitAdvance();
+        await typeLine('npc', it.text, it.fast ? 400 : CPS, it.name);
+        if (queue.some((q) => q.kind === 'line' && q.speaker === 'npc') && !it.fast) await waitAdvance();
       } else {
         await typeLine(it.speaker, it.text, 75);
         await sleep(650);
@@ -652,19 +905,19 @@ function resetDialog() {
   stopMouth();
   stopSpeech();
   thinkingShown = false;
-  setSpeaker('maya');
+  setSpeaker('npc', game.npcName);
   el.dlgText.textContent = '';
   el.nextMark.hidden = true;
 }
 
 // ---------- backlog ----------
-function logAdd(who, text) {
-  game.backlog.push({ who, text });
+function logAdd(who, text, name) {
+  game.backlog.push({ who, text, name });
   if (!el.logOverlay.hidden) renderLog();
 }
 function renderLog() {
   el.logList.innerHTML = game.backlog.length
-    ? game.backlog.map((b) => `<div class="log-item ${b.who}">${b.who === 'sys' ? esc(b.text) : `<b>${b.who === 'you' ? 'You' : 'Maya'}</b> ${esc(b.text)}`}</div>`).join('')
+    ? game.backlog.map((b) => `<div class="log-item ${b.who}">${b.who === 'sys' ? esc(b.text) : `<b>${esc(b.who === 'you' ? 'You' : (b.name || game.npcName))}</b> ${esc(b.text)}`}</div>`).join('')
     : '<div class="log-empty">還沒有對話 No lines yet</div>';
   el.logList.scrollTop = el.logList.scrollHeight;
 }
@@ -722,29 +975,49 @@ function updateTok() { el.tokInfo.textContent = `tokens · turn ${game.tokTurn} 
 el.startBtn.addEventListener('click', () => {
   const id = el.providerSel.value;
   if (!id) return;
+  game.provider = id;
+  store.set('mcm_provider', id);
   if (game.tts) voicePlayer.ensure(); // 瀏覽器規定要在點擊時才能開始播放聲音
-  startScene(id);
+  send({ type: 'menu' });
 });
 
-function startScene(providerId) {
-  if (!send({ type: 'start', provider: providerId, voice_on: game.tts, voice: game.voice })) return;
-  game.provider = providerId;
+function startScene(sceneId) {
+  const provider = game.provider || el.providerSel.value;
+  if (!provider) { toast('請先選擇模型 Choose a model first', 'err'); return; }
+  if (game.tts) voicePlayer.ensure();
+  if (!send({ type: 'start', scene: sceneId, provider, voice_on: game.tts, voice: game.voice })) return;
+  const meta = game.scenes.find((s) => s.id === sceneId);
+  game.sceneId = sceneId;
+  game.scene = meta ? { id: sceneId, title: meta.title, npc: meta.npc } : { id: sceneId };
+  game.npcName = (meta && meta.npc) || game.npcName;
+  game.awaitingScene = true;
   game.inGame = true;
   game.waiting = true;
   game.sceneOver = false;
+  game.finished = false;
   game.ending = false;
   game.resultShown = false;
   game.turn = 0;
   game.backlog = [];
   game.money = null;
-  game.cartNames = new Set();
+  game.panelRows = new Set();
+  game.handout = null;
+  el.hudGoal.hidden = true;
+  el.objList.innerHTML = '';
+  el.walletRow.hidden = true;
+  el.panelSec.hidden = true;
+  el.handoutBtn.hidden = true;
+  el.qmHandout.hidden = true;
+  closeHandout();
   el.result.hidden = true;
   el.evaluating.hidden = true;
   el.title.hidden = true;
+  el.menu.hidden = true;
+  setScene(sceneId);
   resetEndBtn();
   resetDialog();
-  const p = game.providers.find((x) => x.id === providerId);
-  traceAdd('sys', { text: `▶ start · provider=${p ? p.label : providerId}` });
+  const p = game.providers.find((x) => x.id === provider);
+  traceAdd('sys', { text: `▶ start ${sceneId} · provider=${p ? p.label : provider}` });
   setEmotion('neutral', false);
   showThinking();
   updateInputState();
@@ -765,11 +1038,37 @@ function meter(label, v) {
   return `<div class="meter"><span>${label}</span><div class="cells" aria-label="${val}">${cells}</div><span class="v">${val > 0 ? '+' : ''}${val}</span></div>`;
 }
 
+function deltaChips(d) {
+  if (!d || typeof d !== 'object') return '';
+  const chips = [];
+  const chip = (text, kind, title = '') => chips.push(`<span class="dchip ${kind}"${title ? ` title="${esc(title)}"` : ''}>${esc(text)}</span>`);
+  const m = Number(d.money) || 0;
+  if (Math.abs(m) >= 0.005) chip(`💵 ${m < 0 ? '−' : '+'}$${Math.abs(m).toFixed(2)}`, m < 0 ? 'neg' : 'pos');
+  const en = Number(d.energy) || 0;
+  if (en) chip(`⚡ ${signed(en)}`, en < 0 ? 'neg' : 'pos');
+  for (const [name, v] of Object.entries(d.relationships || {})) {
+    const n = Number(v) || 0;
+    if (n) chip(`${n > 0 ? '❤️' : '💔'} ${name} ${signed(n)}`, n < 0 ? 'neg' : 'pos');
+  }
+  for (const [cls, v] of Object.entries(d.grade || {})) {
+    if (v != null) chip(`🎓 ${cls} ${Math.round(Number(v))}%`, 'info');
+  }
+  const words = Array.isArray(d.vocab_new) ? d.vocab_new : [];
+  if (words.length) chip(`📚 +${words.length} new word${words.length > 1 ? 's' : ''}`, 'info', words.join(', '));
+  for (const [k, v] of Object.entries(d.english || {})) {
+    const n = Number(v) || 0;
+    if (n) chip(`🗣️ ${(STAT_LABELS[k] || [k, k])[1]} ${signed(n)}`, n < 0 ? 'neg' : 'pos');
+  }
+  return chips.length ? `<div class="delta"><h3>📈 檔案變化 <span class="en">Profile changes</span></h3><div class="delta-chips">${chips.join('')}</div></div>` : '';
+}
+
 function showResult(r) {
   game.resultShown = true;
   game.waiting = false;
+  game.awaitingScene = false;
   el.evaluating.hidden = true;
   el.hint.hidden = true;
+  closeHandout();
   resetDialog();
   updateInputState();
 
@@ -778,9 +1077,11 @@ function showResult(r) {
   const totalItems = r.total_items ?? items.length;
   const allDone = totalItems > 0 && completed >= totalItems;
   setEmotion(allDone ? 'happy' : 'sorry');
+  if (r.scene) game.sceneId = r.scene;
 
-  const itemsHtml = items.map((i) => `<li class="${i.ok ? '' : 'bad'}"><span>${i.ok ? '✅' : '❌'}</span><span>${esc(i.label)}</span><span class="cnt">${esc(i.bought ?? 0)}/${esc(i.need ?? 1)}</span></li>`).join('') || '<li>—</li>';
-  const extra = Array.isArray(r.extra) && r.extra.length ? r.extra.map(esc).join(', ') : '無 None';
+  const itemsHtml = items.map((i) => `<li class="${i.ok ? '' : 'bad'}"><span>${i.ok ? '✅' : '❌'}</span><span class="lbl">${esc(i.label)}</span>${i.note ? `<span class="cnt">${esc(i.note)}</span>` : ''}</li>`).join('') || '<li>—</li>';
+  const extras = Array.isArray(r.extra) && r.extra.length ? `<div>🧺 額外 <span class="en">Extras</span>：${r.extra.map(esc).join(', ')}</div>` : '';
+  const left = r.money_left != null ? `<div>💵 剩餘金額 <span class="en">Money left</span>：${money(r.money_left)}</div>` : '';
 
   let scoreHtml;
   const s = r.score;
@@ -802,28 +1103,32 @@ function showResult(r) {
     scoreHtml = `<div class="rbox"><h3>🗣️ 英文表現 <span class="en">Your English</span></h3><p>評分暫時無法使用。<br><span class="en">The evaluator is unavailable this time.</span></p></div>`;
   }
 
+  const title = r.title || (game.scene && game.scene.title) || '';
   el.resultCard.innerHTML = `
-    <h2>${allDone ? '🎉 任務完成！' : '🧾 購物結果'} <span class="en">${allDone ? 'Mission complete!' : 'Results'}</span></h2>
-    <p class="rsub">Maple Corner Market · ${esc(completed)}/${esc(totalItems)} items</p>
+    <h2>${allDone ? '🎉 任務完成！' : '🧾 結果'} <span class="en">${allDone ? 'Mission complete!' : 'Results'}</span></h2>
+    <p class="rsub">${esc(title)} · ${esc(completed)}/${esc(totalItems)}</p>
     <div class="result-grid">
       <div class="rbox">
-        <h3>📝 購物清單 <span class="en">Shopping list</span></h3>
-        <div class="big-score">${esc(completed)}<small> / ${esc(totalItems)}</small></div>
+        <h3>📝 ${labelHtml(game.objTitle || '目標 Goals')}</h3>
+        <div class="big-score">${esc(r.summary_line || `${completed} / ${totalItems}`)}</div>
         <ul class="ritems">${itemsHtml}</ul>
-        <div class="rmeta">
-          <div>🧺 額外購買 <span class="en">Extras</span>：${extra}</div>
-          <div>💵 剩餘金額 <span class="en">Money left</span>：${money(r.money_left)}</div>
-        </div>
+        ${extras || left ? `<div class="rmeta">${extras}${left}</div>` : ''}
       </div>
       ${scoreHtml}
     </div>
     ${s && s.summary ? `<p class="summary">${esc(s.summary)}</p>` : ''}
-    <div class="result-actions"><button id="againBtn" class="btn" type="button">再玩一次 Play again ↻</button></div>`;
+    ${deltaChips(r.profile_delta)}
+    <div class="result-actions">
+      <button id="campusBtn" class="btn" type="button">回到校園 <span class="en">Back to campus</span> 🏫</button>
+      <button id="replayBtn" class="btn btn-ghost" type="button">再玩一次 <span class="en">Replay</span> ↻</button>
+    </div>`;
   el.result.hidden = false;
-  $('#againBtn').addEventListener('click', () => location.reload());
-  logAdd('sys', `結果 Result: ${completed}/${totalItems}`);
+  $('#campusBtn').addEventListener('click', () => send({ type: 'menu' }));
+  $('#replayBtn').addEventListener('click', () => startScene(game.sceneId));
+  logAdd('sys', `結果 Result: ${r.summary_line || `${completed}/${totalItems}`}`);
 }
 
 // ---------- boot ----------
 updateInputState();
+updateMenuButtons();
 connect();
