@@ -1,0 +1,87 @@
+"""場景定義的共同介面。
+
+一個場景 = 一份 SKILL.md（人設、規則、固定台詞）+ 一個 SceneDef 子類別（工具、狀態、判定、對玩家檔案的影響）。
+劇情骨架和規則在程式裡，NPC 的對話交給 LLM；NPC 只能透過工具改變狀態。
+新增場景：在 scenes/ 底下開一個資料夾，放 SKILL.md 和 scene.py，再加進 scenes/__init__.py 的 REGISTRY。
+"""
+import re
+
+from ai.skills import SceneSkill, load
+from engine.context import SceneContext
+
+
+class SceneDef:
+    id: str = ""
+    icon: str = "📍"
+    energy_cost: int = 10
+    player_role: str = "the student"       # NPC 怎麼稱呼玩家（給 guardrail 的提示用）
+    claims: dict[str, re.Pattern] = {}     # 工具名稱 → 「說了就代表做了」的句型
+    readonly_tools: tuple[str, ...] = ()   # 場景結束後還能用的工具
+
+    def __init__(self):
+        self.skill: SceneSkill = load(self.id)
+        m = self.skill.meta
+        self.title, self.subtitle, self.npc = m["title"], m.get("subtitle", ""), m["npc"]
+        self.voice, self.voice_speed = m.get("voice"), float(m.get("voice_speed", 1.0))
+
+    # ---------- 給選單和畫面 ----------
+    def card(self, profile) -> dict:
+        ok, reason = self.available(profile)
+        return {"id": self.id, "title": self.title, "subtitle": self.subtitle, "npc": self.npc,
+                "icon": self.icon, "energy_cost": self.energy_cost, "available": ok, "reason": reason}
+
+    def available(self, profile) -> tuple[bool, str]:
+        if not profile.can_afford(self.energy_cost):
+            return False, "體力不夠，先結束今天休息"
+        return True, ""
+
+    def intro(self) -> dict:
+        m = self.skill.meta
+        return {"type": "scene", "id": self.id, "title": self.title, "subtitle": self.subtitle,
+                "npc": self.npc, "goal": m.get("goal", ""), "end_label": m.get("end_label", "離開 End scene")}
+
+    # ---------- 給 Agent ----------
+    def persona(self) -> str:
+        raise NotImplementedError
+
+    def tools(self) -> list:
+        raise NotImplementedError
+
+    def logic(self) -> dict:
+        """工具名稱 → 純邏輯 (ctx, args) -> str。工具呼叫被寫成文字時，程式用這個代為執行。"""
+        raise NotImplementedError
+
+    def new_context(self, profile) -> SceneContext:
+        raise NotImplementedError
+
+    def brief(self, ctx) -> str:
+        """每一輪注入 instructions 的狀態摘要（dynamic instructions）。"""
+        return ""
+
+    def closing_line(self) -> str:
+        return self.skill.meta.get("closing", "Thank you. See you next time!")
+
+    # ---------- 狀態與結果 ----------
+    def snapshot(self, ctx) -> dict:
+        raise NotImplementedError
+
+    def judge(self, ctx) -> dict:
+        raise NotImplementedError
+
+    def profile_delta(self, ctx, outcome: dict, score: dict | None) -> dict:
+        return {"energy": -self.energy_cost}
+
+    def eval_focus(self) -> str:
+        return self.skill.meta.get("eval_focus", "everyday spoken English")
+
+
+def run_tool(ctx: SceneContext, scene: SceneDef, name: str, args: dict) -> str:
+    """所有工具都走這裡：上鎖、場景結束後擋掉會改狀態的工具、留下紀錄。"""
+    with ctx.lock:
+        if ctx.finished and name not in scene.readonly_tools:
+            r = ("This part is already finished, nothing to do. Do NOT call any more tools. "
+                 "Just say goodbye.")
+        else:
+            r = scene.logic()[name](ctx, args)
+        ctx.tool_log.append((name, args, r))
+    return r

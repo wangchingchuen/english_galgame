@@ -1,5 +1,6 @@
-"""一場超市場景：把玩家的一句話變成一串事件（工具呼叫、guardrail、店員台詞、狀態）。
+"""一場場景：把玩家的一句話變成一串事件（工具呼叫、guardrail、NPC 台詞、狀態）。
 
+哪個場景都走同一套流程，場景之間的差別都在 SceneDef（scenes/）。
 終端機版（main.py）和網頁版（server.py）共用這裡，只是顯示方式不同。
 """
 import asyncio
@@ -12,42 +13,44 @@ from agents import Runner
 from agents.exceptions import (InputGuardrailTripwireTriggered, MaxTurnsExceeded, ModelBehaviorError,
                                OutputGuardrailTripwireTriggered)
 
-from engine import db, state
-from engine.tools import LOGIC, GameContext
+import scenes
+from engine.profile import Profile
 from . import models
-from .clerk import ClerkReply, build_clerk, find_tool_text, parse_reply, to_history
 from .evaluator import evaluate
-from .skills import load
+from .npc import NpcReply, build_agent, find_tool_text, parse_reply, to_history
 
 NUDGE_TOOL = ("SYSTEM NOTE: Your last reply wrote a tool call as plain text, so it did NOT run. "
-              "Use the real tool-calling interface, then answer the customer.")
-NUDGE_CLAIM = ("SYSTEM NOTE: You told the customer you did something, but you did NOT call {0}. "
-               "Nothing changed in the basket. Call {0} now with the right product and quantity, "
-               "then tell the customer what really happened.")
+              "Use the real tool-calling interface, then answer {player}.")
+NUDGE_CLAIM = ("SYSTEM NOTE: You told {player} you did something, but you did NOT call {tools}. "
+               "Nothing changed in the game. Call {tools} now with the right arguments, "
+               "then tell {player} what really happened.")
 NUDGE_JSON = "SYSTEM NOTE: Your last reply was not valid. Reply again: [emotion] then what you say."
 
 
 class Scene:
-    def __init__(self, provider: str | None = None, scene: str = "supermarket"):
+    def __init__(self, provider: str | None = None, scene: str = "supermarket", profile: Profile | None = None):
         self.provider = models.get(provider)
-        self.skill = load(scene)
-        self.ctx = GameContext(conn=db.connect())
-        self.clerk = build_clerk(self.skill, self.provider.build())
+        self.defn = scenes.get(scene)
+        self.skill = self.defn.skill
+        self.profile = profile
+        self.ctx = self.defn.new_context(profile)
+        self.agent = build_agent(self.defn, self.provider.build())
         g = self.skill.meta["greeting"]
-        self.history: list = [{"role": "assistant", "content": to_history(ClerkReply(line=g, emotion="happy"))}]
-        self.transcript: list[tuple[str, str]] = [("CLERK", g)]
+        self.history: list = [{"role": "assistant", "content": to_history(NpcReply(line=g, emotion="happy"))}]
+        self.transcript: list[tuple[str, str]] = [("NPC", g)]
         self.total_tokens = 0
+        self.player = self.defn.player_role
 
     def greeting(self) -> dict:
-        return {"type": "clerk", "line": self.skill.meta["greeting"],
+        return {"type": "clerk", "line": self.skill.meta["greeting"], "speaker": self.defn.npc,
                 "emotion": self.skill.meta.get("greeting_emotion", "happy")}
 
     def state(self) -> dict:
-        return state.snapshot(self.ctx.conn, self.ctx.checked_out)
+        return {"type": "state", **self.defn.snapshot(self.ctx)}
 
-    def _say(self, reply: ClerkReply) -> dict:
-        self.transcript.append(("CLERK", reply.line))
-        return {"type": "clerk", "line": reply.line, "emotion": reply.emotion}
+    def _say(self, reply: NpcReply) -> dict:
+        self.transcript.append(("NPC", reply.line))
+        return {"type": "clerk", "line": reply.line, "emotion": reply.emotion, "speaker": self.defn.npc}
 
     async def turn(self, text: str) -> AsyncIterator[dict]:
         self.transcript.append(("PLAYER", text))
@@ -59,7 +62,7 @@ class Scene:
         for attempt in range(4):
             pending: dict[str, dict] = {}  # call_id → 工具呼叫（平行呼叫時用 id 配對結果）
             try:
-                result = Runner.run_streamed(self.clerk, base + extra, context=self.ctx, max_turns=8)
+                result = Runner.run_streamed(self.agent, base + extra, context=self.ctx, max_turns=8)
                 async for ev in result.stream_events():
                     if ev.type != "run_item_stream_event":
                         continue
@@ -76,21 +79,22 @@ class Scene:
                         call = pending.pop(cid, {"type": "tool", "name": "?", "args": {}})
                         yield {**call, "result": str(ev.item.output)}
                         yield self.state()
-                reply = parse_reply(str(result.final_output))
+                reply = parse_reply(str(result.final_output), self.defn.npc)
             except InputGuardrailTripwireTriggered:
                 line = self.skill.meta["language_refusal"]
                 yield {"type": "guardrail", "name": "language", "detail": "非英文輸入，程式直接回覆，沒有呼叫模型"}
-                self.history = base + [{"role": "assistant", "content": to_history(ClerkReply(line=line, emotion="confused"))}]
-                yield self._say(ClerkReply(line=line, emotion="confused"))
+                self.history = base + [{"role": "assistant", "content": to_history(NpcReply(line=line, emotion="confused"))}]
+                yield self._say(NpcReply(line=line, emotion="confused"))
                 return
             except OutputGuardrailTripwireTriggered as e:
                 info = e.guardrail_result.output.output_info
-                if "missing" in info:  # 說了「幫你加進購物籃」卻沒呼叫工具
+                if "missing" in info:  # 說了「幫你加進購物籃」「下一題」卻沒呼叫工具
                     said = _final_text(e)
+                    tools = ", ".join(info["missing"])
                     yield {"type": "guardrail", "name": "claim_without_tool",
-                           "detail": f"店員說要做 {', '.join(info['missing'])} 但沒呼叫工具，退回重做"}
+                           "detail": f"{self.defn.npc} 說要做 {tools} 但沒呼叫工具，退回重做"}
                     extra.append({"role": "assistant", "content": said})
-                    extra.append({"role": "system", "content": NUDGE_CLAIM.format(", ".join(info["missing"]))})
+                    extra.append({"role": "system", "content": NUDGE_CLAIM.format(player=self.player, tools=tools)})
                     if attempt >= 2:  # 重做兩次還是不行：讓店員不要宣稱做了
                         extra.append({"role": "system", "content": "If you are not sure, ask the customer to confirm instead."})
                     continue
@@ -98,7 +102,7 @@ class Scene:
                     yield ev
                 continue
             except ModelBehaviorError as e:  # 小模型常把工具 JSON 直接當回答，結構化輸出解析失敗
-                calls = find_tool_text(_raw_text(e))
+                calls = find_tool_text(_raw_text(e), list(self.defn.logic()))
                 if calls:
                     async for ev in self._recover(calls, attempt, extra):
                         yield ev
@@ -108,9 +112,8 @@ class Scene:
                 continue
             except MaxTurnsExceeded:  # 模型一直呼叫工具停不下來
                 yield {"type": "guardrail", "name": "max_turns", "detail": "工具呼叫超過 8 次，程式接手"}
-                if self.ctx.checked_out:  # 錢已經付了：用固定台詞收尾
-                    reply = ClerkReply(line="Here's your receipt. Thanks for shopping at Maple Corner Market. Have a great day!",
-                                       emotion="happy")
+                if self.ctx.finished:  # 目標已經完成：用固定台詞收尾
+                    reply = NpcReply(line=self.defn.closing_line(), emotion="happy")
                     self.history = base + [{"role": "assistant", "content": to_history(reply)}]
                     yield self._say(reply)
                     yield self.state()
@@ -129,40 +132,49 @@ class Scene:
             yield self._say(reply)
             yield {"type": "usage", "tokens": used, "total": self.total_tokens}
             yield self.state()
-            if self.ctx.checked_out:
+            if self.ctx.finished:
                 yield {"type": "scene_over"}
             return
 
         self.transcript.pop()
-        raise RuntimeError("店員連續幾次都沒有正確回覆，這句沒有送出，請換個說法再試一次。")
+        raise RuntimeError(f"{self.defn.npc} 連續幾次都沒有正確回覆，這句沒有送出，請換個說法再試一次。")
 
     async def _recover(self, calls, attempt: int, extra: list) -> AsyncIterator[dict]:
         """前兩次要求模型重送；之後由程式代為執行它想呼叫的工具，再請它根據結果回答。"""
         names = ", ".join(n for n, _ in calls)
         if attempt < 1:
             yield {"type": "guardrail", "name": "tool_text_retry", "detail": f"回答裡出現工具文字（{names}），要求重送"}
-            extra.append({"role": "system", "content": NUDGE_TOOL})
+            extra.append({"role": "system", "content": NUDGE_TOOL.format(player=self.player)})
             return
         yield {"type": "guardrail", "name": "tool_text_fallback", "detail": f"程式代為執行：{names}"}
         results = []
         for name, args in calls:
-            r = LOGIC[name](self.ctx, args)
-            self.ctx.tool_log.append((name, args, r))
+            r = scenes.run_tool(self.ctx, self.defn, name, args)
             results.append(f"{name}({args}) -> {r}")
             yield {"type": "tool", "name": name, "args": args, "result": r}
         yield self.state()
-        extra.append({"role": "system", "content": "SYSTEM NOTE: The store system already ran these tools for you:\n"
-                      + "\n".join(results) + "\nDo not call them again. Now answer the customer."})
+        extra.append({"role": "system", "content": "SYSTEM NOTE: The game system already ran these tools for you:\n"
+                      + "\n".join(results) + f"\nDo not call them again. Now answer {self.player}."})
 
     async def finish(self) -> dict:
-        outcome = state.judge(self.ctx.conn)
+        """場景結果由程式判定；英文表現交給評分 Agent；兩者換算成玩家檔案的變化量。"""
+        outcome = self.defn.judge(self.ctx)
         try:
             evaluator = models.get(os.getenv("EVAL_PROVIDER", "cloud"))
-            score = await evaluate(evaluator.build(), self.transcript, outcome)
+            score = await evaluate(evaluator.build(), self.transcript, outcome,
+                                   scene=self.defn.title, focus=self.defn.eval_focus(), npc=self.defn.npc)
         except Exception as e:  # 評分失敗不影響結果畫面
             print(f"[evaluator] {type(e).__name__}: {e}")
             score = None
-        return {"type": "result", **outcome, "score": score}
+        result = {"type": "result", "scene": self.defn.id, "title": self.defn.title, "extra": [],
+                  "money_left": None, **outcome, "score": score}
+        if self.profile is not None:
+            delta = self.defn.profile_delta(self.ctx, outcome, score)
+            result["profile_delta"] = self.profile.apply(delta, {
+                "scene": self.defn.id, "title": self.defn.title,
+                "completed": outcome["completed"], "total": outcome["total_items"]})
+            result["profile"] = self.profile.view()
+        return result
 
 
 def _final_text(e: OutputGuardrailTripwireTriggered) -> str:

@@ -25,7 +25,7 @@ LIST_WORDING = {"2% milk": "milk", "eggs": "a dozen eggs", "whole wheat bread": 
 START_MONEY = 25.00
 
 
-def connect(path: str = ":memory:") -> sqlite3.Connection:
+def connect(path: str = ":memory:", budget: float = START_MONEY) -> sqlite3.Connection:
     """每場遊戲一個獨立的資料庫（預設在記憶體裡），網頁上多人同時玩也不會互相干擾。"""
     # Agents SDK 會在另一個執行緒跑工具，所以要允許跨執行緒使用
     conn = sqlite3.connect(path, check_same_thread=False)
@@ -43,7 +43,7 @@ def connect(path: str = ":memory:") -> sqlite3.Connection:
     if conn.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 0:
         conn.executemany(
             "INSERT INTO products(name,aliases,aisle,price,unit,stock) VALUES(?,?,?,?,?,?)", PRODUCTS)
-        conn.execute("INSERT INTO player(id,money) VALUES(1,?)", (START_MONEY,))
+        conn.execute("INSERT INTO player(id,money) VALUES(1,?)", (budget,))
         conn.commit()
     return conn
 

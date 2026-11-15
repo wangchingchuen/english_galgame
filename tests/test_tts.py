@@ -48,7 +48,7 @@ class FakeTTS:
         return {"available": True, "default": "af_heart", "voices": [{"id": "af_heart", "label": "Heart"}],
                 "engine": "fake"}
 
-    def synth(self, text, voice=None, emotion="neutral"):
+    def synth(self, text, voice=None, emotion="neutral", speed_scale=1.0):
         self.calls.append((text, voice, emotion))
         k = f"k{len(self.calls)}"
         self.store[k] = b"RIFF-fake"
@@ -57,16 +57,18 @@ class FakeTTS:
     def get(self, key):
         return self.store.get(key)
 
-    def warm(self, lines, voice=None):
+    def warm(self, lines, voice=None, speed_scale=1.0):
         pass
 
 
-def test_websocket_sends_voice_per_sentence(monkeypatch):
+def test_websocket_sends_voice_per_sentence(monkeypatch, tmp_path):
     fake = FakeTTS()
     monkeypatch.setattr(server, "tts", fake)
+    monkeypatch.setattr(server, "profile", server.Profile(tmp_path / "p.json"))
     with TestClient(server.app) as c, c.websocket_connect("/ws") as ws:
         assert ws.receive_json()["tts"]["engine"] == "fake"
         ws.send_json({"type": "start", "provider": "ollama", "voice_on": True, "voice": "af_heart"})
+        assert ws.receive_json()["type"] == "scene"
         assert ws.receive_json()["type"] == "state"
         greet = ws.receive_json()
         assert greet["type"] == "clerk" and greet["id"] == 1
@@ -77,13 +79,14 @@ def test_websocket_sends_voice_per_sentence(monkeypatch):
         assert c.get("/tts/missing.wav").status_code == 404
 
 
-def test_websocket_no_voice_when_muted(monkeypatch):
+def test_websocket_no_voice_when_muted(monkeypatch, tmp_path):
     fake = FakeTTS()
     monkeypatch.setattr(server, "tts", fake)
+    monkeypatch.setattr(server, "profile", server.Profile(tmp_path / "p.json"))
     with TestClient(server.app) as c, c.websocket_connect("/ws") as ws:
         ws.receive_json()
         ws.send_json({"type": "start", "provider": "ollama", "voice_on": False})
-        ws.receive_json(), ws.receive_json()
+        ws.receive_json(), ws.receive_json(), ws.receive_json()
         ws.send_json({"type": "end"})  # 下一個訊息應該是 evaluating，而不是 voice
         assert ws.receive_json()["type"] == "evaluating"
         assert fake.calls == []

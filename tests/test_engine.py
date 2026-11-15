@@ -1,5 +1,6 @@
 """引擎規則測試：不呼叫模型，錢和庫存的規則要永遠正確。"""
-from ai.clerk import find_tool_text, is_not_english
+from ai.npc import find_tool_text as _ftt, is_not_english, unbacked_claims as _uc
+from scenes.supermarket.scene import SCENE as MARKET
 from ai.evaluator import Score, clamp
 from ai.skills import load
 from engine import db, state
@@ -56,8 +57,8 @@ def test_language_guardrail():
 
 def test_tool_text_detector():
     t = 'Ronaldo, "{"name": "remove_from_cart", "arguments": {"product_name": "toilet paper", "quantity": 3}}"'
-    assert find_tool_text(t) == [("remove_from_cart", {"product_name": "toilet paper", "quantity": 3})]
-    assert find_tool_text("Sure, I'll add that for you!") == []
+    assert _ftt(t, list(MARKET.logic())) == [("remove_from_cart", {"product_name": "toilet paper", "quantity": 3})]
+    assert _ftt("Sure, I'll add that for you!", list(MARKET.logic())) == []
 
 
 def test_score_clamped():
@@ -71,7 +72,7 @@ def test_skill_loads():
 
 
 def test_parse_emotion_tag():
-    from ai.clerk import parse_reply
+    from ai.npc import parse_reply
     r = parse_reply("[Sorry] Oat milk is out of stock.")
     assert (r.emotion, r.line) == ("sorry", "Oat milk is out of stock.")
     assert parse_reply("Maya: Hello!").emotion == "neutral"
@@ -79,26 +80,25 @@ def test_parse_emotion_tag():
 
 
 def test_claim_without_tool():
-    from ai.clerk import unbacked_claims
     ctx = new()
-    assert unbacked_claims(ctx, "Adding three apples to your cart now.") == ["add_to_cart"]
+    assert _uc(ctx, "Adding three apples to your cart now.", MARKET.claims) == ["add_to_cart"]
     ctx.tool_log.append(("add_to_cart", {}, "Added"))
-    assert unbacked_claims(ctx, "Adding three apples to your cart now.") == []
-    assert unbacked_claims(ctx, "Apples are in aisle 1.") == []
-    assert unbacked_claims(ctx, "And one bottle of dish soap, right? Let's add that too.") == []  # add 已呼叫
-    assert unbacked_claims(new(), "Let me check out your payment.") == ["checkout"]
+    assert _uc(ctx, "Adding three apples to your cart now.", MARKET.claims) == []
+    assert _uc(ctx, "Apples are in aisle 1.", MARKET.claims) == []
+    assert _uc(ctx, "And one bottle of dish soap, right? Let's add that too.", MARKET.claims) == []  # add 已呼叫
+    assert _uc(new(), "Let me check out your payment.", MARKET.claims) == ["checkout"]
 
 
 def test_tool_func_text_and_paid_lock():
-    assert find_tool_text('find_product({"query": "oat milk"})') == [("find_product", {"query": "oat milk"})]
-    assert find_tool_text("view_cart()") == [("view_cart", {})]
+    assert _ftt('find_product({"query": "oat milk"})', list(MARKET.logic())) == [("find_product", {"query": "oat milk"})]
+    assert _ftt("view_cart()", list(MARKET.logic())) == [("view_cart", {})]
 
 
 def test_after_checkout_tools_say_stop():
-    from agents import RunContextWrapper
-    from engine.tools import _run
+    from scenes import run_tool
     ctx = new()
-    w = RunContextWrapper(context=ctx)
+    _run = lambda w, n, a: run_tool(w, MARKET, n, a)
+    w = ctx
     _run(w, "add_to_cart", {"product_name": "eggs", "quantity": 1})
     assert _run(w, "checkout", {}).startswith("Paid")
     assert "Do NOT call" in _run(w, "checkout", {})          # 不能再結帳一次

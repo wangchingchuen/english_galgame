@@ -1,21 +1,21 @@
-"""店員可以呼叫的工具。規則都在這裡檢查：LLM 只能提出要求，不能直接改錢或價格。"""
-from dataclasses import dataclass, field
-import sqlite3
-import threading
-from typing import Annotated
+"""超市的規則邏輯（純 Python，不經過 LLM）。LLM 只能透過工具提出要求，不能直接改錢或價格。
 
-from pydantic import Field
-from agents import RunContextWrapper, function_tool
+包成 Agent 工具的部分在 scenes/supermarket/scene.py。
+"""
+import sqlite3
+from dataclasses import dataclass
+
+from .context import SceneContext
 
 
 @dataclass
-class GameContext:
-    conn: sqlite3.Connection
+class GameContext(SceneContext):
+    conn: sqlite3.Connection | None = None
     checked_out: bool = False
-    tool_log: list = field(default_factory=list)
-    turn_start: int = 0
-    # 模型一次呼叫多個工具時，SDK 會平行執行；同一個 SQLite 連線一次只讓一個工具用
-    lock: threading.Lock = field(default_factory=threading.Lock)  # 這一輪開始時 tool_log 的長度，用來判斷「這輪真的呼叫了哪些工具」
+
+    @property
+    def finished(self) -> bool:
+        return self.checked_out
 
 
 def _match(conn, query: str):
@@ -123,75 +123,3 @@ LOGIC = {  # 工具名稱 → 純邏輯。Agent 工具和「工具呼叫被寫�
     "view_cart": lambda ctx, a: view_cart_logic(ctx.conn),
     "checkout": lambda ctx, a: checkout_logic(ctx),
 }
-
-
-# ---------- 包成工具給 Agent 用 ----------
-def _tool_error(ctx, error: Exception) -> str:
-    print(f"\033[31m  [tool error] {type(error).__name__}: {error}\033[0m")
-    return f"Tool error: {error}. Tell the customer the system has a problem."
-
-
-tool = lambda f: function_tool(f, failure_error_function=_tool_error)
-Qty = Annotated[int, Field(ge=1, le=20, description=(
-    "Number of PACKAGES as the store sells them (see the product's unit). "
-    "Eggs are sold 'a dozen' per package, so 'a dozen eggs' = 1. "
-    "Apples are sold 'each', so 'three apples' = 3."))]
-
-
-def _run(ctx: RunContextWrapper[GameContext], name: str, args: dict) -> str:
-    g = ctx.context
-    with g.lock:
-        if g.checked_out and name not in ("find_product", "view_cart"):
-            r = ("Already paid, nothing to do. Do NOT call any more tools. "
-                 "Just thank the customer and say goodbye.")
-        else:
-            r = LOGIC[name](g, args)
-        g.tool_log.append((name, args, r))
-    return r
-
-
-@tool
-def find_product(ctx: RunContextWrapper[GameContext], query: str) -> str:
-    """Look up a product by English name or synonym. Returns aisle, price, unit (package size) and stock.
-
-    Args:
-        query: Product name in English, e.g. "milk" or "scallions".
-    """
-    return _run(ctx, "find_product", {"query": query})
-
-
-@tool
-def add_to_cart(ctx: RunContextWrapper[GameContext], product_name: str, quantity: Qty) -> str:
-    """Put an item into the customer's basket. Call it as soon as the customer clearly says they want it.
-
-    Args:
-        product_name: Product name, ideally the exact name from find_product.
-        quantity: Number of packages (see unit), 1 to 20.
-    """
-    return _run(ctx, "add_to_cart", {"product_name": product_name, "quantity": quantity})
-
-
-@tool
-def remove_from_cart(ctx: RunContextWrapper[GameContext], product_name: str, quantity: Qty) -> str:
-    """Take an item out of the customer's basket.
-
-    Args:
-        product_name: Product name.
-        quantity: Number of packages to remove.
-    """
-    return _run(ctx, "remove_from_cart", {"product_name": product_name, "quantity": quantity})
-
-
-@tool
-def view_cart(ctx: RunContextWrapper[GameContext]) -> str:
-    """Show what is in the basket and the current total."""
-    return _run(ctx, "view_cart", {})
-
-
-@tool
-def checkout(ctx: RunContextWrapper[GameContext]) -> str:
-    """Charge the customer for everything in the basket. Only call when the customer asks to pay."""
-    return _run(ctx, "checkout", {})
-
-
-ALL_TOOLS = [find_product, add_to_cart, remove_from_cart, view_cart, checkout]

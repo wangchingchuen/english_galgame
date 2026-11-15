@@ -17,13 +17,13 @@ class Score(BaseModel):
 
 EVAL_PROMPT = """
 You are a strict but kind English speaking coach for a Taiwanese exchange student.
-You read the transcript of a role-play at a supermarket and grade ONLY the player's English
-(lines marked PLAYER). The clerk's lines are context. Lines the player wrote in Chinese count as
-not speaking English. Use the full -2..2 range: 0 means average for an intermediate learner.
+You read the transcript of a role-play and grade ONLY the player's English (lines marked PLAYER).
+The other character's lines are context. Lines the player wrote in Chinese count as not speaking
+English. Use the full -2..2 range: 0 means average for an intermediate learner.
 Write `tips` and `summary` in Traditional Chinese (繁體中文), not English. In each tip, quote the
 player's sentence and a more natural English version using 「」 brackets, never double quotes,
 e.g. 把「I want milk」改成「Could I get some milk?」比較禮貌。
-`vocab` must not be empty: pick useful shopping words from the scene (e.g. aisle, receipt, out of stock).
+`vocab` must not be empty: pick useful words from the scene.
 """
 
 
@@ -35,13 +35,16 @@ def clamp(score: Score) -> dict:
             "tips": [t.strip() for t in score.tips if len(t.strip()) > 3][:3], "summary": score.summary.strip()}
 
 
-async def evaluate(model, transcript: list[tuple[str, str]], outcome: dict) -> dict | None:
+async def evaluate(model, transcript: list[tuple[str, str]], outcome: dict, scene: str = "Maple Corner Market",
+                   focus: str = "everyday spoken English", npc: str = "NPC") -> dict | None:
     if not any(who == "PLAYER" for who, _ in transcript):
         return None
-    lines = "\n".join(f"{who}: {text}" for who, text in transcript)
-    task = (f"<transcript>\n{lines}\n</transcript>\n"
-            f"<outcome>Bought {outcome['completed']}/{outcome['total_items']} list items, "
-            f"${outcome['money_left']:.2f} left.</outcome>")
+    # 只評玩家的英文：玩家的句子完整保留，NPC 的台詞只留開頭當上下文（長對話在 CPU 上評分會逾時）
+    lines = "\n".join(f"{npc.upper()}: {text[:120]}" if who == "NPC" else f"{who}: {text}" for who, text in transcript)
+    task = (f"<scene>{scene}. Focus of this scene: {focus}.</scene>\n"
+            f"<transcript>\n{lines}\n</transcript>\n"
+            f"<outcome>{outcome.get('summary_line', '')} "
+            f"({outcome['completed']}/{outcome['total_items']} goals).</outcome>")
     agent = Agent(name="Coach", instructions=EVAL_PROMPT, model=model, output_type=Score)
     result = await Runner.run(agent, task, max_turns=1)
     return clamp(result.final_output)

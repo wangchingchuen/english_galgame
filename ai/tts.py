@@ -28,6 +28,9 @@ VOICES_FILE = "voices-v1.0.bin"
 VOICES = [("af_heart", "Heart（溫暖）"), ("af_bella", "Bella（明亮）"), ("af_sarah", "Sarah（沉穩）"),
           ("af_sky", "Sky（輕快）"), ("af_nicole", "Nicole（輕聲）")]
 DEFAULT_VOICE = os.getenv("TTS_VOICE", "af_heart")
+# 其他角色的固定聲音（寫在各場景 SKILL.md 的 voice:），例如教授用 am_michael
+NPC_VOICES = {"am_michael", "am_adam", "am_eric", "am_liam", "bm_george", "bm_lewis", "bm_daniel",
+              "bf_emma", "bf_isabella", "af_nova", "af_river"}
 
 EMOTION_SPEED = {"neutral": 1.0, "happy": 1.06, "surprised": 1.1, "thinking": 0.94,
                  "sorry": 0.9, "confused": 0.92}
@@ -87,7 +90,7 @@ class TTS:
         self._load_lock = threading.Lock()
         self._run_lock = threading.Lock()  # 一次只跑一句，避免跟 Ollama 搶 CPU
         self._cache: OrderedDict[str, bytes] = OrderedDict()
-        self.voice_ids = {v for v, _ in VOICES}
+        self.voice_ids = {v for v, _ in VOICES} | NPC_VOICES
 
     @property
     def files_ready(self) -> bool:
@@ -126,10 +129,11 @@ class TTS:
     def get(self, key: str) -> bytes | None:
         return self._cache.get(key)
 
-    def synth(self, text: str, voice: str = DEFAULT_VOICE, emotion: str = "neutral") -> tuple[str, bytes]:
+    def synth(self, text: str, voice: str = DEFAULT_VOICE, emotion: str = "neutral",
+              speed_scale: float = 1.0) -> tuple[str, bytes]:
         """生成一句話的 WAV。回傳 (快取 key, 音檔)。會阻塞，請在 thread 裡呼叫。"""
         voice = voice if voice in self.voice_ids else DEFAULT_VOICE
-        speed = EMOTION_SPEED.get(emotion, 1.0)
+        speed = round(EMOTION_SPEED.get(emotion, 1.0) * speed_scale, 2)
         k = self.key(text, voice, speed)
         if k in self._cache:
             self._cache.move_to_end(k)
@@ -145,14 +149,14 @@ class TTS:
             self._cache.popitem(last=False)
         return k, data
 
-    def warm(self, lines: list[tuple[str, str]], voice: str = DEFAULT_VOICE):
+    def warm(self, lines: list[tuple[str, str]], voice: str = DEFAULT_VOICE, speed_scale: float = 1.0):
         """背景先把固定台詞做好（開場白、聽不懂中文的回覆）。"""
         if not self.files_ready:
             return
         for text, emotion in lines:
             for s in split_sentences(text):
                 try:
-                    self.synth(s, voice, emotion)
+                    self.synth(s, voice, emotion, speed_scale)
                 except Exception:
                     return
 
