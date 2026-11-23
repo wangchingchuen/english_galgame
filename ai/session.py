@@ -15,6 +15,7 @@ from agents.exceptions import (InputGuardrailTripwireTriggered, MaxTurnsExceeded
 
 import scenes
 from engine.profile import Profile
+from scenes.base import TOOL_BUDGET
 from . import models
 from .evaluator import evaluate
 from .npc import NpcReply, build_agent, find_tool_text, parse_reply, to_history
@@ -35,6 +36,7 @@ class Scene:
         self.profile = profile
         self.ctx = self.defn.new_context(profile)
         self.agent = build_agent(self.defn, self.provider.build())
+        self.talker = self.agent.clone(tools=[], output_guardrails=[])  # 工具叫太多次時，只回話用
         g = self.skill.meta["greeting"]
         self.history: list = [{"role": "assistant", "content": to_history(NpcReply(line=g, emotion="happy"))}]
         self.transcript: list[tuple[str, str]] = [("NPC", g)]
@@ -57,13 +59,19 @@ class Scene:
         base = self.history + [{"role": "user", "content": text}]
         extra: list = []  # 重試時補給模型的系統提示 / 程式代為執行的工具結果
         self.ctx.turn_start = len(self.ctx.tool_log)
+        self.ctx.player_text = text
         yield {"type": "thinking"}
 
         for attempt in range(4):
             pending: dict[str, dict] = {}  # call_id → 工具呼叫（平行呼叫時用 id 配對結果）
+            over_budget = False
             try:
                 result = Runner.run_streamed(self.agent, base + extra, context=self.ctx, max_turns=8)
                 async for ev in result.stream_events():
+                    if len(self.ctx.tool_log) - self.ctx.turn_start > TOOL_BUDGET and not over_budget:
+                        over_budget = True  # 實測：回「不要再呼叫」它也不聽，一輪叫了 300 次 → 直接中斷
+                        result.cancel()
+                        continue
                     if ev.type != "run_item_stream_event":
                         continue
                     if ev.name == "tool_called":
@@ -79,6 +87,10 @@ class Scene:
                         call = pending.pop(cid, {"type": "tool", "name": "?", "args": {}})
                         yield {**call, "result": str(ev.item.output)}
                         yield self.state()
+                if over_budget:
+                    async for ev in self._reply_without_tools(base, extra):
+                        yield ev
+                    return
                 reply = parse_reply(str(result.final_output), self.defn.npc)
             except InputGuardrailTripwireTriggered:
                 line = self.skill.meta["language_refusal"]
@@ -139,6 +151,24 @@ class Scene:
         self.transcript.pop()
         raise RuntimeError(f"{self.defn.npc} 連續幾次都沒有正確回覆，這句沒有送出，請換個說法再試一次。")
 
+    async def _reply_without_tools(self, base: list, extra: list) -> AsyncIterator[dict]:
+        """工具叫太多次：中斷那次執行，改用沒有工具的同一個角色只回話。
+        已經執行的工具結果都在 <current_state> 裡；那一大串工具紀錄不放進歷史，免得後面的回合跟著壞掉。"""
+        yield {"type": "guardrail", "name": "tool_budget",
+               "detail": f"這句話已經呼叫超過 {TOOL_BUDGET} 次工具，程式中斷，改成只回話"}
+        note = {"role": "system", "content": f"SYSTEM NOTE: The game stopped your tool calls. What really happened is in "
+                f"<current_state>. Do not call or mention tools. Answer {self.player} now in one to three sentences."}
+        result = await Runner.run(self.talker, base + extra + [note], context=self.ctx, max_turns=1)
+        reply = parse_reply(str(result.final_output), self.defn.npc)
+        self.history = base + [{"role": "assistant", "content": to_history(reply)}]
+        used = result.context_wrapper.usage.total_tokens
+        self.total_tokens += used
+        yield self._say(reply)
+        yield {"type": "usage", "tokens": used, "total": self.total_tokens}
+        yield self.state()
+        if self.ctx.finished:
+            yield {"type": "scene_over"}
+
     async def _recover(self, calls, attempt: int, extra: list) -> AsyncIterator[dict]:
         """前兩次要求模型重送；之後由程式代為執行它想呼叫的工具，再請它根據結果回答。"""
         names = ", ".join(n for n, _ in calls)
@@ -167,7 +197,8 @@ class Scene:
             print(f"[evaluator] {type(e).__name__}: {e}")
             score = None
         result = {"type": "result", "scene": self.defn.id, "title": self.defn.title, "extra": [],
-                  "money_left": None, **outcome, "score": score}
+                  "money_left": None, "notes": [], **outcome, "score": score,
+                  "replayable": not self.defn.emergency}
         if self.profile is not None:
             delta = self.defn.profile_delta(self.ctx, outcome, score)
             result["profile_delta"] = self.profile.apply(delta, {

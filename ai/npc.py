@@ -58,8 +58,15 @@ TAG = re.compile(r"^\s*[\[(*]+\s*(" + "|".join(EMOTIONS) + r")\s*[\])*]+[:\s]*",
 UNKNOWN_TAG = re.compile(r"^\s*\[[^\]]{1,40}\]\s*")  # 模型自創的標籤，例如 [thankful]、[correct "Exactly!"]
 
 
+TAG_LINE = re.compile(r"^\s*[\[(*]+\s*(" + "|".join(EMOTIONS) + r")\s*[\])*]+", re.I | re.M)
+JUNK = re.compile(r"[\w\s\-*]*")  # 只有字詞、沒有標點：例如「prescribe」「record_history record_symptoms」
+
+
 def parse_reply(text: str, npc: str = "Maya") -> NpcReply:
     text = (text or "").strip()
+    m = TAG_LINE.search(text)
+    if m and m.start() > 0 and JUNK.fullmatch(text[:m.start()]):  # 實測：表情標籤前面多一行工具名稱
+        text = text[m.start():]
     m = TAG.match(text)
     emotion = m.group(1).lower() if m else "neutral"
     line = TAG.sub("", text, count=1) if m else UNKNOWN_TAG.sub("", text, count=1)
@@ -103,7 +110,13 @@ def find_tool_text(text: str, tool_names: list[str]) -> list[tuple[str, dict]]:
     as_json = re.compile(r'\{\s*"name"\s*:\s*"(' + names + r')"\s*,\s*"(?:arguments|parameters)"\s*:\s*(\{.*?\})\s*\}',
                          re.DOTALL)
     as_call = re.compile(r"\b(" + names + r")\s*\(\s*(\{.*?\})?\s*\)", re.DOTALL)  # find_product({...})、view_cart()
-    found = as_json.findall(text or "") or [(n, a or "{}") for n, a in as_call.findall(text or "")]
+    as_bare = re.compile(r"\b(" + names + r")\s*:?\s*(\{[^{}]*\})", re.DOTALL)  # record_symptom {"symptom": "fever"}
+    found = (as_json.findall(text or "") or [(n, a or "{}") for n, a in as_call.findall(text or "")]
+             or as_bare.findall(text or ""))
+    if not found:  # -record_history item "allergy" value "ibuprofen"（值一定要有引號，避免誤判一般句子）
+        as_kv = re.compile(r"\b(" + names + r')\s+((?:[a-z_]+\s*[:=]?\s*"[^"\n]*"[ \t,]*)+)', re.I)
+        pair = re.compile(r'([a-z_]+)\s*[:=]?\s*"([^"\n]*)"', re.I)
+        found = [(n, json.dumps(dict(pair.findall(kv)))) for n, kv in as_kv.findall(text or "")]
     calls = []
     for name, args in found:
         try:
@@ -115,6 +128,8 @@ def find_tool_text(text: str, tool_names: list[str]) -> list[tuple[str, dict]]:
 
 # ---------- Guardrail 3：嘴上說做了，其實沒呼叫工具 ----------
 def unbacked_claims(ctx, text: str, claims: dict) -> list[str]:
+    if ctx.finished:  # 目標完成後重複說明（用法、收據）是正常的，不用再檢查
+        return []
     called = {name for name, _, _ in ctx.tool_log[ctx.turn_start:]}
     return [t for t, pat in claims.items() if pat.search(text) and t not in called]
 

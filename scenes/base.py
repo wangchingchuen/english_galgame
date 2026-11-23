@@ -17,6 +17,7 @@ class SceneDef:
     player_role: str = "the student"       # NPC 怎麼稱呼玩家（給 guardrail 的提示用）
     claims: dict[str, re.Pattern] = {}     # 工具名稱 → 「說了就代表做了」的句型
     readonly_tools: tuple[str, ...] = ()   # 場景結束後還能用的工具
+    emergency: bool = False                # 突發事件：只有事件發生時才出現在選單上，結束後不能重玩
 
     def __init__(self):
         self.skill: SceneSkill = load(self.id)
@@ -28,9 +29,19 @@ class SceneDef:
     def card(self, profile) -> dict:
         ok, reason = self.available(profile)
         return {"id": self.id, "title": self.title, "subtitle": self.subtitle, "npc": self.npc,
-                "icon": self.icon, "energy_cost": self.energy_cost, "available": ok, "reason": reason}
+                "icon": self.icon, "energy_cost": self.energy_cost, "available": ok, "reason": reason,
+                "emergency": self.emergency}
+
+    def visible(self, profile) -> bool:
+        """突發事件的場景只在事件發生時出現。"""
+        if not self.emergency:
+            return True
+        ev = profile.data.get("event") if profile is not None else None
+        return bool(ev) and ev["kind"] == self.id
 
     def available(self, profile) -> tuple[bool, str]:
+        if not self.visible(profile):
+            return False, "現在沒有需要處理的事"
         if not profile.can_afford(self.energy_cost):
             return False, "體力不夠，先結束今天休息"
         return True, ""
@@ -38,7 +49,9 @@ class SceneDef:
     def intro(self) -> dict:
         m = self.skill.meta
         return {"type": "scene", "id": self.id, "title": self.title, "subtitle": self.subtitle,
-                "npc": self.npc, "goal": m.get("goal", ""), "end_label": m.get("end_label", "離開 End scene")}
+                "npc": self.npc, "goal": m.get("goal", ""), "end_label": m.get("end_label", "離開 End scene"),
+                "male": m.get("male", "false").lower() == "true", "end_icon": m.get("end_icon", "🚪"),
+                "done_text": m.get("done_text", "目標完成！All done.")}
 
     # ---------- 給 Agent ----------
     def persona(self) -> str:
@@ -75,6 +88,17 @@ class SceneDef:
         return self.skill.meta.get("eval_focus", "everyday spoken English")
 
 
+TOOL_BUDGET = 10  # 一輪（玩家講一句）最多幾次工具呼叫；超市一次買四樣東西約 8 次
+
+
+def _turn_limit(ctx: SceneContext) -> str | None:
+    """實測：qwen2.5 一次平行呼叫全部工具、把每種藥都試一遍，而且每一步都重來，直到請求逾時。
+    超過次數就不執行，直接叫它回話。（不擋「重複一樣的呼叫」：中間記了過敏之後再開一次藥是正常的。）"""
+    if len(ctx.tool_log) - ctx.turn_start >= TOOL_BUDGET:
+        return "Too many tool calls this turn. Do NOT call any more tools. Reply to the person now."
+    return None
+
+
 def run_tool(ctx: SceneContext, scene: SceneDef, name: str, args: dict) -> str:
     """所有工具都走這裡：上鎖、場景結束後擋掉會改狀態的工具、留下紀錄。"""
     with ctx.lock:
@@ -82,6 +106,6 @@ def run_tool(ctx: SceneContext, scene: SceneDef, name: str, args: dict) -> str:
             r = ("This part is already finished, nothing to do. Do NOT call any more tools. "
                  "Just say goodbye.")
         else:
-            r = scene.logic()[name](ctx, args)
+            r = _turn_limit(ctx) or scene.logic()[name](ctx, args)
         ctx.tool_log.append((name, args, r))
     return r

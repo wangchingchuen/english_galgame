@@ -5,6 +5,9 @@ title: ENV 101 · Cities and Climate
 subtitle: 上課
 npc: Professor Grant
 goal: 看講義，用英文回答教授的 3 個問題
+male: true
+end_icon: 🔔
+done_text: 下課了！Class is over.
 end_label: 下課 End class
 voice: am_michael
 voice_speed: 0.95

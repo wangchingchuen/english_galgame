@@ -95,8 +95,9 @@ def test_energy_gates_scenes_and_end_day(tmp_path):
     p.apply({"energy": -95}, {"scene": "x", "title": "x", "completed": 0, "total": 0})
     cards = {c["id"]: c for c in (s.card(p) for s in scenes.all_scenes())}
     assert not cards["classroom"]["available"] and "體力" in cards["classroom"]["reason"]
-    p.end_day()
-    assert p.data["day"] == 2 and p.data["energy"] == 100 and all(s.card(p)["available"] for s in scenes.all_scenes())
+    p.end_day(chance=0)  # 不觸發突發事件
+    assert p.data["day"] == 2 and p.data["energy"] == 100
+    assert all(s.card(p)["available"] for s in scenes.all_scenes() if s.visible(p))
 
 
 def test_supermarket_budget_comes_from_wallet(tmp_path):

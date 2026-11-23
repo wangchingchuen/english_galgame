@@ -308,6 +308,8 @@ function pendantLamp(cx) {
 // ---------- background ----------
 export function renderBackground(sceneId = 'supermarket') {
   if (sceneId === 'classroom') return classroomBackground();
+  if (sceneId === 'clinic') return clinicBackground();
+  if (sceneId === 'police') return policeBackground();
   const rng = rngFrom(5);
   let bokeh = '';
   for (let i = 0; i < 18; i++) {
@@ -367,6 +369,8 @@ export function renderBackground(sceneId = 'supermarket') {
 // ---------- counter / foreground ----------
 export function renderCounter(sceneId = 'supermarket') {
   if (sceneId === 'classroom') return classroomLectern();
+  if (sceneId === 'clinic') return clinicDesk();
+  if (sceneId === 'police') return policeCounter();
   let seams = '';
   for (let x = 450; x < 1260; x += 110) seams += `<rect x="${x}" y="640" width="3" height="260" fill="#244c30" opacity=".5"/>`;
   return `<svg ${VB} class="scene-svg" aria-hidden="true">
@@ -612,7 +616,10 @@ export function renderMaya(emotion = 'neutral', target) {
 
 /** Render the NPC for a scene (into `target`, default #maya). Returns the SVG markup. */
 export function renderNpc(sceneId = 'supermarket', emotion = 'neutral', target) {
-  return sceneId === 'classroom' ? renderProfessor(emotion, target) : renderMaya(emotion, target);
+  if (sceneId === 'classroom') return renderProfessor(emotion, target);
+  if (sceneId === 'clinic') return renderDoctor(emotion, target);
+  if (sceneId === 'police') return renderOfficer(emotion, target);
+  return renderMaya(emotion, target);
 }
 
 // =====================================================================
@@ -1104,4 +1111,1019 @@ export function renderProfessor(emotion = 'neutral', target) {
   const el = target || (typeof document !== 'undefined' ? document.getElementById('maya') : null);
   if (el) el.innerHTML = svg;
   return svg;
+}
+
+// =====================================================================
+// Clinic — campus health clinic exam room
+// =====================================================================
+function flatLight(cx, y = 8, w = 150) {
+  return `<g>
+    <ellipse cx="${cx}" cy="${y + 90}" rx="230" ry="120" fill="url(#klGlow)"/>
+    <rect x="${cx - w / 2}" y="${y}" width="${w}" height="22" rx="6" fill="#e9e2cf"/>
+    <rect x="${cx - w / 2 + 8}" y="${y + 12}" width="${w - 16}" height="12" rx="4" fill="#fffbe8"/>
+  </g>`;
+}
+
+function clinicWindow(x, y, w, h) {
+  let trees = '';
+  const by = y + h - 10;
+  [[x + 50, 50, '#8cc084', '#5ea36b'], [x + 150, 66, '#6fae6a', '#4f8f5f'], [x + 250, 54, '#7fbf92', '#5ea36b']]
+    .forEach(([cx, r, a, b]) => { trees += tree(cx, by + 24, r, a, b); });
+  const blindH = 74;
+  let slats = '';
+  for (let yy = y + 10; yy < y + blindH; yy += 12) slats += `<rect x="${x}" y="${yy}" width="${w}" height="2" fill="#7fbfa6" opacity=".55"/>`;
+  return `<g>
+    <clipPath id="klWinClip"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>
+    <rect x="${x - 16}" y="${y - 16}" width="${w + 32}" height="${h + 32}" rx="8" fill="#f8f5ec" stroke="#d8d0bd" stroke-width="3"/>
+    <g clip-path="url(#klWinClip)">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#klSky)"/>
+      <circle cx="${x + w - 60}" cy="${y + 110}" r="80" fill="#fffbe6" opacity=".55"/>
+      <circle cx="${x + w - 60}" cy="${y + 110}" r="30" fill="#fff6cf"/>
+      <ellipse cx="${x + 80}" cy="${y + 120}" rx="56" ry="15" fill="#fff" opacity=".85"/>
+      <ellipse cx="${x + 116}" cy="${y + 108}" rx="36" ry="16" fill="#fff" opacity=".85"/>
+      <rect x="${x + 170}" y="${y + h - 120}" width="110" height="120" fill="#e9d2b0"/>
+      <rect x="${x + 170}" y="${y + h - 128}" width="110" height="12" fill="#c9a37c"/>
+      ${[0, 1, 2].map((i) => `<rect x="${x + 182 + i * 34}" y="${y + h - 104}" width="18" height="22" fill="#fff8ee"/>`).join('')}
+      ${trees}
+      <rect x="${x}" y="${y + h - 22}" width="${w}" height="22" fill="#9ccc8a"/>
+      <!-- roller blind, half down -->
+      <rect x="${x}" y="${y}" width="${w}" height="${blindH}" fill="#cfeadd"/>
+      ${slats}
+      <rect x="${x}" y="${y + blindH - 8}" width="${w}" height="10" rx="3" fill="#8cc5ad"/>
+    </g>
+    <line x1="${x + w / 2}" y1="${y + blindH}" x2="${x + w / 2}" y2="${y + blindH + 40}" stroke="#8cc5ad" stroke-width="2"/>
+    <circle cx="${x + w / 2}" cy="${y + blindH + 44}" r="5" fill="#8cc5ad"/>
+    <rect x="${x + w / 2 - 5}" y="${y}" width="10" height="${h}" fill="#f8f5ec"/>
+    <rect x="${x - 30}" y="${y + h + 12}" width="${w + 60}" height="16" rx="4" fill="#f8f5ec" stroke="#d8d0bd" stroke-width="2"/>
+    <!-- succulent on the sill -->
+    <path d="M${x + 30} ${y + h + 12} l5 -26 h34 l5 26 z" fill="#e07a5f"/>
+    <rect x="${x + 33}" y="${y + h - 16}" width="38" height="6" rx="2" fill="#c9644b"/>
+    ${[[-14, -10, -30], [0, -16, 0], [14, -10, 30], [-8, -4, -60], [8, -4, 60]].map(([dx, dy, a]) => `<ellipse cx="${x + 52 + dx}" cy="${y + h - 26 + dy}" rx="7" ry="15" fill="#6fae6a" stroke="#4f8f5f" stroke-width="1.5" transform="rotate(${a} ${x + 52 + dx} ${y + h - 26 + dy})"/>`).join('')}
+  </g>`;
+}
+
+function examBed(x, by) {
+  // x = left edge, by = floor line
+  const top = by - 118;
+  return `<g>
+    <ellipse cx="${x + 200}" cy="${by + 4}" rx="210" ry="12" fill="#3b2214" opacity=".14"/>
+    <!-- legs & base cabinet -->
+    <rect x="${x + 30}" y="${top + 34}" width="340" height="${by - top - 40}" rx="8" fill="#f6f3ea" stroke="#d8d0bd" stroke-width="2.5"/>
+    <rect x="${x + 44}" y="${top + 48}" width="150" height="30" rx="5" fill="none" stroke="#d8d0bd" stroke-width="2"/>
+    <rect x="${x + 206}" y="${top + 48}" width="150" height="30" rx="5" fill="none" stroke="#d8d0bd" stroke-width="2"/>
+    <rect x="${x + 104}" y="${top + 60}" width="30" height="6" rx="3" fill="#b9c2c9"/>
+    <rect x="${x + 266}" y="${top + 60}" width="30" height="6" rx="3" fill="#b9c2c9"/>
+    <rect x="${x + 30}" y="${by - 14}" width="340" height="10" rx="4" fill="#c9c2b0"/>
+    <!-- cushion -->
+    <rect x="${x}" y="${top}" width="400" height="38" rx="12" fill="url(#klCushion)"/>
+    <rect x="${x + 6}" y="${top + 3}" width="388" height="6" rx="3" fill="#fff" opacity=".22"/>
+    <!-- pillow -->
+    <rect x="${x + 14}" y="${top - 20}" width="84" height="30" rx="14" fill="#fffdf8" stroke="#dcd6c6" stroke-width="2"/>
+    <!-- paper sheet over the cushion -->
+    <path d="M${x + 60} ${top - 2} h330 v14 h-330 z" fill="#fffdf6" opacity=".92"/>
+    <path d="M${x + 390} ${top - 2} v40 q-4 8 -12 6" stroke="#ece6d6" stroke-width="2" fill="none"/>
+    <rect x="${x + 390}" y="${top - 2}" width="6" height="44" fill="#fffdf6" opacity=".9"/>
+    <!-- paper roll holder at the head end -->
+    <rect x="${x - 14}" y="${top - 6}" width="8" height="46" rx="3" fill="#b9c2c9"/>
+    <circle cx="${x - 2}" cy="${top + 2}" r="16" fill="#fffdf6" stroke="#dcd6c6" stroke-width="2"/>
+    <circle cx="${x - 2}" cy="${top + 2}" r="6" fill="#d8d0bd"/>
+    <!-- step stool -->
+    <g>
+      <rect x="${x + 186}" y="${by - 52}" width="96" height="48" rx="5" fill="#f6f3ea" stroke="#d8d0bd" stroke-width="2.5"/>
+      <rect x="${x + 182}" y="${by - 58}" width="104" height="12" rx="4" fill="#5fb3a0"/>
+      <rect x="${x + 182}" y="${by - 30}" width="104" height="10" rx="4" fill="#5fb3a0"/>
+    </g>
+  </g>`;
+}
+
+function eyeChart(x, y) {
+  const rows = [['E', 48], ['F P', 34], ['T O Z', 26], ['L P E D', 20], ['P E C F D', 15], ['E D F C Z P', 12], ['F E L O P Z D', 10]];
+  let t = '', yy = y + 64;
+  rows.forEach(([s, size], i) => {
+    t += `<text x="${x + 55}" y="${yy}" font-family="Nunito, sans-serif" font-size="${size}" font-weight="900" fill="#2e3a3a" text-anchor="middle" letter-spacing="${f(size * 0.12)}">${s}</text>`;
+    if (i === 4) t += `<line x1="${x + 12}" y1="${yy + 6}" x2="${x + 98}" y2="${yy + 6}" stroke="#d4553a" stroke-width="2"/>`;
+    yy += size + 12;
+  });
+  return `<g>
+    <rect x="${x + 5}" y="${y + 8}" width="110" height="250" rx="6" fill="#3b2214" opacity=".14" filter="url(#klSoft)"/>
+    <rect x="${x}" y="${y}" width="110" height="250" rx="6" fill="#fffdf8" stroke="#d8d0bd" stroke-width="3"/>
+    <rect x="${x}" y="${y}" width="110" height="14" rx="5" fill="#5fb3a0"/>
+    ${t}
+    <circle cx="${x + 55}" cy="${y - 6}" r="5" fill="#b9c2c9"/>
+  </g>`;
+}
+
+function handPoster(x, y, w, h) {
+  const cw = (w - 30) / 2, ch = (h - 74) / 2;
+  const cell = (i, inner, cap) => {
+    const cx = x + 10 + (i % 2) * (cw + 10), cy = y + 52 + Math.floor(i / 2) * (ch + 8);
+    return `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="10" fill="#eef7f2"/>
+      <g transform="translate(${f(cx + cw / 2)} ${f(cy + ch / 2 - 8)})">${inner}</g>
+      <text x="${f(cx + cw / 2)}" y="${f(cy + ch - 8)}" font-family="Nunito, sans-serif" font-size="12" font-weight="900" fill="#2c6b58" text-anchor="middle">${cap}</text>`;
+  };
+  const hand = (dx, rot) => `<g transform="translate(${dx} 0) rotate(${rot})"><rect x="-11" y="-18" width="22" height="34" rx="11" fill="#f2c4a6" stroke="#d89f7e" stroke-width="2"/><rect x="-16" y="-10" width="9" height="20" rx="4.5" fill="#f2c4a6" stroke="#d89f7e" stroke-width="2"/></g>`;
+  const bubbles = '<circle cx="-18" cy="-20" r="6" fill="#fff" stroke="#7fbfe0" stroke-width="2"/><circle cx="16" cy="-24" r="4.5" fill="#fff" stroke="#7fbfe0" stroke-width="2"/><circle cx="22" cy="-8" r="3.5" fill="#fff" stroke="#7fbfe0" stroke-width="2"/>';
+  return `<g>
+    <rect x="${x + 6}" y="${y + 8}" width="${w}" height="${h}" rx="8" fill="#3b2214" opacity=".14" filter="url(#klSoft)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fffdf8" stroke="#d8d0bd" stroke-width="3"/>
+    <rect x="${x}" y="${y}" width="${w}" height="42" rx="7" fill="#3f9a82"/>
+    <text x="${x + w / 2}" y="${y + 28}" font-family="Nunito, sans-serif" font-size="16" font-weight="900" fill="#fffdf6" text-anchor="middle" letter-spacing=".5">WASH YOUR HANDS</text>
+    ${cell(0, `<path d="M-20 -22 h22 q10 0 10 10 v6" stroke="#9aa3aa" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M12 6 q-4 8 0 10 q4 -2 0 -10 z M4 16 q-4 8 0 10 q4 -2 0 -10 z" fill="#5aa6d6"/>`, '1 · WET')}
+    ${cell(1, `<rect x="-12" y="-10" width="24" height="30" rx="6" fill="#f4a6c0"/><rect x="-4" y="-22" width="8" height="12" fill="#9aa3aa"/><rect x="-4" y="-24" width="16" height="5" rx="2" fill="#9aa3aa"/>${bubbles}`, '2 · SOAP')}
+    ${cell(2, `${hand(-8, -14)}${hand(8, 14)}${bubbles}`, '3 · SCRUB')}
+    ${cell(3, `<circle cx="0" cy="-2" r="18" fill="#fff" stroke="#3f9a82" stroke-width="4"/><path d="M0 -2 v-11 M0 -2 l8 5" stroke="#3f9a82" stroke-width="3.5" stroke-linecap="round"/><path d="M-26 14 q4 -8 0 -12 M26 14 q-4 -8 0 -12" stroke="#5aa6d6" stroke-width="3" fill="none" stroke-linecap="round"/>`, '4 · RINSE')}
+  </g>`;
+}
+
+function sinkUnit(x, by, w) {
+  const top = by - 150;
+  return `<g>
+    <rect x="${x + 6}" y="${top + 8}" width="${w}" height="${by - top - 8}" rx="6" fill="#3b2214" opacity=".12" filter="url(#klSoft)"/>
+    <!-- paper towel dispenser -->
+    <rect x="${x + w - 64}" y="${top - 96}" width="56" height="60" rx="8" fill="#f8f5ec" stroke="#d8d0bd" stroke-width="2.5"/>
+    <rect x="${x + w - 56}" y="${top - 40}" width="40" height="14" fill="#fffdf6" stroke="#e6dfcf" stroke-width="1.5"/>
+    <rect x="${x + w - 52}" y="${top - 86}" width="32" height="8" rx="3" fill="#cfeadd"/>
+    <!-- faucet -->
+    <path d="M${x + 70} ${top + 6} v-40 q0 -16 18 -16 q18 0 18 16 v8" stroke="#b9c2c9" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <rect x="${x + 60}" y="${top}" width="22" height="10" rx="3" fill="#9aa3aa"/>
+    <rect x="${x + 84}" y="${top - 26}" width="16" height="6" rx="3" fill="#9aa3aa"/>
+    <!-- soap pump -->
+    <rect x="${x + 128}" y="${top - 34}" width="22" height="36" rx="6" fill="#f4a6c0"/>
+    <rect x="${x + 135}" y="${top - 44}" width="8" height="12" fill="#9aa3aa"/><rect x="${x + 135}" y="${top - 46}" width="18" height="5" rx="2" fill="#9aa3aa"/>
+    <rect x="${x + 130}" y="${top - 22}" width="18" height="10" rx="2" fill="#fffdf6" opacity=".8"/>
+    <!-- counter & basin -->
+    <rect x="${x - 6}" y="${top}" width="${w + 12}" height="16" rx="4" fill="#ece6d6" stroke="#d8d0bd" stroke-width="2"/>
+    <ellipse cx="${x + 90}" cy="${top + 6}" rx="52" ry="6" fill="#c9d1d6"/>
+    <!-- cabinet -->
+    <rect x="${x}" y="${top + 16}" width="${w}" height="${by - top - 22}" fill="#f6f3ea" stroke="#d8d0bd" stroke-width="2.5"/>
+    <rect x="${x + 10}" y="${top + 28}" width="${w / 2 - 15}" height="${by - top - 48}" rx="5" fill="none" stroke="#d8d0bd" stroke-width="2"/>
+    <rect x="${x + w / 2 + 5}" y="${top + 28}" width="${w / 2 - 15}" height="${by - top - 48}" rx="5" fill="none" stroke="#d8d0bd" stroke-width="2"/>
+    <rect x="${x + w / 2 - 16}" y="${top + 50}" width="6" height="30" rx="3" fill="#b9c2c9"/>
+    <rect x="${x + w / 2 + 10}" y="${top + 50}" width="6" height="30" rx="3" fill="#b9c2c9"/>
+    <rect x="${x}" y="${by - 10}" width="${w}" height="8" fill="#c9c2b0"/>
+  </g>`;
+}
+
+function medBox(px, by, pw, ph, band) {
+  return `<g>
+    <rect x="${f(px)}" y="${f(by - ph)}" width="${f(pw)}" height="${f(ph)}" rx="2" fill="#fffdf8"/>
+    <rect x="${f(px)}" y="${f(by - ph * 0.62)}" width="${f(pw)}" height="${f(ph * 0.22)}" fill="${band}"/>
+    <path d="M${f(px + pw / 2 - 3)} ${f(by - ph * 0.86)} h6 M${f(px + pw / 2)} ${f(by - ph * 0.86 - 3)} v6" stroke="${band}" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="${f(px + pw * 0.74)}" y="${f(by - ph)}" width="${f(pw * 0.26)}" height="${f(ph)}" fill="#000" opacity=".08"/>
+  </g>`;
+}
+function pillBottle(px, by, pw, ph, cap) {
+  return `<g>
+    <rect x="${f(px)}" y="${f(by - ph + 6)}" width="${f(pw)}" height="${f(ph - 6)}" rx="4" fill="#d08a3c" opacity=".92"/>
+    <rect x="${f(px - 1)}" y="${f(by - ph)}" width="${f(pw + 2)}" height="8" rx="2" fill="${cap}"/>
+    <rect x="${f(px + 2)}" y="${f(by - ph * 0.62)}" width="${f(pw - 4)}" height="${f(ph * 0.3)}" fill="#fffdf6"/>
+    <rect x="${f(px + 3)}" y="${f(by - ph + 10)}" width="3" height="${f(ph * 0.6)}" rx="1.5" fill="#fff" opacity=".35"/>
+  </g>`;
+}
+
+function medCabinet(x, y, w, h) {
+  const rng = rngFrom(91);
+  const rows = 3, ih = h - 30, rowH = ih / rows;
+  let s = `<rect x="${x + 8}" y="${y + 10}" width="${w}" height="${h}" rx="8" fill="#3b2214" opacity=".14" filter="url(#klSoft)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#f8f5ec" stroke="#d8d0bd" stroke-width="3"/>
+    <rect x="${x + 12}" y="${y + 14}" width="${w - 24}" height="${ih}" rx="3" fill="#e4f1ea"/>`;
+  const bands = ['#3f9a82', '#d4553a', '#5aa6d6', '#e8b04b', '#9b7fc0', '#e07a5f'];
+  for (let r = 0; r < rows; r++) {
+    const by = y + 14 + (r + 1) * rowH - 6;
+    let cx = x + 20;
+    while (cx < x + w - 40) {
+      if (rng() < 0.6) {
+        const pw = between(rng, 26, 40), ph = between(rng, rowH * 0.45, rowH * 0.72);
+        const band = pick(rng, bands);
+        const n = 1 + Math.floor(rng() * 2);
+        for (let k = 0; k < n && cx + pw < x + w - 18; k++) { s += medBox(cx, by, pw, ph, band); cx += pw + 2; }
+      } else {
+        const pw = between(rng, 16, 20), ph = between(rng, rowH * 0.42, rowH * 0.6);
+        const cap = pick(rng, ['#fffdf8', '#3f9a82', '#d4553a']);
+        for (let k = 0; k < 2 && cx + pw < x + w - 18; k++) { s += pillBottle(cx, by, pw, ph, cap); cx += pw + 4; }
+      }
+      cx += between(rng, 4, 10);
+    }
+    s += `<rect x="${x + 12}" y="${f(by)}" width="${w - 24}" height="6" fill="#cfe0d8"/><rect x="${x + 12}" y="${f(by)}" width="${w - 24}" height="1.5" fill="#fff" opacity=".9"/>`;
+  }
+  // glass doors
+  const dw = (w - 24) / 2;
+  for (let d = 0; d < 2; d++) {
+    const dx = x + 12 + d * dw;
+    s += `<polygon points="${f(dx + dw * 0.16)},${y + 14} ${f(dx + dw * 0.42)},${y + 14} ${f(dx + dw * 0.06)},${y + 14 + ih} ${f(dx)},${f(y + 14 + ih * 0.8)}" fill="#fff" opacity=".22"/>
+      <rect x="${f(dx + (d ? 10 : dw - 16))}" y="${f(y + 14 + ih * 0.4)}" width="6" height="${f(ih * 0.2)}" rx="3" fill="#b9c2c9"/>`;
+  }
+  s += `<rect x="${x + 12}" y="${y + 14}" width="${w - 24}" height="${ih}" rx="3" fill="none" stroke="#d8d0bd" stroke-width="4"/>
+    <rect x="${f(x + w / 2 - 2)}" y="${y + 14}" width="4" height="${ih}" fill="#d8d0bd"/>
+    <!-- first-aid emblem -->
+    <circle cx="${x + w / 2}" cy="${y - 4}" r="20" fill="#3f9a82" stroke="#f8f5ec" stroke-width="4"/>
+    <path d="M${x + w / 2 - 4} ${y - 15} h8 v7 h7 v8 h-7 v7 h-8 v-7 h-7 v-8 h7 z" fill="#fffdf6"/>`;
+  return s;
+}
+
+function baseCabinet(x, by, w) {
+  const top = by - 170;
+  return `<g>
+    <rect x="${x + 6}" y="${top + 8}" width="${w}" height="${by - top - 8}" rx="6" fill="#3b2214" opacity=".12" filter="url(#klSoft)"/>
+    <!-- cotton jar, tongue depressors, sanitizer -->
+    <rect x="${x + 24}" y="${top - 44}" width="44" height="44" rx="8" fill="#e8f4f8" opacity=".85" stroke="#b9cfd8" stroke-width="2"/>
+    <rect x="${x + 22}" y="${top - 50}" width="48" height="9" rx="3" fill="#b9c2c9"/>
+    ${[[34, -26], [48, -20], [58, -30], [40, -12], [56, -12]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${top + dy}" r="8" fill="#fff"/>`).join('')}
+    <rect x="${x + 90}" y="${top - 40}" width="30" height="40" rx="5" fill="#e8f4f8" opacity=".85" stroke="#b9cfd8" stroke-width="2"/>
+    ${[96, 102, 108, 114].map((dx, i) => `<rect x="${x + dx}" y="${top - 60 + i * 3}" width="5" height="40" rx="2.5" fill="#e9cf9e" transform="rotate(${i * 4 - 6} ${x + dx} ${top})"/>`).join('')}
+    <rect x="${x + 144}" y="${top - 40}" width="26" height="40" rx="6" fill="#7fc4ad"/>
+    <rect x="${x + 151}" y="${top - 50}" width="12" height="11" fill="#9aa3aa"/><rect x="${x + 151}" y="${top - 52}" width="22" height="5" rx="2" fill="#9aa3aa"/>
+    <rect x="${x + 147}" y="${top - 28}" width="20" height="12" rx="2" fill="#fffdf6" opacity=".85"/>
+    <!-- counter -->
+    <rect x="${x - 6}" y="${top}" width="${w + 12}" height="16" rx="4" fill="#ece6d6" stroke="#d8d0bd" stroke-width="2"/>
+    <rect x="${x}" y="${top + 16}" width="${w}" height="${by - top - 22}" fill="#f6f3ea" stroke="#d8d0bd" stroke-width="2.5"/>
+    ${[0, 1, 2].map((i) => `<rect x="${x + 10}" y="${top + 26 + i * 44}" width="${w - 20}" height="36" rx="5" fill="none" stroke="#d8d0bd" stroke-width="2"/><rect x="${x + w / 2 - 20}" y="${top + 40 + i * 44}" width="40" height="7" rx="3.5" fill="#b9c2c9"/>`).join('')}
+    <rect x="${x}" y="${by - 10}" width="${w}" height="8" fill="#c9c2b0"/>
+  </g>`;
+}
+
+function floorPlant(cx, by, s = 1) {
+  const leaves = [[-40, -150, -38], [36, -170, 30], [-10, -200, -6], [52, -120, 52], [-58, -108, -60], [18, -228, 14], [-30, -186, -24]];
+  return `<g>
+    <ellipse cx="${cx}" cy="${by + 2}" rx="${46 * s}" ry="8" fill="#3b2214" opacity=".16"/>
+    ${leaves.map(([dx, dy, a]) => `<path d="M${cx} ${by - 60} Q${f(cx + dx * 0.4 * s)} ${f(by + dy * 0.5 * s)} ${f(cx + dx * s)} ${f(by + dy * s)}" stroke="#4f8f5f" stroke-width="4" fill="none"/>
+      <ellipse cx="${f(cx + dx * s)}" cy="${f(by + dy * s)}" rx="${f(14 * s)}" ry="${f(30 * s)}" fill="${a % 3 ? '#5ea36b' : '#6fae6a'}" stroke="#3f7d4f" stroke-width="2" transform="rotate(${a} ${f(cx + dx * s)} ${f(by + dy * s)})"/>
+      <path d="M${f(cx + dx * s)} ${f(by + dy * s - 22 * s)} L${f(cx + dx * s)} ${f(by + dy * s + 22 * s)}" stroke="#8cc084" stroke-width="2" transform="rotate(${a} ${f(cx + dx * s)} ${f(by + dy * s)})"/>`).join('')}
+    <path d="M${f(cx - 34 * s)} ${by - 64} h${f(68 * s)} l-8 64 h${f(-68 * s + 16)} z" fill="#e8b04b"/>
+    <rect x="${f(cx - 38 * s)}" y="${by - 70}" width="${f(76 * s)}" height="12" rx="4" fill="#c9862a"/>
+  </g>`;
+}
+
+function clinicBackground() {
+  const rng = rngFrom(19);
+  let floor = '';
+  for (let y = 650; y < 900; y += 40) floor += `<line x1="0" y1="${y}" x2="1600" y2="${y}" stroke="#a88a64" stroke-width="1.5" opacity=".28"/>`;
+  for (let i = -10; i <= 26; i++) {
+    const xb = i * 110;
+    floor += `<line x1="${f(800 + (xb - 800) * 0.38)}" y1="620" x2="${xb}" y2="900" stroke="#a88a64" stroke-width="1.3" opacity=".22"/>`;
+  }
+  let motes = '';
+  for (let i = 0; i < 14; i++) {
+    motes += `<circle cx="${f(between(rng, 80, 700))}" cy="${f(between(rng, 140, 560))}" r="${f(between(rng, 2, 5))}" fill="#fff6dc" opacity="${f(between(rng, 0.2, 0.5) * 100) / 100}"/>`;
+  }
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="klWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f2e3"/><stop offset="1" stop-color="#eee5cf"/></linearGradient>
+    <linearGradient id="klWains" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0cc"/><stop offset="1" stop-color="#a6d1b9"/></linearGradient>
+    <linearGradient id="klFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcc6a2"/><stop offset="1" stop-color="#c0a07a"/></linearGradient>
+    <linearGradient id="klCeil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dccfb4"/><stop offset="1" stop-color="#ece2cb"/></linearGradient>
+    <linearGradient id="klSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8ee"/><stop offset=".7" stop-color="#dff1ec"/><stop offset="1" stop-color="#f4f2dc"/></linearGradient>
+    <linearGradient id="klCushion" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb3a0"/><stop offset="1" stop-color="#3f8f7c"/></linearGradient>
+    <linearGradient id="klBeam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8e0" stop-opacity=".55"/><stop offset="1" stop-color="#fff8e0" stop-opacity="0"/></linearGradient>
+    <radialGradient id="klGlow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".75"/><stop offset=".5" stop-color="#fff0c8" stop-opacity=".2"/><stop offset="1" stop-color="#fff0c8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="klWarm" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#fff4d8" stop-opacity=".4"/><stop offset=".6" stop-color="#ffd9a0" stop-opacity=".06"/><stop offset="1" stop-color="#5a3b1f" stop-opacity=".2"/></radialGradient>
+    <filter id="klSoft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#klWall)"/>
+  ${Array.from({ length: 40 }, (_, i) => `<rect x="${i * 40 + 18}" y="60" width="4" height="410" fill="#e6dcc4" opacity=".5"/>`).join('')}
+  <rect y="470" width="1600" height="150" fill="url(#klWains)"/>
+  ${Array.from({ length: 14 }, (_, i) => `<rect x="${i * 120 + 14}" y="488" width="92" height="112" rx="4" fill="none" stroke="#7fb59c" stroke-width="2" opacity=".55"/>`).join('')}
+  <rect y="464" width="1600" height="10" fill="#f8f5ec"/>
+  <rect y="472" width="1600" height="3" fill="#8cc5ad"/>
+  <rect y="620" width="1600" height="280" fill="url(#klFloor)"/>
+  ${floor}
+  <rect y="612" width="1600" height="12" fill="#8cc5ad"/>
+  <rect width="1600" height="56" fill="url(#klCeil)"/>
+  <rect y="56" width="1600" height="6" fill="#cdbf9f"/>
+
+  ${clinicWindow(70, 130, 300, 250)}
+  <polygon points="70,130 370,130 760,620 250,620" fill="url(#klBeam)" opacity=".45"/>
+  ${examBed(52, 640)}
+  ${eyeChart(470, 140)}
+  ${handPoster(990, 120, 210, 270)}
+  ${sinkUnit(990, 640, 200)}
+  ${floorPlant(1226, 640, 0.9)}
+  ${medCabinet(1262, 104, 300, 300)}
+  ${baseCabinet(1270, 640, 290)}
+
+  ${flatLight(420, 0)}${flatLight(1180, 0)}
+  ${motes}
+  <rect width="1600" height="900" fill="url(#klWarm)"/>
+</svg>`;
+}
+
+function clinicDesk() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="kdTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dcc0"/><stop offset="1" stop-color="#d3b48c"/></linearGradient>
+    <linearGradient id="kdFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf8f0"/><stop offset="1" stop-color="#e6ded0"/></linearGradient>
+    <linearGradient id="kdMint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fbfab"/><stop offset="1" stop-color="#3f8f7c"/></linearGradient>
+    <linearGradient id="kdTissue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfeadd"/><stop offset="1" stop-color="#a6d1b9"/></linearGradient>
+    <filter id="kdShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#2e3a30" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#kdShadow)">
+    <polygon points="380,604 1270,604 1306,640 344,640" fill="url(#kdTop)"/>
+    <rect x="344" y="640" width="962" height="260" fill="url(#kdFront)"/>
+  </g>
+  <rect x="380" y="604" width="890" height="4" fill="#fbecd6"/>
+  <rect x="344" y="640" width="962" height="10" fill="#c9bfa8" opacity=".7"/>
+  <rect x="344" y="700" width="962" height="34" fill="url(#kdMint)"/>
+  <rect x="344" y="700" width="962" height="4" fill="#fff" opacity=".35"/>
+  ${[450, 560, 1090, 1200].map((x) => `<rect x="${x}" y="760" width="3" height="140" fill="#d8d0bd" opacity=".7"/>`).join('')}
+  <!-- emblem: heart with a cross -->
+  <circle cx="825" cy="790" r="58" fill="#fffdf8" stroke="#5fb3a0" stroke-width="5"/>
+  <path d="M825 826 C790 802 772 784 772 764 C772 748 786 738 799 738 C810 738 819 745 825 754 C831 745 840 738 851 738 C864 738 878 748 878 764 C878 784 860 802 825 826 Z" fill="#e07a5f"/>
+  <path d="M819 760 h12 v10 h10 v12 h-10 v10 h-12 v-10 h-10 v-12 h10 z" fill="#fffdf6"/>
+  <!-- clipboard with a form -->
+  <g transform="rotate(-8 500 560)">
+    <rect x="452" y="512" width="96" height="100" rx="8" fill="#b98455"/>
+    <rect x="460" y="524" width="80" height="82" rx="2" fill="#fffdf6"/>
+    <rect x="482" y="504" width="36" height="16" rx="4" fill="#9aa3aa"/>
+    <rect x="490" y="500" width="20" height="8" rx="3" fill="#7d868d"/>
+    <text x="500" y="542" font-family="Nunito, sans-serif" font-size="10" font-weight="900" fill="#3f8f7c" text-anchor="middle">PATIENT FORM</text>
+    ${[554, 566, 578, 590].map((y, i) => `<rect x="468" y="${y}" width="8" height="8" rx="1.5" fill="none" stroke="#9aa3aa" stroke-width="1.5"/><rect x="480" y="${y + 3}" width="${48 - i * 6}" height="3" rx="1.5" fill="#d6dde3"/>`).join('')}
+    <path d="M469 556 l3 3 l5 -6" stroke="#3f9a5a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- stethoscope coiled on the desk -->
+  <g>
+    <path d="M600 604 C590 580 640 572 668 586 C690 598 668 612 640 606 C618 600 628 588 650 590" stroke="#33454f" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M668 586 C690 576 712 578 720 590" stroke="#33454f" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="726" cy="596" r="13" fill="#c9d1d6" stroke="#7d8a92" stroke-width="3"/>
+    <circle cx="726" cy="596" r="7" fill="#e7ecef"/>
+    <path d="M600 604 q-14 -6 -10 -22 M600 604 q-2 -16 12 -24" stroke="#aeb8bf" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="590" cy="581" r="4" fill="#2a2a2e"/><circle cx="612" cy="580" r="4" fill="#2a2a2e"/>
+  </g>
+  <!-- lollipop jar -->
+  <g>
+    <path d="M988 560 l-2 -40 M1000 560 l4 -44 M1012 560 l10 -38" stroke="#fffdf6" stroke-width="3"/>
+    <circle cx="986" cy="518" r="10" fill="#e07a5f"/><circle cx="1004" cy="512" r="10" fill="#f2c56a"/><circle cx="1022" cy="520" r="10" fill="#7fc4ad"/>
+    <path d="M980 514 a6 6 0 0 1 8 6 M998 508 a6 6 0 0 1 8 6 M1016 516 a6 6 0 0 1 8 6" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+    <rect x="976" y="546" width="54" height="60" rx="10" fill="#e8f4f8" opacity=".75" stroke="#b9cfd8" stroke-width="2"/>
+    <rect x="974" y="540" width="58" height="10" rx="4" fill="#3f9a82"/>
+    <rect x="982" y="556" width="6" height="40" rx="3" fill="#fff" opacity=".5"/>
+  </g>
+  <!-- tissue box -->
+  <g>
+    <path d="M1112 556 q12 -30 26 -18 q8 6 18 -8 q4 20 -10 30 z" fill="#fffdf8" stroke="#e6dfcf" stroke-width="2"/>
+    <rect x="1070" y="556" width="130" height="50" rx="6" fill="url(#kdTissue)"/>
+    <rect x="1070" y="556" width="130" height="8" rx="4" fill="#fff" opacity=".35"/>
+    <ellipse cx="1135" cy="560" rx="30" ry="5" fill="#3f8f7c" opacity=".55"/>
+    ${[1088, 1118, 1148, 1178].map((x, i) => `<circle cx="${x}" cy="${584 + (i % 2) * 6}" r="5" fill="#fffdf6" opacity=".8"/>`).join('')}
+  </g>
+</svg>`;
+}
+
+// =====================================================================
+// Police — Campus Safety Office front desk
+// =====================================================================
+function blindsWindow(x, y, w, h) {
+  let slats = '';
+  for (let yy = y + 6; yy < y + h - 4; yy += 16) {
+    slats += `<rect x="${x}" y="${yy}" width="${w}" height="10" rx="2" fill="#f6ecd9"/>
+      <rect x="${x}" y="${yy + 8}" width="${w}" height="2" fill="#cdb896" opacity=".8"/>`;
+  }
+  return `<g>
+    <clipPath id="poWinClip"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>
+    <rect x="${x - 16}" y="${y - 16}" width="${w + 32}" height="${h + 32}" rx="8" fill="url(#poWood)"/>
+    <g clip-path="url(#poWinClip)">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#poSky)"/>
+      <circle cx="${x + 70}" cy="${y + 60}" r="70" fill="#fffbe6" opacity=".6"/>
+      ${tree(x + 210, y + h + 20, 60, '#7fbf92', '#5ea36b')}
+      ${slats}
+    </g>
+    ${[0.3, 0.7].map((k) => `<line x1="${x + w * k}" y1="${y}" x2="${x + w * k}" y2="${y + h}" stroke="#cdb896" stroke-width="2"/>`).join('')}
+    <rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="16" rx="3" fill="#e9dcc2"/>
+    <path d="M${x + w - 20} ${y + 6} v${h * 0.62}" stroke="#cdb896" stroke-width="2"/>
+    <rect x="${x + w - 24}" y="${y + h * 0.62 + 6}" width="8" height="18" rx="4" fill="#cdb896"/>
+    <rect x="${x - 26}" y="${y + h + 12}" width="${w + 52}" height="14" rx="4" fill="#c58b5c"/>
+    <rect x="${x - 26}" y="${y + h + 12}" width="${w + 52}" height="4" rx="2" fill="#f3cfa4"/>
+  </g>`;
+}
+
+function waitingBench(x, by, w) {
+  const seat = by - 80;
+  return `<g>
+    <ellipse cx="${x + w / 2}" cy="${by + 2}" rx="${w / 2 + 10}" ry="10" fill="#3b2214" opacity=".15"/>
+    <!-- backrest -->
+    <rect x="${x + 10}" y="${seat - 86}" width="${w - 20}" height="60" rx="14" fill="url(#poCushion)"/>
+    <rect x="${x + 18}" y="${seat - 80}" width="${w - 36}" height="7" rx="3.5" fill="#fff" opacity=".18"/>
+    ${[1, 2].map((k) => `<line x1="${x + (w * k) / 3}" y1="${seat - 82}" x2="${x + (w * k) / 3}" y2="${seat - 30}" stroke="#22324f" stroke-width="3" opacity=".6"/>`).join('')}
+    <!-- legs -->
+    ${[x + 24, x + w - 36].map((lx) => `<rect x="${lx}" y="${seat + 10}" width="12" height="${by - seat - 10}" rx="3" fill="#6d7684"/>`).join('')}
+    <rect x="${x + 24}" y="${by - 30}" width="${w - 48}" height="7" rx="3" fill="#6d7684"/>
+    <!-- seat -->
+    <rect x="${x}" y="${seat - 20}" width="${w}" height="32" rx="12" fill="url(#poCushion)"/>
+    <rect x="${x + 6}" y="${seat - 16}" width="${w - 12}" height="6" rx="3" fill="#fff" opacity=".2"/>
+    ${[1, 2].map((k) => `<line x1="${x + (w * k) / 3}" y1="${seat - 18}" x2="${x + (w * k) / 3}" y2="${seat + 10}" stroke="#22324f" stroke-width="3" opacity=".6"/>`).join('')}
+    <!-- a forgotten umbrella & a backpack -->
+    <g transform="translate(${x + w - 66} ${seat - 20}) rotate(14)">
+      <path d="M0 0 V-128 q0 -14 -12 -14 q-11 0 -11 11" stroke="#5a3520" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M0 -6 C-15 -40 -13 -82 -5 -104 L5 -104 C13 -82 15 -40 0 -6 Z" fill="#d4553a"/>
+      <path d="M0 -10 C-6 -40 -6 -80 -2 -102 M0 -10 C5 -40 8 -76 4 -102" stroke="#a83c26" stroke-width="2" fill="none"/>
+      <rect x="-9" y="-70" width="18" height="7" rx="3" fill="#a83c26"/>
+      <path d="M0 -4 V4" stroke="#9aa3aa" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g>
+      <path d="M${x + 60} ${seat - 24} v-52 q0 -26 34 -26 q34 0 34 26 v52 z" fill="#3f9a82"/>
+      <path d="M${x + 76} ${seat - 102} q18 -22 36 0" stroke="#2c6b58" stroke-width="6" fill="none"/>
+      <rect x="${x + 70}" y="${seat - 64}" width="48" height="34" rx="8" fill="#368b74" stroke="#2c6b58" stroke-width="2"/>
+      <rect x="${x + 86}" y="${seat - 60}" width="16" height="5" rx="2" fill="#e8b04b"/>
+    </g>
+  </g>`;
+}
+
+function campusMap(x, y, w, h) {
+  return `<g>
+    <rect x="${x + 6}" y="${y + 8}" width="${w}" height="${h}" rx="6" fill="#3b2214" opacity=".16" filter="url(#poSoft)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#8f5f3e"/>
+    <rect x="${x + 8}" y="${y + 8}" width="${w - 16}" height="${h - 16}" rx="3" fill="#f6efdc"/>
+    <rect x="${x + 8}" y="${y + 8}" width="${w - 16}" height="26" fill="#34497a"/>
+    <text x="${x + w / 2}" y="${y + 26}" font-family="Nunito, sans-serif" font-size="13" font-weight="900" fill="#fff3dc" text-anchor="middle" letter-spacing="1">CAMPUS MAP</text>
+    <ellipse cx="${x + 54}" cy="${y + 80}" rx="30" ry="20" fill="#a9d8ee"/>
+    <rect x="${x + 90}" y="${y + 50}" width="44" height="50" rx="6" fill="#bfe0a8"/>
+    <path d="M${x + 8} ${y + 116} H${x + w - 8} M${x + 74} ${y + 34} V${y + h - 8}" stroke="#fffdf6" stroke-width="8"/>
+    <rect x="${x + 22}" y="${y + 128}" width="38" height="30" rx="3" fill="#e9b58a"/>
+    <rect x="${x + 92}" y="${y + 128}" width="46" height="22" rx="3" fill="#d9c3a0"/>
+    <rect x="${x + 92}" y="${y + 154}" width="30" height="20" rx="3" fill="#e9b58a"/>
+    <path d="M${x + 112} ${y + 136} c-10 0 -12 -14 0 -20 c12 6 10 20 0 20 z" fill="#d4553a"/>
+    <circle cx="${x + 112}" cy="${y + 124}" r="3.5" fill="#fff"/>
+  </g>`;
+}
+
+function paper(x, y, w, h, rot, fill, pin) {
+  return `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})">
+    <rect x="${x + 3}" y="${y + 5}" width="${w}" height="${h}" fill="#3b2214" opacity=".18"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>
+    ${pin ? `<circle cx="${x + w / 2}" cy="${y + 10}" r="6" fill="${pin}"/><circle cx="${x + w / 2 - 2}" cy="${y + 8}" r="2" fill="#fff" opacity=".7"/>` : ''}
+  </g>`;
+}
+
+function bulletinBoard(x, y, w, h) {
+  const t = (tx, ty, s, size, c, anchor = 'middle', extra = '') => `<text x="${tx}" y="${ty}" font-family="Nunito, sans-serif" font-size="${size}" font-weight="900" fill="${c}" text-anchor="${anchor}" ${extra}>${s}</text>`;
+  const lines = (lx, ly, n, lw, gap = 11) => Array.from({ length: n }, (_, i) => `<rect x="${lx}" y="${ly + i * gap}" width="${lw - (i % 3) * 10}" height="3" rx="1.5" fill="#c9bfae"/>`).join('');
+  // LOST & FOUND
+  const lf = { x: x + 22, y: y + 22, w: 140, h: 146 };
+  const lostFound = `<g transform="rotate(-3 ${lf.x + 70} ${lf.y + 73})">
+    <rect x="${lf.x + 3}" y="${lf.y + 5}" width="${lf.w}" height="${lf.h}" fill="#3b2214" opacity=".18"/>
+    <rect x="${lf.x}" y="${lf.y}" width="${lf.w}" height="${lf.h}" fill="#fff3c8"/>
+    <rect x="${lf.x}" y="${lf.y}" width="${lf.w}" height="30" fill="#e8b04b"/>
+    ${t(lf.x + 70, lf.y + 21, 'LOST &amp; FOUND', 15, '#3b2a20')}
+    <!-- key -->
+    <circle cx="${lf.x + 30}" cy="${lf.y + 56}" r="10" fill="none" stroke="#c9862a" stroke-width="4"/>
+    <path d="M${lf.x + 40} ${lf.y + 56} h26 m-8 0 v8 m-8 -8 v6" stroke="#c9862a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- wallet -->
+    <rect x="${lf.x + 80}" y="${lf.y + 44}" width="44" height="28" rx="5" fill="#9e6240"/>
+    <rect x="${lf.x + 104}" y="${lf.y + 52}" width="22" height="12" rx="4" fill="#7a4e32"/>
+    <circle cx="${lf.x + 112}" cy="${lf.y + 58}" r="2.5" fill="#e8b04b"/>
+    <!-- phone -->
+    <rect x="${lf.x + 22}" y="${lf.y + 82}" width="22" height="38" rx="5" fill="#34497a"/>
+    <rect x="${lf.x + 25}" y="${lf.y + 87}" width="16" height="26" rx="2" fill="#a9d8ee"/>
+    <!-- umbrella -->
+    <path d="M${lf.x + 64} ${lf.y + 104} q22 -30 44 0 z" fill="#d4553a"/>
+    <path d="M${lf.x + 86} ${lf.y + 104} v18 q0 6 -6 6" stroke="#3b2a20" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${t(lf.x + 70, lf.y + 140, 'ASK AT THE DESK', 9, '#7a5214')}
+    <circle cx="${lf.x + 70}" cy="${lf.y + 8}" r="6" fill="#d4553a"/><circle cx="${lf.x + 68}" cy="${lf.y + 6}" r="2" fill="#fff" opacity=".7"/>
+  </g>`;
+  // REPORT FORM
+  const rf = { x: x + 178, y: y + 18, w: 128, h: 170 };
+  let form = '';
+  ['NAME', 'DATE', 'ITEM', 'PLACE'].forEach((lbl, i) => {
+    const ly = rf.y + 52 + i * 22;
+    form += t(rf.x + 12, ly, lbl, 9, '#6d5545', 'start') + `<rect x="${rf.x + 52}" y="${ly + 1}" width="${rf.w - 64}" height="2" fill="#c9bfae"/>`;
+  });
+  [0, 1].forEach((i) => {
+    const ly = rf.y + 142 + i * 14;
+    form += `<rect x="${rf.x + 12}" y="${ly - 8}" width="9" height="9" rx="1.5" fill="none" stroke="#6d7684" stroke-width="1.5"/><rect x="${rf.x + 26}" y="${ly - 5}" width="${60 - i * 14}" height="3" rx="1.5" fill="#c9bfae"/>`;
+  });
+  const reportForm = `<g transform="rotate(2 ${rf.x + 64} ${rf.y + 85})">
+    <rect x="${rf.x + 3}" y="${rf.y + 5}" width="${rf.w}" height="${rf.h}" fill="#3b2214" opacity=".18"/>
+    <rect x="${rf.x}" y="${rf.y}" width="${rf.w}" height="${rf.h}" fill="#fffdf6"/>
+    <rect x="${rf.x}" y="${rf.y}" width="${rf.w}" height="28" fill="#34497a"/>
+    ${t(rf.x + 64, rf.y + 19, 'REPORT FORM', 14, '#fff3dc')}
+    ${form}
+    <circle cx="${rf.x + 64}" cy="${rf.y + 8}" r="6" fill="#5aa6d6"/><circle cx="${rf.x + 62}" cy="${rf.y + 6}" r="2" fill="#fff" opacity=".7"/>
+  </g>`;
+  // SAFETY TIPS + LOST CAT + sticky notes
+  const tips = `<g transform="rotate(2 ${x + 90} ${y + 230})">
+    <rect x="${x + 30}" y="${y + 186}" width="122" height="96" fill="#3b2214" opacity=".18"/>
+    <rect x="${x + 27}" y="${y + 181}" width="122" height="96" fill="#e7f3ea"/>
+    ${t(x + 88, y + 202, 'SAFETY TIPS', 13, '#2c5c39')}
+    ${[0, 1, 2, 3].map((i) => `<circle cx="${x + 40}" cy="${y + 218 + i * 14}" r="3" fill="#3f9a5a"/>`).join('')}
+    ${lines(x + 48, y + 216, 4, 88, 14)}
+    <circle cx="${x + 88}" cy="${y + 188}" r="6" fill="#3f9a5a"/><circle cx="${x + 86}" cy="${y + 186}" r="2" fill="#fff" opacity=".7"/>
+  </g>`;
+  const cat = `<g transform="rotate(-4 ${x + 230} ${y + 240})">
+    <rect x="${x + 172}" y="${y + 204}" width="104" height="80" fill="#3b2214" opacity=".18"/>
+    <rect x="${x + 169}" y="${y + 199}" width="104" height="80" fill="#fffdf6"/>
+    ${t(x + 221, y + 216, 'LOST CAT', 12, '#a83c26')}
+    <ellipse cx="${x + 221}" cy="${y + 252}" rx="22" ry="18" fill="#f2a65a"/>
+    <path d="M${x + 203} ${y + 242} l4 -16 l10 10 z M${x + 239} ${y + 242} l-4 -16 l-10 10 z" fill="#f2a65a"/>
+    <circle cx="${x + 213}" cy="${y + 250}" r="2.5" fill="#3b2a20"/><circle cx="${x + 229}" cy="${y + 250}" r="2.5" fill="#3b2a20"/>
+    <path d="M${x + 217} ${y + 258} q4 4 8 0" stroke="#3b2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="${x + 221}" cy="${y + 205}" r="6" fill="#e8b04b"/>
+  </g>`;
+  return `<g>
+    <rect x="${x + 6}" y="${y + 8}" width="${w}" height="${h}" rx="8" fill="#3b2214" opacity=".18" filter="url(#poSoft)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="url(#poWood)"/>
+    <rect x="${x + 12}" y="${y + 12}" width="${w - 24}" height="${h - 24}" rx="3" fill="url(#poCork)"/>
+    ${Array.from({ length: 40 }, (_, i) => `<circle cx="${x + 20 + ((i * 53) % (w - 40))}" cy="${y + 20 + ((i * 37) % (h - 40))}" r="1.6" fill="#a8763e" opacity=".5"/>`).join('')}
+    ${lostFound}
+    ${reportForm}
+    ${tips}
+    ${cat}
+    ${paper(x + w - 46, y + h - 70, 34, 34, 8, '#f8c8d8')}
+    ${paper(x + 154, y + h - 46, 30, 26, -6, '#bfe0f0')}
+  </g>`;
+}
+
+function filingCabinet(x, by, w, h, drawers) {
+  const top = by - h, dh = (h - 16) / drawers;
+  let s = `<rect x="${x + 6}" y="${top + 8}" width="${w}" height="${h}" rx="6" fill="#3b2214" opacity=".16" filter="url(#poSoft)"/>
+    <rect x="${x}" y="${top}" width="${w}" height="${h}" rx="6" fill="url(#poMetal)"/>
+    <rect x="${x}" y="${top}" width="${w}" height="6" rx="3" fill="#fff" opacity=".3"/>`;
+  for (let i = 0; i < drawers; i++) {
+    const dy = top + 8 + i * dh;
+    s += `<rect x="${x + 8}" y="${f(dy)}" width="${w - 16}" height="${f(dh - 8)}" rx="4" fill="#d6cdb8" stroke="#a89d86" stroke-width="2"/>
+      <rect x="${x + w / 2 - 18}" y="${f(dy + 12)}" width="36" height="16" rx="2" fill="#fffdf6" stroke="#a89d86" stroke-width="1.5"/>
+      <rect x="${x + w / 2 - 12}" y="${f(dy + 18)}" width="24" height="3" rx="1.5" fill="#c9bfae"/>
+      <rect x="${x + w / 2 - 22}" y="${f(dy + 36)}" width="44" height="9" rx="4.5" fill="#8a8070"/>`;
+  }
+  return s;
+}
+
+function policeBackground() {
+  const rng = rngFrom(27);
+  let floor = '';
+  for (let y = 660; y < 900; y += 52) floor += `<line x1="0" y1="${y}" x2="1600" y2="${y}" stroke="#8f6a48" stroke-width="1.5" opacity=".3"/>`;
+  for (let i = -10; i <= 26; i++) {
+    const xb = i * 130;
+    floor += `<line x1="${f(800 + (xb - 800) * 0.36)}" y1="620" x2="${xb}" y2="900" stroke="#8f6a48" stroke-width="1.5" opacity=".28"/>`;
+  }
+  // light through the blinds
+  let stripes = '';
+  for (let i = 0; i < 7; i++) {
+    const y0 = 650 + i * 30;
+    stripes += `<polygon points="${330 + i * 6},${y0} ${560 + i * 14},${y0} ${600 + i * 14},${y0 + 14} ${360 + i * 6},${y0 + 14}" fill="#fff4d0" opacity=".16"/>`;
+  }
+  let dust = '';
+  for (let i = 0; i < 12; i++) {
+    dust += `<circle cx="${f(between(rng, 100, 700))}" cy="${f(between(rng, 150, 560))}" r="${f(between(rng, 2, 4.5))}" fill="#fff6dc" opacity="${f(between(rng, 0.2, 0.45) * 100) / 100}"/>`;
+  }
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="poWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e6cb"/><stop offset="1" stop-color="#ebd5b2"/></linearGradient>
+    <linearGradient id="poWains" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e5480"/><stop offset="1" stop-color="#2e4266"/></linearGradient>
+    <linearGradient id="poFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4b48a"/><stop offset="1" stop-color="#b38a60"/></linearGradient>
+    <linearGradient id="poCeil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfa77e"/><stop offset="1" stop-color="#e6c8a2"/></linearGradient>
+    <linearGradient id="poWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b6a40"/><stop offset=".5" stop-color="#b37d4e"/><stop offset="1" stop-color="#8f5f3e"/></linearGradient>
+    <linearGradient id="poCork" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8aa70"/><stop offset="1" stop-color="#c4945a"/></linearGradient>
+    <linearGradient id="poSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8ee"/><stop offset=".7" stop-color="#dff1ec"/><stop offset="1" stop-color="#f4f2dc"/></linearGradient>
+    <linearGradient id="poCushion" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e5480"/><stop offset="1" stop-color="#2a3c60"/></linearGradient>
+    <linearGradient id="poMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c4baa4"/><stop offset=".5" stop-color="#ddd3be"/><stop offset="1" stop-color="#b8ae98"/></linearGradient>
+    <linearGradient id="poSign" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e5480"/><stop offset="1" stop-color="#26385a"/></linearGradient>
+    <linearGradient id="poBeam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8e0" stop-opacity=".5"/><stop offset="1" stop-color="#fff8e0" stop-opacity="0"/></linearGradient>
+    <radialGradient id="poGlow"><stop offset="0" stop-color="#fff3c8" stop-opacity=".8"/><stop offset=".5" stop-color="#ffe7b0" stop-opacity=".22"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="poWarm" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#fff4d8" stop-opacity=".42"/><stop offset=".6" stop-color="#ffd9a0" stop-opacity=".06"/><stop offset="1" stop-color="#3b2a40" stop-opacity=".24"/></radialGradient>
+    <filter id="poSoft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#poWall)"/>
+  <rect y="476" width="1600" height="144" fill="url(#poWains)"/>
+  ${Array.from({ length: 14 }, (_, i) => `<rect x="${i * 120 + 14}" y="492" width="92" height="110" rx="4" fill="none" stroke="#5a70a0" stroke-width="2" opacity=".55"/>`).join('')}
+  <rect y="468" width="1600" height="12" fill="url(#poWood)"/>
+  <rect y="620" width="1600" height="280" fill="url(#poFloor)"/>
+  ${floor}
+  ${stripes}
+  <rect y="612" width="1600" height="12" fill="#26385a"/>
+  <rect width="1600" height="30" fill="url(#poCeil)"/>
+  <rect y="30" width="1600" height="5" fill="#b98a5e"/>
+
+  ${blindsWindow(60, 130, 290, 260)}
+  <polygon points="60,130 350,130 700,620 200,620" fill="url(#poBeam)" opacity=".35"/>
+  ${waitingBench(40, 640, 380)}
+  ${wallClock(492, 120, 30)}
+  ${campusMap(418, 190, 150, 200)}
+  ${bulletinBoard(978, 112, 330, 320)}
+  ${filingCabinet(1338, 640, 110, 280, 3)}
+  ${filingCabinet(1456, 640, 110, 280, 3)}
+  <!-- on top of the cabinets: folders, mug, plant -->
+  <g>
+    ${['#d4553a', '#e8b04b', '#3f9a82', '#5aa6d6'].map((c, i) => `<rect x="${1352 + i * 4}" y="${352 - i * 9}" width="78" height="9" rx="2" fill="${c}"/>`).join('')}
+    <path d="M1478 318 q-6 -12 2 -22 q6 -10 0 -20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6" class="fx-float"/>
+    <path d="M1490 318 q-6 -12 2 -22" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".45" class="fx-float"/>
+    <path d="M1500 330 h6 q12 0 12 11 q0 11 -12 11 h-4" stroke="#34497a" stroke-width="5" fill="none"/>
+    <rect x="1466" y="320" width="38" height="40" rx="6" fill="#34497a"/>
+    <ellipse cx="1485" cy="321" rx="19" ry="4.5" fill="#5a3520"/>
+    <rect x="1472" y="330" width="26" height="4" rx="2" fill="#e8b04b"/>
+    <path d="M1530 360 l4 -30 h26 l4 30 z" fill="#e07a5f"/>
+    <path d="M1547 330 q-18 -26 -6 -50 M1547 330 q6 -30 24 -38 M1547 330 q-2 -26 2 -56" stroke="#3f7d4f" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="1536" cy="286" rx="9" ry="5" fill="#5ea36b" transform="rotate(-40 1536 286)"/>
+    <ellipse cx="1570" cy="294" rx="9" ry="5" fill="#5ea36b" transform="rotate(20 1570 294)"/>
+  </g>
+  <!-- office sign -->
+  <g>
+    <line x1="620" y1="0" x2="620" y2="44" stroke="#6b5444" stroke-width="2.5"/>
+    <line x1="980" y1="0" x2="980" y2="44" stroke="#6b5444" stroke-width="2.5"/>
+    <rect x="556" y="48" width="500" height="56" rx="12" fill="#1e2a40" opacity=".25"/>
+    <rect x="550" y="42" width="500" height="56" rx="12" fill="url(#poSign)" stroke="#1c2942" stroke-width="3"/>
+    <rect x="560" y="50" width="480" height="40" rx="8" fill="none" stroke="#e8b04b" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+    ${starBadge(584, 70, 15)}${starBadge(1016, 70, 15)}
+    <text x="800" y="80" font-family="Nunito, sans-serif" font-size="23" font-weight="900" fill="#fff3dc" text-anchor="middle" letter-spacing="1.5">CAMPUS SAFETY OFFICE</text>
+  </g>
+  <ellipse cx="300" cy="80" rx="200" ry="110" fill="url(#poGlow)"/>
+  <ellipse cx="1300" cy="80" rx="200" ry="110" fill="url(#poGlow)"/>
+  ${[300, 1300].map((x) => `<rect x="${x - 70}" y="30" width="140" height="12" rx="5" fill="#fffbe8" opacity=".95"/>`).join('')}
+  ${dust}
+  <rect width="1600" height="900" fill="url(#poWarm)"/>
+</svg>`;
+}
+
+function policeCounter() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="pcTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b07e"/><stop offset="1" stop-color="#b9824f"/></linearGradient>
+    <linearGradient id="pcFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e5480"/><stop offset="1" stop-color="#26385a"/></linearGradient>
+    <linearGradient id="pcCup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9e6240"/><stop offset=".45" stop-color="#c48a55"/><stop offset="1" stop-color="#8f5f3e"/></linearGradient>
+    <linearGradient id="pcBell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9962a"/><stop offset=".35" stop-color="#f6d27f"/><stop offset="1" stop-color="#b07a1e"/></linearGradient>
+    <filter id="pcShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#1e2a40" flood-opacity=".35"/></filter>
+  </defs>
+  <g filter="url(#pcShadow)">
+    <polygon points="380,604 1270,604 1306,640 344,640" fill="url(#pcTop)"/>
+    <rect x="344" y="640" width="962" height="260" fill="url(#pcFront)"/>
+  </g>
+  <rect x="380" y="604" width="890" height="4" fill="#f4cfa0"/>
+  <rect x="344" y="640" width="962" height="10" fill="#1c2942" opacity=".6"/>
+  ${[440, 560, 680, 970, 1090, 1210].map((x) => `<rect x="${x}" y="664" width="90" height="212" rx="6" fill="none" stroke="#5a70a0" stroke-width="2.5" opacity=".6"/>`).join('')}
+  <circle cx="825" cy="770" r="60" fill="#fffaf0" opacity=".94"/>
+  <circle cx="825" cy="770" r="51" fill="none" stroke="#34497a" stroke-width="4"/>
+  ${starBadge(825, 772, 36)}
+  <!-- report form on a clipboard -->
+  <g transform="rotate(-7 506 560)">
+    <rect x="454" y="508" width="104" height="104" rx="8" fill="#b98455"/>
+    <rect x="462" y="520" width="88" height="86" rx="2" fill="#fffdf6"/>
+    <rect x="488" y="500" width="36" height="16" rx="4" fill="#9aa3aa"/>
+    <rect x="496" y="496" width="20" height="8" rx="3" fill="#7d868d"/>
+    <rect x="462" y="520" width="88" height="16" fill="#34497a"/>
+    <text x="506" y="532" font-family="Nunito, sans-serif" font-size="10" font-weight="900" fill="#fff3dc" text-anchor="middle" letter-spacing=".5">REPORT FORM</text>
+    ${[548, 562, 576, 590].map((y, i) => `<rect x="470" y="${y}" width="22" height="3" rx="1.5" fill="#9aa3aa"/><rect x="496" y="${y + 1}" width="${46 - i * 4}" height="2" fill="#c9bfae"/>`).join('')}
+  </g>
+  <!-- pen on a chain -->
+  <path d="M572 600 q20 10 40 2" stroke="#9aa3aa" stroke-width="2" fill="none" stroke-dasharray="3 2"/>
+  <rect x="604" y="592" width="54" height="7" rx="3" fill="#34497a" transform="rotate(-6 630 596)"/>
+  <!-- pen cup -->
+  <g>
+    <rect x="1000" y="520" width="6" height="46" rx="3" fill="#d4553a" transform="rotate(-12 1003 566)"/>
+    <rect x="1012" y="512" width="6" height="52" rx="3" fill="#34497a"/>
+    <rect x="1024" y="522" width="6" height="44" rx="3" fill="#e8b04b" transform="rotate(10 1027 566)"/>
+    <rect x="1030" y="528" width="8" height="40" rx="2" fill="#3f9a82" transform="rotate(18 1034 568)"/>
+    <rect x="994" y="552" width="48" height="54" rx="6" fill="url(#pcCup)"/>
+    <rect x="994" y="552" width="48" height="7" rx="3" fill="#e2b07e"/>
+  </g>
+  <!-- service bell -->
+  <g>
+    <rect x="1094" y="594" width="92" height="12" rx="4" fill="#5a3520"/>
+    <rect x="1098" y="590" width="84" height="8" rx="3" fill="#7a4e32"/>
+    <path d="M1104 590 Q1104 542 1140 542 Q1176 542 1176 590 Z" fill="url(#pcBell)"/>
+    <path d="M1116 576 q2 -22 22 -26" stroke="#fff6d6" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+    <rect x="1136" y="530" width="8" height="14" rx="2" fill="#b07a1e"/>
+    <ellipse cx="1140" cy="529" rx="12" ry="5" fill="#e8b04b"/>
+  </g>
+  <!-- small sign -->
+  <g>
+    <polygon points="1206,604 1214,560 1268,560 1276,604" fill="#fffaf0" stroke="#c9b48e" stroke-width="2"/>
+    <text x="1241" y="580" font-family="Nunito, sans-serif" font-size="9.5" font-weight="900" fill="#34497a" text-anchor="middle">PLEASE</text>
+    <text x="1241" y="594" font-family="Nunito, sans-serif" font-size="9.5" font-weight="900" fill="#34497a" text-anchor="middle">RING</text>
+  </g>
+</svg>`;
+}
+
+// =====================================================================
+// Shared helpers for the newer NPCs (Dr. Patel, Officer Reyes)
+// Same rig as Maya / Professor Grant: translate(770 0), head ~y120–380,
+// .maya-eyes (blink), .maya-mouth > .m-closed / .m-open (lip-sync), .maya-fx.
+// =====================================================================
+function gEye(cx, cy, P, o = {}) {
+  const { dx = 0, dy = 0, ry = P.eyeRy, irisR = 1, lid = 0, id } = o;
+  const rx = P.eyeRx;
+  const irx = f(rx * 0.7 * irisR), iry = f(ry * 0.8 * irisR);
+  const outer = cx < 0 ? -1 : 1;
+  return `<g>
+    <clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fffdfb"/>
+    <g clip-path="url(#${id})">
+      <ellipse cx="${cx + dx}" cy="${f(cy + ry * 0.14 + dy)}" rx="${irx}" ry="${iry}" fill="url(#${P.k}Iris)"/>
+      <ellipse cx="${cx + dx}" cy="${f(cy + ry * 0.2 + dy)}" rx="${f(rx * 0.29 * irisR)}" ry="${f(ry * 0.36 * irisR)}" fill="#1e0f07"/>
+      <circle cx="${f(cx + dx - rx * 0.22)}" cy="${f(cy - ry * 0.24 + dy)}" r="${f(rx * 0.24)}" fill="#fff"/>
+      <circle cx="${f(cx + dx + rx * 0.28)}" cy="${f(cy + ry * 0.44 + dy)}" r="${f(rx * 0.11)}" fill="#fff" opacity=".9"/>
+      <rect x="${cx - rx - 1}" y="${cy - ry - 2}" width="${rx * 2 + 2}" height="${7 + lid}" fill="${P.skin}"/>
+      <ellipse cx="${cx}" cy="${cy - ry + 2}" rx="${rx}" ry="5" fill="#000" opacity=".08"/>
+    </g>
+    <path d="M${cx - rx - 3} ${cy - ry + 8 + lid} Q${cx} ${cy - ry - 5 + lid} ${cx + rx + 3} ${cy - ry + 7 + lid}" stroke="${P.line}" stroke-width="${P.lidW}" fill="none" stroke-linecap="round"/>
+    ${P.lash ? `<path d="M${cx + outer * (rx + 2)} ${cy - ry + 8 + lid} l${outer * 6} -4" stroke="${P.line}" stroke-width="3" stroke-linecap="round"/>` : ''}
+    <path d="M${f(cx - rx * 0.6)} ${cy + ry - 1} Q${cx} ${cy + ry + 2} ${f(cx + rx * 0.6)} ${cy + ry - 1}" stroke="${P.line}" stroke-width="1.6" fill="none" opacity=".45"/>
+  </g>`;
+}
+
+function gEyeHappy(cx, cy, P) {
+  const rx = P.eyeRx, outer = cx < 0 ? -1 : 1;
+  return `<path d="M${cx - rx} ${cy + 5} Q${cx} ${cy - 13} ${cx + rx} ${cy + 5}" stroke="${P.line}" stroke-width="${P.lidW + 0.4}" fill="none" stroke-linecap="round"/>
+    ${P.lash ? `<path d="M${cx + outer * (rx - 1)} ${cy + 4} l${outer * 5} -2" stroke="${P.line}" stroke-width="3" stroke-linecap="round"/>` : ''}`;
+}
+
+/** Emotion faces for the generic rig. Mouth shapes use Maya's coordinates, shifted to P.mouthY. */
+function gFace(emotion, P) {
+  const { L, R, EY } = P;
+  const eye = (cx, o) => gEye(cx, EY, P, { ...o, id: `${P.k}Eye${cx < 0 ? 'L' : 'R'}-${emotion}` });
+  const eo = (o = {}, o2) => eye(L, o) + eye(R, o2 || o);
+  const brow = (d) => `<path d="${d}" stroke="${P.brow}" stroke-width="${P.browW}" fill="none" stroke-linecap="round"/>`;
+  const bw = P.browHalf || 16;
+  const M = P.mouth, T = P.tongue;
+  let eyes = '', brows = '', mClosed = '', mOpen = '', blush = P.blush, fx = '', blink = true;
+  switch (emotion) {
+    case 'happy':
+      eyes = gEyeHappy(L, EY, P) + gEyeHappy(R, EY, P); blink = false;
+      brows = brow(`M${L - bw} ${EY - 36} Q${L} ${EY - 44} ${L + bw - 1} ${EY - 37}`) + brow(`M${R - bw + 1} ${EY - 37} Q${R} ${EY - 44} ${R + bw} ${EY - 36}`);
+      mClosed = `<path d="M-17 311 Q0 329 17 311" stroke="${M}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+      mOpen = `<path d="M-17 310 Q0 338 17 310 Z" fill="${M}"/><ellipse cx="0" cy="326" rx="8" ry="4" fill="${T}"/><path d="M-14 311 h28" stroke="#fff" stroke-width="2.5" opacity=".9"/>`;
+      blush = P.blush + 0.22;
+      fx = sparkle(-120, 172, 12) + sparkle(124, 202, 9) + sparkle(108, 148, 6);
+      break;
+    case 'thinking':
+      eyes = eo({ dx: 4, dy: -6, lid: 3 });
+      brows = brow(`M${L - bw} ${EY - 31} Q${L} ${EY - 36} ${L + bw - 1} ${EY - 31}`) + brow(`M${R - bw + 1} ${EY - 39} Q${R} ${EY - 46} ${R + bw} ${EY - 39}`);
+      mClosed = `<path d="M-8 321 Q2 317 11 320" stroke="${M}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      mOpen = `<ellipse cx="2" cy="320" rx="6" ry="5" fill="${M}"/>`;
+      fx = `<g class="fx-dots"><circle cx="104" cy="196" r="6" fill="#fffaf0" stroke="#c9a37c" stroke-width="2"/><circle cx="124" cy="172" r="9" fill="#fffaf0" stroke="#c9a37c" stroke-width="2"/><circle cx="150" cy="142" r="13" fill="#fffaf0" stroke="#c9a37c" stroke-width="2"/></g>`;
+      break;
+    case 'sorry':
+      eyes = eo({ dy: 3, lid: 5, ry: P.eyeRy - 2 });
+      brows = brow(`M${L - bw} ${EY - 27} Q${L} ${EY - 32} ${L + bw - 1} ${EY - 41}`) + brow(`M${R - bw + 1} ${EY - 41} Q${R} ${EY - 32} ${R + bw} ${EY - 27}`);
+      mClosed = `<path d="M-12 321 Q-6 316 0 320 Q6 324 12 318" stroke="${M}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      mOpen = `<path d="M-11 317 Q0 313 11 317 Q8 329 0 329 Q-8 329 -11 317 Z" fill="${M}"/>`;
+      fx = `<g class="fx-drip"><path d="M98 200 q-12 20 0 26 q12 -6 0 -26 z" fill="#9fd4f5" stroke="#5aa6d6" stroke-width="2"/><circle cx="95" cy="217" r="2.5" fill="#fff"/></g>`;
+      break;
+    case 'confused':
+      eyes = eo({ dx: -3 }, { dx: -3, ry: P.eyeRy - 2, lid: 3 });
+      brows = brow(`M${L - bw} ${EY - 41} Q${L} ${EY - 49} ${L + bw - 1} ${EY - 41}`) + brow(`M${R - bw + 1} ${EY - 30} Q${R} ${EY - 33} ${R + bw} ${EY - 35}`);
+      mClosed = `<path d="M-10 322 Q0 315 10 321" stroke="${M}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      mOpen = `<ellipse cx="0" cy="321" rx="6" ry="6" fill="${M}"/>`;
+      fx = `<g class="fx-float"><text x="114" y="176" font-family="Nunito, sans-serif" font-size="60" font-weight="900" fill="#e07a3c" stroke="#fffaf0" stroke-width="5" paint-order="stroke" transform="rotate(12 127 160)">?</text></g>`;
+      break;
+    case 'surprised':
+      eyes = eo({ ry: P.eyeRy + 3, irisR: 0.72 });
+      brows = brow(`M${L - bw} ${EY - 44} Q${L} ${EY - 54} ${L + bw - 1} ${EY - 45}`) + brow(`M${R - bw + 1} ${EY - 45} Q${R} ${EY - 54} ${R + bw} ${EY - 44}`);
+      mClosed = `<ellipse cx="0" cy="322" rx="6" ry="7" fill="${M}"/>`;
+      mOpen = `<ellipse cx="0" cy="323" rx="9" ry="12" fill="${M}"/><ellipse cx="0" cy="330" rx="5" ry="3" fill="${T}"/>`;
+      fx = `<g class="fx-pop" stroke="#e07a3c" stroke-width="5" stroke-linecap="round"><path d="M102 170 l18 -16"/><path d="M114 196 l24 -4"/><path d="M92 150 l6 -22"/><path d="M-102 170 l-18 -16"/><path d="M-92 150 l-6 -22"/></g>`;
+      break;
+    default:
+      eyes = eo({});
+      brows = brow(`M${L - bw} ${EY - 33} Q${L} ${EY - 40} ${L + bw - 1} ${EY - 34}`) + brow(`M${R - bw + 1} ${EY - 34} Q${R} ${EY - 40} ${R + bw} ${EY - 33}`);
+      mClosed = `<path d="M-11 316 Q0 324 11 316" stroke="${M}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      mOpen = `<path d="M-11 314 Q0 332 11 314 Q0 318 -11 314 Z" fill="${M}"/><ellipse cx="0" cy="324" rx="5" ry="2.5" fill="${T}"/>`;
+  }
+  const cy = P.cheekY, cx = P.cheekX;
+  const cheeks = `<ellipse cx="${-cx}" cy="${cy}" rx="14" ry="6.5" fill="${P.blushColor}" opacity="${f(blush)}"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="14" ry="6.5" fill="${P.blushColor}" opacity="${f(blush)}"/>
+    ${emotion === 'happy' ? `<path d="M${-cx - 8} ${cy - 1} l4 -5 M${-cx} ${cy} l4 -5 M${-cx + 8} ${cy + 1} l4 -5 M${cx - 8} ${cy + 1} l4 -5 M${cx} ${cy} l4 -5 M${cx + 8} ${cy - 1} l4 -5" stroke="${P.blushLine}" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>` : ''}`;
+  const dy = P.mouthY - 316;
+  return {
+    eyes: `<g class="maya-eyes${blink ? ' blink' : ''}">${eyes}</g>`,
+    brows, cheeks, fx,
+    mouth: `<g transform="translate(0 ${dy})"><g class="m-closed">${mClosed}</g><g class="m-open">${mOpen}</g></g>`,
+  };
+}
+
+/** Forearm rising to the chin (thinking pose), parametrised sleeve / cuff / skin. */
+function gThinkingArm(o) {
+  return `<g class="arm-think">
+    <path d="M-176 640 C-158 560 -116 476 -66 386 L-28 402 C-72 484 -100 564 -112 640 Z" fill="${o.sleeve}" stroke="${o.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-150 606 C-130 536 -102 480 -72 424" stroke="${o.crease}" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".75"/>
+    <path d="M-70 382 L-26 400 L-32 416 L-76 398 Z" fill="${o.cuff}" stroke="${o.cuffStroke}" stroke-width="2"/>
+    <path d="M-66 372 C-72 352 -56 342 -38 348 C-22 352 -16 364 -20 378 C-24 392 -42 400 -56 396 C-66 392 -68 382 -66 372 Z" fill="${o.skin}" stroke="${o.skinSh}" stroke-width="2"/>
+    <path d="M-42 352 q10 -2 16 6 M-46 364 q12 -2 20 6" stroke="${o.skinSh}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+
+function mountNpc(svg, target) {
+  const el = target || (typeof document !== 'undefined' ? document.getElementById('maya') : null);
+  if (el) el.innerHTML = svg;
+  return svg;
+}
+
+// =====================================================================
+// Dr. Priya Patel — campus health clinic
+// =====================================================================
+const D_SKIN = '#d9a07a', D_SKIN_SH = '#bd8160', D_LINE = '#2e170c';
+const DR = {
+  k: 'dr', L: -34, R: 34, EY: 266, eyeRx: 16, eyeRy: 18, lidW: 4.6, lash: true,
+  skin: D_SKIN, line: D_LINE, brow: '#24150e', browW: 4.8, browHalf: 16,
+  mouth: '#9a3b38', tongue: '#e8857f', mouthY: 318, cheekX: 52, cheekY: 302,
+  blush: 0.32, blushColor: '#e8705e', blushLine: '#c85a4a',
+};
+
+export function renderDoctor(emotion = 'neutral', target) {
+  if (!EMOTIONS.includes(emotion)) emotion = 'neutral';
+  const fc = gFace(emotion, DR);
+  const svg = `<svg ${VB} class="scene-svg maya-svg doc-svg" data-emotion="${emotion}" aria-label="Dr. Patel (${emotion})" role="img">
+  <defs>
+    <linearGradient id="drHairG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2e22"/><stop offset=".55" stop-color="#2c1a12"/><stop offset="1" stop-color="#1a0f0a"/></linearGradient>
+    <linearGradient id="drCoatG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3e9ea"/><stop offset=".3" stop-color="#fdfefd"/><stop offset=".75" stop-color="#f7faf9"/><stop offset="1" stop-color="#dbe3e4"/></linearGradient>
+    <linearGradient id="drTealG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36a59b"/><stop offset="1" stop-color="#22786f"/></linearGradient>
+    <linearGradient id="drSleeveG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe6e7"/><stop offset=".6" stop-color="#fbfdfc"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="drIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a160c"/><stop offset=".55" stop-color="#5e3719"/><stop offset="1" stop-color="#93622f"/></linearGradient>
+    <radialGradient id="drFaceG" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#e9b892"/><stop offset=".8" stop-color="${D_SKIN}"/><stop offset="1" stop-color="#c98d69"/></radialGradient>
+    <filter id="drShadow" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2e4a40" flood-opacity=".26"/></filter>
+  </defs>
+  <g transform="translate(770 0)">
+   <g class="maya-breathe" filter="url(#drShadow)">
+    <!-- back hair, pulled back -->
+    <path d="M-94 252 C-106 150 -52 108 0 108 C52 108 106 150 94 252 C92 282 86 300 78 312 L-78 312 C-86 300 -92 282 -94 252 Z" fill="url(#drHairG)"/>
+    <!-- low bun peeking at the nape -->
+    <g>
+      <ellipse cx="96" cy="300" rx="31" ry="29" fill="url(#drHairG)"/>
+      <path d="M76 284 q20 -16 42 -2 M72 302 q26 -14 52 2 M78 320 q18 -8 38 0" stroke="#5e3e30" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".75"/>
+      <path d="M100 276 q10 2 14 10" stroke="#8a6050" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>
+      <path d="M73 286 q-5 12 -1 24" stroke="#2f9c95" stroke-width="8" fill="none" stroke-linecap="round"/>
+    </g>
+    <!-- neck & body -->
+    <path d="M-24 318 L-24 402 Q0 426 24 402 L24 318 Z" fill="${D_SKIN_SH}"/>
+    <path d="M-42 376 Q-112 384 -152 418 Q-178 444 -184 520 L-196 900 L196 900 L184 520 Q178 444 152 418 Q112 384 42 376 Q0 398 -42 376 Z" fill="url(#drCoatG)" stroke="#c9d3d5" stroke-width="2"/>
+    <path d="M-150 440 Q-176 540 -164 660 M150 440 Q176 540 164 660" stroke="#d3dcde" stroke-width="3" fill="none"/>
+    <!-- teal top in the opening -->
+    <path d="M-46 380 Q-22 386 -16 394 Q0 418 16 394 Q22 386 46 380 L72 402 L22 900 L-22 900 L-72 402 Z" fill="url(#drTealG)"/>
+    <path d="M-16 394 Q0 418 16 394" stroke="#1d675f" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- coat lapels -->
+    <path d="M-44 378 L-18 640 L-20 900 L-58 900 L-58 640 L-90 474 L-72 462 L-92 444 L-82 398 Z" fill="#fbfdfc" stroke="#c9d3d5" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M44 378 L18 640 L20 900 L58 900 L58 640 L90 474 L72 462 L92 444 L82 398 Z" fill="#f4f8f8" stroke="#c9d3d5" stroke-width="2" stroke-linejoin="round"/>
+    <!-- breast pocket with pens (viewer's left) -->
+    <path d="M-150 520 h62 v52 q0 6 -6 6 h-50 q-6 0 -6 -6 z" fill="#f4f8f8" stroke="#c9d3d5" stroke-width="2"/>
+    <rect x="-140" y="500" width="8" height="30" rx="3" fill="#d4553a"/>
+    <rect x="-126" y="496" width="8" height="34" rx="3" fill="#2f6b9a"/>
+    <rect x="-125" y="494" width="6" height="6" rx="2" fill="#d6dde3"/>
+    <path d="M-150 528 h62" stroke="#dbe3e4" stroke-width="3"/>
+    <!-- stethoscope around the neck -->
+    <path d="M-30 386 C-58 394 -70 432 -64 480 C-60 516 -52 540 -50 556" stroke="#33454f" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M30 386 C58 394 70 424 66 462" stroke="#33454f" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M-34 390 C-58 398 -68 432 -64 476" stroke="#6e8794" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M66 462 C60 474 48 470 46 448 M66 462 C74 478 90 470 92 448" stroke="#aeb8bf" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="46" cy="446" r="5" fill="#2a2a2e"/><circle cx="92" cy="446" r="5" fill="#2a2a2e"/>
+    <circle cx="66" cy="462" r="5" fill="#8e9aa2"/>
+    <circle cx="-50" cy="570" r="17" fill="#c9d1d6" stroke="#7d8a92" stroke-width="3"/>
+    <circle cx="-50" cy="570" r="10" fill="#e7ecef"/><circle cx="-54" cy="565" r="3.5" fill="#fff"/>
+    <!-- ID badge on the coat -->
+    <g>
+      <rect x="104" y="484" width="16" height="10" rx="3" fill="#aeb8bf"/>
+      <path d="M112 490 v12" stroke="#7d8a92" stroke-width="3"/>
+      <rect x="86" y="500" width="54" height="70" rx="6" fill="#fffdf8" stroke="#9fb3b5" stroke-width="2"/>
+      <path d="M86 512 v-6 q0 -6 6 -6 h42 q6 0 6 6 v6 z" fill="#2f9c95"/>
+      <path d="M110 503 h6 v3 h3 v4 h-3 v3 h-6 v-3 h-3 v-4 h3 z" fill="#fff"/>
+      <rect x="93" y="518" width="20" height="24" rx="3" fill="#cfe7e2"/>
+      <circle cx="103" cy="527" r="5" fill="#2c1a12"/><path d="M95 542 q8 -12 16 0 z" fill="#2f9c95"/>
+      <rect x="117" y="521" width="17" height="4" rx="2" fill="#9fb3b5"/>
+      <rect x="117" y="530" width="13" height="4" rx="2" fill="#c9d3d5"/>
+      <text x="113" y="561" font-family="Nunito, sans-serif" font-size="9.5" font-weight="900" fill="#2e4a40" text-anchor="middle">DR. PATEL</text>
+    </g>
+    <!-- head -->
+    <g class="maya-head">
+      <ellipse cx="-78" cy="270" rx="11" ry="17" fill="${D_SKIN_SH}"/>
+      <ellipse cx="78" cy="270" rx="11" ry="17" fill="${D_SKIN_SH}"/>
+      <circle cx="-79" cy="288" r="4" fill="#e8b04b" stroke="#b07a1e" stroke-width="1.5"/>
+      <circle cx="79" cy="288" r="4" fill="#e8b04b" stroke="#b07a1e" stroke-width="1.5"/>
+      <path d="M-78 230 C-80 300 -40 346 0 352 C40 346 80 300 78 230 C78 172 40 150 0 150 C-40 150 -78 172 -78 230 Z" fill="url(#drFaceG)"/>
+      ${fc.cheeks}
+      ${fc.eyes}
+      ${fc.brows}
+      <path d="M2 296 q4 4 -1 7" stroke="${D_SKIN_SH}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <g class="maya-mouth">${fc.mouth}</g>
+      <!-- hair: centre part, swept back into the bun -->
+      <path d="M-90 262 C-102 160 -46 114 2 114 C60 114 104 160 90 262 C86 236 80 214 64 198 C46 180 22 168 4 164 C-16 170 -42 182 -60 200 C-74 216 -84 238 -90 262 Z" fill="url(#drHairG)"/>
+      <path d="M2 118 C0 134 2 150 4 164" stroke="#5a3a2c" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M-8 168 C-36 168 -64 186 -80 222 M14 168 C42 172 68 190 82 224 M-20 140 C-50 146 -74 172 -84 206 M24 140 C54 148 78 172 86 208" stroke="#4e3226" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M-56 152 Q-20 128 20 130" stroke="#7a5446" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>
+      <path d="M-40 144 Q-30 138 -18 136" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".25"/>
+      <!-- a loose strand -->
+      <path d="M-62 200 C-74 226 -70 252 -78 272" stroke="#2c1a12" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+    ${emotion === 'thinking' ? gThinkingArm({ sleeve: 'url(#drSleeveG)', stroke: '#c9d3d5', crease: '#dbe3e4', cuff: '#36a59b', cuffStroke: '#22786f', skin: D_SKIN, skinSh: D_SKIN_SH }) : ''}
+   </g>
+   <g class="maya-fx">${fc.fx}</g>
+  </g>
+</svg>`;
+  return mountNpc(svg, target);
+}
+
+// =====================================================================
+// Officer Sam Reyes — campus safety office
+// =====================================================================
+const O_SKIN = '#e4ac82', O_SKIN_SH = '#c78c62', O_LINE = '#2e1a0e';
+const OF = {
+  k: 'of', L: -35, R: 35, EY: 258, eyeRx: 14, eyeRy: 15, lidW: 4.2, lash: false,
+  skin: O_SKIN, line: O_LINE, brow: '#24170f', browW: 8, browHalf: 18,
+  mouth: '#8e3a33', tongue: '#e57f7f', mouthY: 330, cheekX: 54, cheekY: 294,
+  blush: 0.16, blushColor: '#ff8a7a', blushLine: '#d8705e',
+};
+
+/** Generic five-point star badge (no text, no real insignia). */
+function starBadge(cx, cy, r) {
+  const star = (k) => {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (Math.PI * i) / 5;
+      const rr = (i % 2 ? r * 0.5 : r) * k;
+      pts.push(`${f(cx + Math.cos(a) * rr)},${f(cy + Math.sin(a) * rr)}`);
+    }
+    return pts.join(' ');
+  };
+  let tips = '';
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (Math.PI * 2 * i) / 5;
+    tips += `<circle cx="${f(cx + Math.cos(a) * r)}" cy="${f(cy + Math.sin(a) * r)}" r="${f(r * 0.13)}" fill="#f2c56a" stroke="#a8761c" stroke-width="1.5"/>`;
+  }
+  return `<g>
+    <polygon points="${star(1)}" fill="#e8b04b" stroke="#a8761c" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="${star(0.7)}" fill="#f6d27f" stroke="#c9962a" stroke-width="1.5" stroke-linejoin="round"/>
+    ${tips}
+    <circle cx="${cx}" cy="${cy}" r="${f(r * 0.24)}" fill="#e8b04b" stroke="#a8761c" stroke-width="1.5"/>
+  </g>`;
+}
+
+export function renderOfficer(emotion = 'neutral', target) {
+  if (!EMOTIONS.includes(emotion)) emotion = 'neutral';
+  const fc = gFace(emotion, OF);
+  const svg = `<svg ${VB} class="scene-svg maya-svg officer-svg" data-emotion="${emotion}" aria-label="Officer Reyes (${emotion})" role="img">
+  <defs>
+    <linearGradient id="ofHairG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e2a1e"/><stop offset=".6" stop-color="#261810"/><stop offset="1" stop-color="#1a100a"/></linearGradient>
+    <linearGradient id="ofShirtG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#26385a"/><stop offset=".3" stop-color="#34497a"/><stop offset=".75" stop-color="#304572"/><stop offset="1" stop-color="#223252"/></linearGradient>
+    <linearGradient id="ofSleeveG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22324f"/><stop offset=".6" stop-color="#31467a"/><stop offset="1" stop-color="#3c5488"/></linearGradient>
+    <linearGradient id="ofIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1a0e"/><stop offset=".55" stop-color="#6a4426"/><stop offset="1" stop-color="#9a6a3a"/></linearGradient>
+    <radialGradient id="ofFaceG" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#f0bf98"/><stop offset=".8" stop-color="${O_SKIN}"/><stop offset="1" stop-color="#d49b72"/></radialGradient>
+    <filter id="ofShadow" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1e2a40" flood-opacity=".3"/></filter>
+  </defs>
+  <g transform="translate(770 0)">
+   <g class="maya-breathe" filter="url(#ofShadow)">
+    <!-- neck -->
+    <path d="M-28 326 L-28 398 Q0 410 28 398 L28 326 Z" fill="${O_SKIN_SH}"/>
+    <!-- uniform shirt -->
+    <path d="M-46 380 Q-124 386 -170 418 Q-198 446 -204 524 L-214 900 L214 900 L204 524 Q198 446 170 418 Q124 386 46 380 Q0 402 -46 380 Z" fill="url(#ofShirtG)" stroke="#1c2942" stroke-width="2"/>
+    <path d="M-166 440 Q-192 540 -182 660 M166 440 Q192 540 182 660" stroke="#1f2d48" stroke-width="3" fill="none"/>
+    <!-- undershirt in the open collar -->
+    <path d="M-42 382 Q0 404 42 382 L30 422 L0 448 L-30 422 Z" fill="#1b2335"/>
+    <!-- placket & buttons -->
+    <path d="M0 446 L0 900" stroke="#1f2d48" stroke-width="3"/>
+    <path d="M7 446 L7 900" stroke="#3d5688" stroke-width="2" opacity=".6"/>
+    ${[486, 552, 618].map((y) => `<circle cx="4" cy="${y}" r="5" fill="#c9d1e0" stroke="#1c2942" stroke-width="1.5"/>`).join('')}
+    <!-- collar -->
+    <path d="M-46 378 L-4 420 L-30 452 L-70 398 Z" fill="#3a5080" stroke="#1c2942" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M46 378 L4 420 L30 452 L70 398 Z" fill="#354a78" stroke="#1c2942" stroke-width="2" stroke-linejoin="round"/>
+    <!-- epaulettes -->
+    <path d="M-64 386 L-162 414 L-168 432 L-68 406 Z" fill="#2a3c60" stroke="#1c2942" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M64 386 L162 414 L168 432 L68 406 Z" fill="#2a3c60" stroke="#1c2942" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="-76" cy="398" r="4.5" fill="#e8b04b"/><circle cx="76" cy="398" r="4.5" fill="#e8b04b"/>
+    <!-- chest pockets -->
+    <path d="M-150 476 h80 v74 q0 8 -8 8 h-64 q-8 0 -8 -8 z" fill="#304572" stroke="#1c2942" stroke-width="2"/>
+    <path d="M150 476 h-80 v74 q0 8 8 8 h64 q8 0 8 -8 z" fill="#2e436f" stroke="#1c2942" stroke-width="2"/>
+    <!-- notepad & pen in the left pocket -->
+    <g transform="rotate(-6 -115 466)">
+      <rect x="-142" y="446" width="54" height="40" rx="3" fill="#fffaf0" stroke="#c9b48e" stroke-width="2"/>
+      <path d="M-138 462 h44 M-138 470 h36" stroke="#c9b48e" stroke-width="1.5"/>
+      ${[-134, -124, -114, -104, -94].map((x) => `<circle cx="${x}" cy="450" r="2.6" fill="none" stroke="#6d7684" stroke-width="1.8"/>`).join('')}
+    </g>
+    <rect x="-82" y="440" width="7" height="44" rx="3" fill="#d4553a"/>
+    <rect x="-81" y="437" width="5" height="6" rx="2" fill="#d6dde3"/>
+    <path d="M-152 474 h84 l-4 22 q-38 8 -76 0 z" fill="#34497a" stroke="#1c2942" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="-110" cy="490" r="3.5" fill="#c9d1e0"/>
+    <path d="M152 474 h-84 l4 22 q38 8 76 0 z" fill="#32477a" stroke="#1c2942" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="110" cy="490" r="3.5" fill="#c9d1e0"/>
+    <!-- name plate & badge -->
+    <rect x="-140" y="572" width="60" height="16" rx="3" fill="#e8b04b" stroke="#a8761c" stroke-width="1.5"/>
+    <text x="-110" y="584.5" font-family="Nunito, sans-serif" font-size="11" font-weight="900" fill="#1c2942" text-anchor="middle" letter-spacing=".8">REYES</text>
+    ${starBadge(110, 444, 26)}
+    <!-- shoulder radio -->
+    <g>
+      <path d="M-128 452 C-150 470 -126 482 -148 500 C-170 518 -144 528 -164 548" stroke="#1a1a1e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="-150" y="404" width="34" height="50" rx="8" fill="#2a2a2e" stroke="#111" stroke-width="2"/>
+      <rect x="-145" y="398" width="8" height="10" rx="2" fill="#2a2a2e"/>
+      <path d="M-144 418 h22 M-144 425 h22 M-144 432 h22" stroke="#55565c" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="-142" y="440" width="18" height="7" rx="2" fill="#d4553a"/>
+      <circle cx="-122" cy="410" r="2.5" fill="#7fe07a"/>
+    </g>
+    <!-- head -->
+    <g class="maya-head">
+      <ellipse cx="-80" cy="262" rx="12" ry="18" fill="${O_SKIN_SH}"/>
+      <ellipse cx="80" cy="262" rx="12" ry="18" fill="${O_SKIN_SH}"/>
+      <path d="M-80 226 C-82 292 -60 336 -24 356 Q0 364 24 356 C60 336 82 292 80 226 C80 168 44 140 0 140 C-44 140 -80 168 -80 226 Z" fill="url(#ofFaceG)"/>
+      <!-- light stubble shadow -->
+      <path d="M-76 268 C-74 314 -52 344 -24 354 Q0 362 24 354 C52 344 74 314 76 268 C70 300 54 316 32 320 Q0 312 -32 320 C-54 316 -70 300 -76 268 Z" fill="#6b4a3a" opacity=".08"/>
+      ${fc.cheeks}
+      ${fc.eyes}
+      ${fc.brows}
+      <path d="M2 280 q7 14 -4 18" stroke="${O_SKIN_SH}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <g class="maya-mouth">${fc.mouth}</g>
+      <!-- hair: short, swept up at the front -->
+      <path d="M-86 244 C-96 164 -50 114 6 116 C62 116 98 164 86 246 C82 226 78 210 70 198 C54 196 34 186 20 170 C8 182 -22 192 -56 196 C-70 208 -80 224 -86 244 Z" fill="url(#ofHairG)"/>
+      <path d="M-86 232 L-82 270 L-74 262 L-74 230 Z M86 232 L82 270 L74 262 L74 230 Z" fill="#2c1d14"/>
+      <path d="M20 170 C30 152 46 142 64 146 M-56 196 C-36 176 -10 160 14 152 M-30 138 C-10 128 20 124 44 130" stroke="#5a3e2e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+      <path d="M-50 150 Q-20 128 18 126" stroke="#7a5a48" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>
+    </g>
+    ${emotion === 'thinking' ? gThinkingArm({ sleeve: 'url(#ofSleeveG)', stroke: '#1c2942', crease: '#4a6296', cuff: '#2a3c60', cuffStroke: '#1c2942', skin: O_SKIN, skinSh: O_SKIN_SH }) : ''}
+   </g>
+   <g class="maya-fx">${fc.fx}</g>
+  </g>
+</svg>`;
+  return mountNpc(svg, target);
 }
