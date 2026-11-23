@@ -68,7 +68,9 @@ def tts_audio(key: str):
 
 
 def menu() -> dict:
-    return {"type": "menu", "profile": profile.view(), "scenes": [s.card(profile) for s in scenes.all_scenes()]}
+    cards = [s.card(profile) for s in scenes.all_scenes() if s.visible(profile)]
+    cards.sort(key=lambda c: not c["emergency"])  # 突發事件排最前面
+    return {"type": "menu", "profile": profile.view(), "scenes": cards}
 
 
 class Connection:
@@ -137,6 +139,9 @@ async def play(ws: WebSocket):
                     await conn.send(menu())
                 elif kind == "end_day":
                     profile.end_day()
+                    await conn.send(menu())
+                elif kind == "debug_event":  # 測試用：直接觸發突發事件（也可以用 python -m engine.events）
+                    profile.trigger_event(msg.get("kind") if msg.get("kind") in ("clinic", "police") else "clinic")
                     await conn.send(menu())
                 elif kind == "new_game":
                     profile.reset()

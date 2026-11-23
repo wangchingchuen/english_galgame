@@ -4,6 +4,7 @@
 存在 saves/profile.json（不進版控）。
 """
 import json
+import random
 import threading
 from copy import deepcopy
 from pathlib import Path
@@ -18,6 +19,9 @@ DEFAULT = {
     "day": 1, "money": START_MONEY, "energy": MAX_ENERGY, "max_energy": MAX_ENERGY,
     "english": {"fluency": 0, "politeness": 0, "accuracy": 0},
     "vocab": [], "relationships": {}, "grades": {}, "history": [],
+    "event": None,      # 今天的突發事件（engine/events.py）
+    "tomorrow": [],     # 明天早上要套用的效果：退回的錢、體力上限降低
+    "news": [],         # 今天早上的消息，顯示在選單上
 }
 
 
@@ -46,6 +50,9 @@ class Profile:
         d = deepcopy(self.data)
         d["week"] = (d["day"] - 1) // 7 + 1
         d["vocab"] = d["vocab"][-VOCAB_KEEP:]
+        if d.get("event"):  # 情境卡的細節只在場景裡給
+            d["event"] = {k: v for k, v in d["event"].items() if k != "case"}
+        d.pop("tomorrow", None)
         return d
 
     def reset(self):
@@ -53,10 +60,22 @@ class Profile:
             self.data = deepcopy(DEFAULT)
             self.save()
 
-    def end_day(self):
+    def end_day(self, rng: random.Random | None = None, chance: float | None = None):
+        from engine import events
         with self._lock:
             self.data["day"] += 1
-            self.data["energy"] = self.data["max_energy"]
+            kw = {} if chance is None else {"chance": chance}
+            self.data["news"] = events.new_day(self.data, rng or random.Random(), **kw)
+            self.save()
+
+    def trigger_event(self, kind: str, rng: random.Random | None = None):
+        """測試用：直接觸發一個突發事件。"""
+        from engine import events
+        with self._lock:
+            self.data["event"] = ev = events.make_event(kind, rng or random.Random(), self.data["money"])
+            if kind == "police":
+                self.data["money"] = round(self.data["money"] - ev["case"]["cash"], 2)
+            self.data["news"] = [f"{ev['icon']} {ev['title']}"]
             self.save()
 
     def can_afford(self, energy_cost: int) -> bool:
@@ -83,6 +102,9 @@ class Profile:
                     new.append(w)
             d["vocab"] = (d["vocab"] + new)[-VOCAB_KEEP:]
             delta["vocab_new"] = new
+            if delta.get("event_resolved"):
+                d["event"] = None
+            d["tomorrow"] = d.get("tomorrow", []) + delta.get("tomorrow", [])
             d["history"].append({"day": d["day"], **record})
             d["history"] = d["history"][-50:]
             self.save()

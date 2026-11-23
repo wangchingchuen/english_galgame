@@ -5,6 +5,8 @@ title: Maple Corner Market
 subtitle: 超市購物
 npc: Maya
 goal: 照購物清單買齊 6 樣東西，不要超過預算
+end_icon: 🚪
+done_text: 結帳完成！Checkout complete.
 end_label: 離開超市 End scene
 eval_focus: practical shopping English (asking where things are, prices, quantities, paying politely)
 closing: Here's your receipt. Thanks for shopping at Maple Corner Market. Have a great day!

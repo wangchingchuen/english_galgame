@@ -15,7 +15,8 @@
 | `say` | `text` | 玩家說的話 |
 | `end` | | 離開場景，server 判定結果、評分、更新玩家檔案 |
 | `voice` | `on`, `voice` | 開關語音、換聲音 |
-| `end_day` | | 結束今天：day +1、體力回滿，回傳新的 `menu` |
+| `end_day` | | 結束今天：day +1、套用昨天留下的效果（`tomorrow`）、體力回滿（扣掉懲罰），擲骰決定有沒有突發事件，回傳新的 `menu` |
+| `debug_event` | `kind`（`clinic` / `police`） | 測試用：直接觸發突發事件，回傳新的 `menu` |
 | `new_game` | | 重設玩家檔案，回傳新的 `menu` |
 
 ## Server → Client
@@ -31,18 +32,24 @@
    "vocab": ["aisle", "receipt"],
    "relationships": {"Maya": 0, "Professor Grant": 0},
    "grades": {"ENV 101": [83]},
-   "history": [{"day": 1, "scene": "supermarket", "title": "Maple Corner Market", "completed": 6, "total": 6}]
+   "history": [{"day": 1, "scene": "supermarket", "title": "Maple Corner Market", "completed": 6, "total": 6}],
+   "event": {"kind": "police", "icon": "🚨", "title": "錢包不見了！", "text": "早上發現錢包不見了……"},
+   "news": ["🎉 有人把錢包送到 Campus Safety Office 了！退回 $45"]
  },
  "scenes": [
    {"id": "supermarket", "title": "Maple Corner Market", "subtitle": "超市購物", "npc": "Maya",
     "icon": "🛒", "energy_cost": 10, "available": true, "reason": ""},
    {"id": "classroom", "title": "ENV 101 · Cities and Climate", "subtitle": "上課", "npc": "Professor Grant",
-    "icon": "🎓", "energy_cost": 15, "available": false, "reason": "體力不夠，先結束今天休息"}
+    "icon": "🎓", "energy_cost": 15, "available": false, "reason": "體力不夠，先結束今天休息", "emergency": false}
  ]}
 ```
+- `event` 是 `null` 或今天的突發事件；情境卡的細節（`case`）不會送給畫面，只在場景的 `state.handout` 裡給玩家看
+- `news` 是今天早上發生的事（找回錢包、生病沒看醫生的懲罰……）
+- 突發事件的場景（`emergency: true`）只在事件發生時出現在 `scenes`，而且排在最前面
 
 ### `scene`（`start` 之後第一個送）
-`{"type":"scene","id":"classroom","title":"ENV 101 · Cities and Climate","subtitle":"上課","npc":"Professor Grant","goal":"回答教授的 3 個問題（可以看講義）","end_label":"下課 End class"}`
+`{"type":"scene","id":"classroom","title":"ENV 101 · Cities and Climate","subtitle":"上課","npc":"Professor Grant","goal":"回答教授的 3 個問題（可以看講義）","end_label":"下課 End class","male":true,"end_icon":"🔔","done_text":"下課了！Class is over."}`
+- `male`：瀏覽器語音備援要用男聲還是女聲；`end_icon`：離開按鈕的圖示；`done_text`：`scene_over` 時寫進 LOG 的文字
 
 ### `state`（狀態可能改變時就送，通用格式）
 ```json
@@ -55,6 +62,7 @@
  "handout": {"title": "Handout · Urban Heat Islands", "sections": [{"heading": "1. What is it?", "text": "……"}]},
  "finished": false}
 ```
+- 突發事件把 `handout` 當成玩家的「情境卡」，多了 `button`（按鈕文字，例如「情境卡 Case card」）和 `icon`
 - `wallet`、`panel`、`handout` 都可能是 `null`（該場景沒有）；`panel.total` 是 `null` 時不顯示合計那一行
 - 超市的 `state` 另外保留舊欄位 `money`、`list`、`cart`、`total`、`checked_out`（給終端機版用），畫面請用通用欄位
 
@@ -75,6 +83,10 @@
  "score": {"fluency": 1, "politeness": 2, "accuracy": 0, "vocab": ["…"], "tips": ["…"], "summary": "…"},
  "profile_delta": {"money": -19.02, "energy": -15, "english": {"fluency": 1},
                    "relationships": {"Professor Grant": 1}, "grade": {"ENV 101": 83}, "vocab_new": ["vegetation"]},
- "profile": {"…": "同 menu.profile"}}
+ "profile": {"…": "同 menu.profile"},
+ "notes": ["📋 報案單寫對 4/5 欄，找回錢包的機率 80%。明天早上就會知道結果。"],
+ "replayable": true}
 ```
+- `notes`：結果的補充說明（突發事件的後續）；`replayable: false` 時不顯示「再玩一次」（突發事件只能處理一次）
+- 突發事件的 `profile_delta` 會多 `event_resolved: true` 和 `tomorrow: [{"money": 45, "energy_penalty": 30, "note": "…"}]`（隔天早上才套用）；`money` 可能是正的（退回的錢）
 `score` 可能是 `null`（評分失敗）。

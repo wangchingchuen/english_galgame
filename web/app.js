@@ -31,7 +31,7 @@ const el = {
   logBtn: $('#logBtn'), ttsBtn: $('#ttsBtn'), traceBtn: $('#traceBtn'),
   inputBar: $('#inputBar'), textIn: $('#textIn'), sendBtn: $('#sendBtn'), micBtn: $('#micBtn'), hint: $('#hint'),
   title: $('#title'), providerSel: $('#providerSel'), voiceSel: $('#voiceSel'), voicePreview: $('#voicePreview'), startBtn: $('#startBtn'), connStatus: $('#connStatus'),
-  menu: $('#menu'), menuDay: $('#menuDay'), profileBox: $('#profileBox'), sceneCards: $('#sceneCards'), endDayBtn: $('#endDayBtn'), newGameBtn: $('#newGameBtn'),
+  menu: $('#menu'), menuDay: $('#menuDay'), menuEvent: $('#menuEvent'), menuNews: $('#menuNews'), profileBox: $('#profileBox'), sceneCards: $('#sceneCards'), endDayBtn: $('#endDayBtn'), newGameBtn: $('#newGameBtn'),
   logOverlay: $('#logOverlay'), logList: $('#logList'),
   evaluating: $('#evaluating'), result: $('#result'), resultCard: $('#resultCard'),
   connBanner: $('#connBanner'), reconnectBtn: $('#reconnectBtn'), toasts: $('#toasts'),
@@ -201,7 +201,8 @@ function handle(msg) {
       break;
     case 'scene_over':
       game.sceneOver = true; game.waiting = false;
-      logAdd('sys', game.sceneId === 'supermarket' ? '結帳完成！Checkout complete.' : '目標完成！All done.');
+      logAdd('sys', (game.scene && game.scene.done_text)
+        || (game.sceneId === 'supermarket' ? '結帳完成！Checkout complete.' : '目標完成！All done.'));
       updateInputState();
       break;
     case 'evaluating':
@@ -348,11 +349,15 @@ function renderProfile(p) {
 }
 
 function renderSceneCards(scenes) {
-  el.sceneCards.innerHTML = scenes.map((s) => {
+  // emergencies first (stable order otherwise)
+  const sorted = [...scenes.filter((s) => s.emergency === true), ...scenes.filter((s) => s.emergency !== true)];
+  el.sceneCards.innerHTML = sorted.map((s) => {
     const ok = s.available !== false;
-    return `<button class="scene-card${ok ? '' : ' locked'}" type="button" data-id="${esc(s.id)}" ${ok ? '' : 'disabled'}>
+    const urgent = s.emergency === true;
+    return `<button class="scene-card${ok ? '' : ' locked'}${urgent ? ' urgent' : ''}" type="button" data-id="${esc(s.id)}" ${ok ? '' : 'disabled'}>
       <span class="sc-icon">${esc(s.icon || '📍')}</span>
       <span class="sc-main">
+        ${urgent ? '<span class="sc-tag">🚨 突發事件 <span class="en">Emergency</span></span>' : ''}
         <b>${esc(s.title)}</b>
         <small>${esc(s.subtitle || '')}${s.npc ? ` · 👤 ${esc(s.npc)}` : ''}</small>
         ${!ok && s.reason ? `<em class="sc-reason">🔒 ${esc(s.reason)}</em>` : ''}
@@ -385,10 +390,49 @@ function showMenu(m) {
   game.lastDay = p.day ?? null;
   game.scenes = Array.isArray(m.scenes) ? m.scenes : [];
   el.menuDay.textContent = `Week ${p.week ?? 1} · Day ${p.day ?? 1}`;
+  renderMenuEvent(p.event);
+  renderMenuNews(p.news);
   renderProfile(p);
   renderSceneCards(game.scenes);
   updateMenuButtons();
   updateInputState();
+}
+
+/** Urgent banner for today's emergency ({kind, icon, title, text}); null/absent hides it. */
+function renderMenuEvent(ev) {
+  if (!ev || typeof ev !== 'object' || !(ev.title || ev.text)) { el.menuEvent.hidden = true; el.menuEvent.innerHTML = ''; return; }
+  // the matching emergency scene (if any) gets a shortcut button
+  const target = game.scenes.find((s) => s.emergency === true && s.available !== false && (!ev.kind || s.id === ev.kind))
+    || game.scenes.find((s) => s.emergency === true && s.available !== false);
+  el.menuEvent.innerHTML = `
+    <span class="me-icon" aria-hidden="true">${esc(ev.icon || '🚨')}</span>
+    <div class="me-main">
+      <b>${esc(ev.title || '')}</b>
+      ${ev.text ? `<p>${esc(ev.text)}</p>` : ''}
+    </div>
+    ${target ? `<button class="btn me-go" type="button" data-id="${esc(target.id)}">前往 <span class="en">Go</span> ➤</button>` : ''}`;
+  el.menuEvent.hidden = false;
+}
+el.menuEvent.addEventListener('click', (e) => {
+  const b = e.target.closest('.me-go');
+  if (b) startScene(b.dataset.id);
+});
+
+/** Overnight news (array of strings) — dismissible until the list changes. */
+let newsDismissedKey = null;
+function renderMenuNews(news) {
+  const list = Array.isArray(news) ? news.filter((n) => n != null && String(n).trim()) : [];
+  const key = JSON.stringify(list);
+  if (!list.length || key === newsDismissedKey) { el.menuNews.hidden = true; el.menuNews.innerHTML = ''; return; }
+  el.menuNews.innerHTML = `
+    <div class="mn-head"><b>🗞️ 昨晚發生的事 <span class="en">Overnight news</span></b>
+      <button class="mini mn-close" type="button" title="關閉 Dismiss" aria-label="Dismiss">✕</button></div>
+    <ul>${list.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`;
+  el.menuNews.hidden = false;
+  el.menuNews.querySelector('.mn-close').addEventListener('click', () => {
+    newsDismissedKey = key;
+    el.menuNews.hidden = true;
+  });
 }
 
 let newGameTimer = 0;
@@ -416,7 +460,16 @@ function updateMenuButtons() {
 
 // ---------- scene ----------
 function endLabel() { return splitLabel((game.scene && game.scene.end_label) || '離開 End scene'); }
-function endIcon() { return game.sceneId === 'classroom' ? '🔔' : '🚪'; }
+function endIcon() {
+  const ic = game.scene && game.scene.end_icon;
+  if (ic) return String(ic);
+  return game.sceneId === 'classroom' ? '🔔' : '🚪';
+}
+/** Voice gender for the browser-speech fallback: `male` from the scene message, else the old guess. */
+function npcIsMale() {
+  const m = game.scene && game.scene.male;
+  return typeof m === 'boolean' ? m : game.sceneId === 'classroom';
+}
 
 function onScene(msg) {
   game.awaitingScene = false;
@@ -476,6 +529,7 @@ function renderState(s) {
   game.handout = s.handout || null;
   el.handoutBtn.hidden = !game.handout;
   el.qmHandout.hidden = !game.handout;
+  if (game.handout) renderHandoutButtons();
   if (!game.handout) closeHandout();
   else if (!el.handout.hidden) renderHandout();
 
@@ -509,9 +563,20 @@ el.hudToggle.addEventListener('click', () => {
 if (matchMedia('(max-aspect-ratio: 1/1)').matches) el.hud.classList.add('collapsed');
 
 // ---------- handout ----------
+const handoutIcon = () => String((game.handout && game.handout.icon) || '📄');
+const handoutLabel = () => String((game.handout && game.handout.button) || '講義 Handout');
+/** HUD + quick-menu buttons: `button` / `icon` from the handout, default 📄 講義 Handout. */
+function renderHandoutButtons() {
+  const icon = handoutIcon(), label = handoutLabel();
+  const [zh, en] = splitLabel(label);
+  el.handoutBtn.innerHTML = `${esc(icon)} ${labelHtml(label)}`;
+  el.qmHandout.innerHTML = `${esc(icon)}<span class="qm-txt"> ${esc(zh || en)}</span>`;
+  el.qmHandout.title = label;
+  el.handout.setAttribute('aria-label', en || zh || 'Handout');
+}
 function renderHandout() {
   const h = game.handout || {};
-  el.handoutTitle.textContent = `📄 ${h.title || '講義 Handout'}`;
+  el.handoutTitle.textContent = `${handoutIcon()} ${h.title || handoutLabel()}`;
   const secs = Array.isArray(h.sections) ? h.sections : [];
   el.handoutBody.innerHTML = secs.map((sec) => `<section><h3>${esc(sec.heading)}</h3><p>${esc(sec.text)}</p></section>`).join('') || '<p class="muted">—</p>';
 }
@@ -696,7 +761,7 @@ function speak(text) {
 }
 function browserSpeak(text) {
   if (!synth || !text) return;
-  const male = game.sceneId === 'classroom';
+  const male = npcIsMale();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
   const v = male ? voices.male : voices.female;
@@ -988,7 +1053,7 @@ function startScene(sceneId) {
   if (!send({ type: 'start', scene: sceneId, provider, voice_on: game.tts, voice: game.voice })) return;
   const meta = game.scenes.find((s) => s.id === sceneId);
   game.sceneId = sceneId;
-  game.scene = meta ? { id: sceneId, title: meta.title, npc: meta.npc } : { id: sceneId };
+  game.scene = meta ? { id: sceneId, title: meta.title, npc: meta.npc, male: meta.male, end_icon: meta.end_icon } : { id: sceneId };
   game.npcName = (meta && meta.npc) || game.npcName;
   game.awaitingScene = true;
   game.inGame = true;
@@ -1053,6 +1118,11 @@ function deltaChips(d) {
   for (const [cls, v] of Object.entries(d.grade || {})) {
     if (v != null) chip(`🎓 ${cls} ${Math.round(Number(v))}%`, 'info');
   }
+  const tomorrow = Array.isArray(d.tomorrow) ? d.tomorrow : [];
+  for (const t of tomorrow) {
+    const note = t && typeof t === 'object' ? t.note : t;
+    if (note) chip(`🌅 明天：${note}`, 'tomorrow');
+  }
   const words = Array.isArray(d.vocab_new) ? d.vocab_new : [];
   if (words.length) chip(`📚 +${words.length} new word${words.length > 1 ? 's' : ''}`, 'info', words.join(', '));
   for (const [k, v] of Object.entries(d.english || {})) {
@@ -1103,6 +1173,11 @@ function showResult(r) {
     scoreHtml = `<div class="rbox"><h3>🗣️ 英文表現 <span class="en">Your English</span></h3><p>評分暫時無法使用。<br><span class="en">The evaluator is unavailable this time.</span></p></div>`;
   }
 
+  const replayable = r.replayable !== false;
+  const notes = Array.isArray(r.notes) ? r.notes.filter((n) => n != null && String(n).trim()) : [];
+  const notesHtml = notes.length
+    ? `<div class="rnotes"><h3>📌 後續 <span class="en">What happens next</span></h3><ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`
+    : '';
   const title = r.title || (game.scene && game.scene.title) || '';
   el.resultCard.innerHTML = `
     <h2>${allDone ? '🎉 任務完成！' : '🧾 結果'} <span class="en">${allDone ? 'Mission complete!' : 'Results'}</span></h2>
@@ -1117,14 +1192,15 @@ function showResult(r) {
       ${scoreHtml}
     </div>
     ${s && s.summary ? `<p class="summary">${esc(s.summary)}</p>` : ''}
+    ${notesHtml}
     ${deltaChips(r.profile_delta)}
     <div class="result-actions">
       <button id="campusBtn" class="btn" type="button">回到校園 <span class="en">Back to campus</span> 🏫</button>
-      <button id="replayBtn" class="btn btn-ghost" type="button">再玩一次 <span class="en">Replay</span> ↻</button>
+      ${replayable ? '<button id="replayBtn" class="btn btn-ghost" type="button">再玩一次 <span class="en">Replay</span> ↻</button>' : ''}
     </div>`;
   el.result.hidden = false;
   $('#campusBtn').addEventListener('click', () => send({ type: 'menu' }));
-  $('#replayBtn').addEventListener('click', () => startScene(game.sceneId));
+  if (replayable) $('#replayBtn').addEventListener('click', () => startScene(game.sceneId));
   logAdd('sys', `結果 Result: ${r.summary_line || `${completed}/${totalItems}`}`);
 }
 

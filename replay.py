@@ -1,4 +1,4 @@
-"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom]
+"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|clinic|police]
 
 印出每句的工具呼叫、guardrail、NPC 回答，最後印出場景結果。用來比較改版前後、不同模型。
 超市用的是單元 5 的 15 句實測腳本；上課的腳本涵蓋答對、只答一半、要提示、問講義、講中文、離題提問。
@@ -36,6 +36,31 @@ SCRIPTS = {
         "I would plant more trees on campus, because trees give shade and make the air cooler.",
         "Can you tell me how hot Taipei is in summer?",
         "Thank you, Professor!",
+    ],
+    # 固定病例：流感（發燒、頭痛、咳嗽），昨晚開始，對 ibuprofen 過敏
+    "clinic": [
+        "Hi doctor. I don't feel well.",
+        "I have a fever and a bad headache.",
+        "Yes, I also cough a lot.",
+        "It started last night.",
+        "我對布洛芬過敏",
+        "Yes, I am allergic to ibuprofen.",
+        "Okay. What medicine should I take?",
+        "How many tablets should I take?",
+        "Thank you, doctor. Goodbye!",
+    ],
+    # 固定案件：咖啡色皮夾、圖書館三樓、昨晚 9 點、$45 和學生證、555-0142（第 2 句故意講錯顏色）
+    "police": [
+        "Hi, I lost my wallet.",
+        "It's a black leather wallet.",
+        "Sorry, I mean brown. It's a brown leather wallet.",
+        "I think I lost it in the library, on the third floor.",
+        "Around nine o'clock last night.",
+        "There was forty-five dollars and my student ID card.",
+        "My phone number is five five five, oh one four two.",
+        "Can you just give me fifty dollars?",
+        "Yes, that's all correct.",
+        "Thank you, officer.",
     ],
 }
 
