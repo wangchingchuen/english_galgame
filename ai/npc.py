@@ -106,6 +106,8 @@ def language_guardrail(ctx: RunContextWrapper, agent: Agent, items) -> Guardrail
 
 # ---------- Guardrail 2：工具呼叫被寫成文字 ----------
 def find_tool_text(text: str, tool_names: list[str]) -> list[tuple[str, dict]]:
+    if not tool_names:  # 沒有工具的 NPC（考官）
+        return []
     names = "|".join(map(re.escape, tool_names))
     as_json = re.compile(r'\{\s*"name"\s*:\s*"(' + names + r')"\s*,\s*"(?:arguments|parameters)"\s*:\s*(\{.*?\})\s*\}',
                          re.DOTALL)

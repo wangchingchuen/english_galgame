@@ -579,3 +579,14 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---------- midterm: exam countdown & report card ---------- */
+.menu-exam { margin: 0 0 .8rem; padding: .55rem .9rem; border-radius: 12px; background: #f3ecf6;
+  border: 2px solid #c9b3d6; color: #4a2f5a; font-size: .95rem; }
+.menu-exam.today { background: #fbe9ec; border-color: #c0566a; color: #7a2e3a; animation: examPulse 2.4s ease-in-out infinite; }
+.menu-exam .en { opacity: .7; margin-left: .3em; font-size: .85em; }
+@keyframes examPulse { 50% { box-shadow: 0 0 0 4px rgba(192, 86, 106, .18); } }
+.pf-list .report-row { align-items: center; }
+.rc-part { font-size: .82em; opacity: .85; margin-right: .5em; }
+.rc-total { font-size: 1.35em; font-weight: 900; color: #7a2e3a; }
+.rc-total small { font-size: .6em; margin-left: .15em; }

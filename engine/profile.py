@@ -9,6 +9,8 @@ import threading
 from copy import deepcopy
 from pathlib import Path
 
+from engine import calendar
+
 SAVE_DIR = Path(__file__).resolve().parent.parent / "saves"
 START_MONEY = 120.0
 MAX_ENERGY = 100
@@ -22,6 +24,8 @@ DEFAULT = {
     "event": None,      # 今天的突發事件（engine/events.py）
     "tomorrow": [],     # 明天早上要套用的效果：退回的錢、體力上限降低
     "news": [],         # 今天早上的消息，顯示在選單上
+    "exam_day": calendar.MIDTERM_DAY,   # 期中考是第幾天（engine/calendar.py）
+    "exams": {},        # 課程 → 期中考分數（只考一次）
 }
 
 
@@ -38,6 +42,8 @@ class Profile:
             return deepcopy(DEFAULT)
         data = deepcopy(DEFAULT)
         data.update(saved)  # 舊存檔缺的欄位用預設值補上
+        if "exam_day" not in saved:  # 舊存檔可能已經過了第 5 天：考試排在兩天後，不要一載入就錯過
+            data["exam_day"] = max(calendar.MIDTERM_DAY, data["day"] + 2)
         return data
 
     def save(self):
@@ -48,7 +54,10 @@ class Profile:
 
     def view(self) -> dict:
         d = deepcopy(self.data)
-        d["week"] = (d["day"] - 1) // 7 + 1
+        d["week"] = calendar.week(d["day"])
+        d["date"] = calendar.date_label(d["day"])
+        d["exam"] = calendar.exam_status(d)
+        d["report"] = calendar.report(d)
         d["vocab"] = d["vocab"][-VOCAB_KEEP:]
         if d.get("event"):  # 情境卡的細節只在場景裡給
             d["event"] = {k: v for k, v in d["event"].items() if k != "case"}
@@ -63,9 +72,10 @@ class Profile:
     def end_day(self, rng: random.Random | None = None, chance: float | None = None):
         from engine import events
         with self._lock:
+            closing = calendar.close_day(self.data)
             self.data["day"] += 1
             kw = {} if chance is None else {"chance": chance}
-            self.data["news"] = events.new_day(self.data, rng or random.Random(), **kw)
+            self.data["news"] = closing + events.new_day(self.data, rng or random.Random(), **kw)
             self.save()
 
     def trigger_event(self, kind: str, rng: random.Random | None = None):
@@ -94,6 +104,8 @@ class Profile:
                 d["relationships"][name] = d["relationships"].get(name, 0) + v
             for course, pct in delta.get("grade", {}).items():
                 d["grades"].setdefault(course, []).append(pct)
+            for course, pct in delta.get("exam", {}).items():
+                d["exams"][course] = pct
             known = {w.lower() for w in d["vocab"]}
             new = []
             for w in delta.get("vocab_new", []):  # 不分大小寫去重，包括同一批裡的重複

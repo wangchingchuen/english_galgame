@@ -310,6 +310,7 @@ export function renderBackground(sceneId = 'supermarket') {
   if (sceneId === 'classroom') return classroomBackground();
   if (sceneId === 'clinic') return clinicBackground();
   if (sceneId === 'police') return policeBackground();
+  if (sceneId === 'midterm') return examRoomBackground();
   const rng = rngFrom(5);
   let bokeh = '';
   for (let i = 0; i < 18; i++) {
@@ -371,6 +372,7 @@ export function renderCounter(sceneId = 'supermarket') {
   if (sceneId === 'classroom') return classroomLectern();
   if (sceneId === 'clinic') return clinicDesk();
   if (sceneId === 'police') return policeCounter();
+  if (sceneId === 'midterm') return examDesk();
   let seams = '';
   for (let x = 450; x < 1260; x += 110) seams += `<rect x="${x}" y="640" width="3" height="260" fill="#244c30" opacity=".5"/>`;
   return `<svg ${VB} class="scene-svg" aria-hidden="true">
@@ -619,6 +621,7 @@ export function renderNpc(sceneId = 'supermarket', emotion = 'neutral', target) 
   if (sceneId === 'classroom') return renderProfessor(emotion, target);
   if (sceneId === 'clinic') return renderDoctor(emotion, target);
   if (sceneId === 'police') return renderOfficer(emotion, target);
+  if (sceneId === 'midterm') return renderNovak(emotion, target);
   return renderMaya(emotion, target);
 }
 
@@ -2121,6 +2124,181 @@ export function renderOfficer(emotion = 'neutral', target) {
       <path d="M-50 150 Q-20 128 18 126" stroke="#7a5a48" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>
     </g>
     ${emotion === 'thinking' ? gThinkingArm({ sleeve: 'url(#ofSleeveG)', stroke: '#1c2942', crease: '#4a6296', cuff: '#2a3c60', cuffStroke: '#1c2942', skin: O_SKIN, skinSh: O_SKIN_SH }) : ''}
+   </g>
+   <g class="maya-fx">${fc.fx}</g>
+  </g>
+</svg>`;
+  return mountNpc(svg, target);
+}
+
+// =====================================================================
+// Midterm speaking exam — Professor Elena Novak's exam room
+// =====================================================================
+function quietSign(x, y) {
+  return `<g>
+    <circle cx="${x + 125}" cy="${y - 14}" r="5" fill="#8a7a6a"/>
+    <path d="M${x + 30} ${y} L${x + 125} ${y - 14} L${x + 220} ${y}" stroke="#8a7a6a" stroke-width="2" fill="none"/>
+    <rect x="${x}" y="${y}" width="250" height="92" rx="10" fill="#7a2e3a" stroke="#5a1f2a" stroke-width="3"/>
+    <rect x="${x + 8}" y="${y + 8}" width="234" height="76" rx="6" fill="none" stroke="#f3d9a4" stroke-width="2" opacity=".7"/>
+    <text x="${x + 125}" y="${y + 40}" font-family="Nunito, sans-serif" font-size="22" font-weight="900" fill="#fff3dc" text-anchor="middle" letter-spacing="2">QUIET PLEASE</text>
+    <text x="${x + 125}" y="${y + 68}" font-family="Nunito, sans-serif" font-size="15" font-weight="800" fill="#f3d9a4" text-anchor="middle" letter-spacing="1.5">EXAM IN PROGRESS</text>
+  </g>`;
+}
+
+function examBoard(x, y, w, h) {
+  const parts = ['Part 1 · Introduce yourself', 'Part 2 · Course content', 'Part 3 · Your opinion', 'Part 4 · Follow-up'];
+  return `<g>
+    <rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}" rx="8" fill="#b9a789"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fbfaf5"/>
+    <text x="${x + 24}" y="${y + 44}" font-family="Nunito, sans-serif" font-size="26" font-weight="900" fill="#2f4b6e">ENV 101 · MIDTERM</text>
+    <text x="${x + 24}" y="${y + 76}" font-family="Nunito, sans-serif" font-size="18" font-weight="800" fill="#7a2e3a">Speaking exam</text>
+    ${parts.map((t, i) => `<circle cx="${x + 32}" cy="${y + 108 + i * 34}" r="5" fill="#2f4b6e"/><text x="${x + 46}" y="${y + 114 + i * 34}" font-family="Nunito, sans-serif" font-size="17" font-weight="700" fill="#4a5a6a">${t}</text>`).join('')}
+    <rect x="${x + 20}" y="${y + h + 4}" width="${w - 40}" height="10" rx="4" fill="#a8977a"/>
+    <rect x="${x + w - 110}" y="${y + h - 4}" width="40" height="8" rx="3" fill="#2f6b9a"/>
+    <rect x="${x + w - 60}" y="${y + h - 4}" width="30" height="8" rx="3" fill="#d4553a"/>
+  </g>`;
+}
+
+function examRoomBackground() {
+  let floor = '';
+  for (let i = 0; i < 22; i++) floor += `<rect x="${i * 76}" y="622" width="74" height="278" fill="${i % 2 ? '#b98a5e' : '#c4966a'}" opacity=".55"/>`;
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="xrWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece3f0"/><stop offset="1" stop-color="#ddd2e2"/></linearGradient>
+    <linearGradient id="xrWains" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a52"/><stop offset="1" stop-color="#6e5240"/></linearGradient>
+    <linearGradient id="xrFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0a47a"/><stop offset="1" stop-color="#a77d56"/></linearGradient>
+    <radialGradient id="xrWarm" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#fff4dc" stop-opacity=".35"/><stop offset=".6" stop-color="#ffd9a0" stop-opacity=".05"/><stop offset="1" stop-color="#3a2a3f" stop-opacity=".22"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#xrWall)"/>
+  ${Array.from({ length: 20 }, (_, i) => `<rect x="${i * 80 + 38}" y="0" width="3" height="470" fill="#d6c9dc" opacity=".6"/>`).join('')}
+  <rect y="470" width="1600" height="150" fill="url(#xrWains)"/>
+  ${Array.from({ length: 12 }, (_, i) => `<rect x="${i * 136 + 16}" y="490" width="110" height="110" rx="4" fill="none" stroke="#a88a70" stroke-width="2" opacity=".5"/>`).join('')}
+  <rect y="462" width="1600" height="10" fill="#a88a70"/>
+  <rect y="620" width="1600" height="280" fill="url(#xrFloor)"/>
+  ${floor}
+  <rect y="612" width="1600" height="10" fill="#5a4232"/>
+  ${classroomWindow(60, 110, 300, 280)}
+  ${examBoard(430, 110, 380, 280)}
+  ${quietSign(930, 110)}
+  ${wallClock(1055, 318, 62)}
+  ${bookshelf(1250, 120, 300, 480)}
+  ${floorPlant(1190, 640, 1)}
+  <rect width="1600" height="900" fill="url(#xrWarm)"/>
+</svg>`;
+}
+
+function examDesk() {
+  const papers = [0, 1, 2, 3].map((i) => `<rect x="${470 + i * 2}" y="${590 - i * 6}" width="150" height="12" rx="2" fill="${i % 2 ? '#f4efe4' : '#fffdf6'}" stroke="#d6cbb4" stroke-width="1.5" transform="rotate(${i % 2 ? 1.5 : -1} 545 ${596 - i * 6})"/>`).join('');
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="xdTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a46"/><stop offset="1" stop-color="#7a5034"/></linearGradient>
+    <linearGradient id="xdFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d5236"/><stop offset="1" stop-color="#5c3a26"/></linearGradient>
+    <linearGradient id="xdSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d08a"/><stop offset="1" stop-color="#d9a957"/></linearGradient>
+    <filter id="xdShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#2e1f18" flood-opacity=".35"/></filter>
+  </defs>
+  <g filter="url(#xdShadow)">
+    <polygon points="370,604 1280,604 1316,640 334,640" fill="url(#xdTop)"/>
+    <rect x="334" y="640" width="982" height="260" fill="url(#xdFront)"/>
+  </g>
+  <rect x="370" y="604" width="910" height="4" fill="#b88a62"/>
+  <rect x="334" y="640" width="982" height="8" fill="#4a2e1e" opacity=".6"/>
+  ${[440, 640, 1010, 1210].map((x) => `<rect x="${x}" y="690" width="3" height="210" fill="#4a2e1e" opacity=".45"/>`).join('')}
+  <rect x="700" y="700" width="250" height="120" rx="8" fill="none" stroke="#a87a54" stroke-width="3" opacity=".6"/>
+  <g>
+    <polygon points="740,604 910,604 900,566 750,566" fill="#3a2a22"/>
+    <rect x="752" y="570" width="146" height="30" rx="3" fill="#e8c77a"/>
+    <text x="825" y="591" font-family="Nunito, sans-serif" font-size="15" font-weight="900" fill="#3a2a22" text-anchor="middle" letter-spacing="1.2">PROF. NOVAK</text>
+  </g>
+  <g>
+    ${papers}
+    <rect x="474" y="560" width="146" height="12" rx="2" fill="#fffdf6" stroke="#d6cbb4" stroke-width="1.5"/>
+    <text x="547" y="570" font-family="Nunito, sans-serif" font-size="8.5" font-weight="900" fill="#7a2e3a" text-anchor="middle">SCORE SHEET</text>
+    <rect x="608" y="546" width="8" height="54" rx="3" fill="#2f6b9a" transform="rotate(28 612 573)"/>
+  </g>
+  <g>
+    <rect x="1000" y="514" width="70" height="10" rx="3" fill="#6e4a30"/>
+    <rect x="1000" y="594" width="70" height="10" rx="3" fill="#6e4a30"/>
+    <rect x="1006" y="524" width="6" height="70" fill="#8a6040"/><rect x="1058" y="524" width="6" height="70" fill="#8a6040"/>
+    <path d="M1016 524 h38 q0 24 -17 35 q17 11 17 35 h-38 q0 -24 17 -35 q-17 -11 -17 -35 z" fill="#e8f4f8" opacity=".75" stroke="#b9cfd8" stroke-width="2"/>
+    <path d="M1024 532 h22 q-2 14 -11 20 q-9 -6 -11 -20 z" fill="url(#xdSand)"/>
+    <path d="M1035 559 v26" stroke="#d9a957" stroke-width="2"/>
+    <path d="M1020 594 q15 -16 30 0 z" fill="url(#xdSand)"/>
+  </g>
+  <g>
+    <path d="M1130 548 h40 l-5 56 h-30 z" fill="#e8f4f8" opacity=".7" stroke="#b9cfd8" stroke-width="2"/>
+    <path d="M1133 566 h34 l-3.5 36 h-27 z" fill="#a9d8ee" opacity=".55"/>
+    <path d="M1138 554 v44" stroke="#fff" stroke-width="3" opacity=".6"/>
+  </g>
+</svg>`;
+}
+
+const N_SKIN = '#f1cdb0', N_SKIN_SH = '#d9ab8a', N_LINE = '#3a2418';
+const NV = {
+  k: 'nv', L: -34, R: 34, EY: 262, eyeRx: 15, eyeRy: 16, lidW: 4.4, lash: true,
+  skin: N_SKIN, line: N_LINE, brow: '#8a8480', browW: 5, browHalf: 16,
+  mouth: '#a2464a', tongue: '#e8857f', mouthY: 318, cheekX: 52, cheekY: 300,
+  blush: 0.22, blushColor: '#e8806e', blushLine: '#c8685a',
+};
+
+function novakGlasses() {
+  const lens = (cx) => `<rect x="${cx - 25}" y="240" width="50" height="40" rx="14" fill="#ffffff" fill-opacity=".1" stroke="#7a2e3a" stroke-width="4"/>
+    <path d="M${cx - 16} 248 l10 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>`;
+  return `<g>${lens(-34)}${lens(34)}
+    <path d="M-9 256 Q0 250 9 256" stroke="#7a2e3a" stroke-width="4" fill="none"/>
+    <path d="M-59 254 L-78 250 M59 254 L78 250" stroke="#7a2e3a" stroke-width="4" stroke-linecap="round"/>
+  </g>`;
+}
+
+export function renderNovak(emotion = 'neutral', target) {
+  if (!EMOTIONS.includes(emotion)) emotion = 'neutral';
+  const fc = gFace(emotion, NV);
+  const buttons = [680, 760].map((y) => `<circle cx="-36" cy="${y}" r="6" fill="#c9a24a" stroke="#8a6a24" stroke-width="1.5"/>`).join('');
+  const arm = emotion === 'thinking' ? gThinkingArm({ sleeve: 'url(#nvSleeveG)', stroke: '#45161f', crease: '#9a4a5e', cuff: '#fbf3e6', cuffStroke: '#d8c7ab', skin: N_SKIN, skinSh: N_SKIN_SH }) : '';
+  const svg = `<svg ${VB} class="scene-svg maya-svg novak-svg" data-emotion="${emotion}" aria-label="Professor Novak (${emotion})" role="img">
+  <defs>
+    <linearGradient id="nvHairG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e1de"/><stop offset=".55" stop-color="#c3bfbb"/><stop offset="1" stop-color="#9e9995"/></linearGradient>
+    <linearGradient id="nvJacketG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5e2230"/><stop offset=".3" stop-color="#7d2f40"/><stop offset=".75" stop-color="#76293a"/><stop offset="1" stop-color="#561d2a"/></linearGradient>
+    <linearGradient id="nvSleeveG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#561d2a"/><stop offset=".6" stop-color="#7a2e3e"/><stop offset="1" stop-color="#86384a"/></linearGradient>
+    <linearGradient id="nvIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22343e"/><stop offset=".55" stop-color="#3f6272"/><stop offset="1" stop-color="#6a90a0"/></linearGradient>
+    <radialGradient id="nvFaceG" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#fadcc4"/><stop offset=".8" stop-color="${N_SKIN}"/><stop offset="1" stop-color="#ddb090"/></radialGradient>
+    <filter id="nvShadow" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#3a2a3f" flood-opacity=".28"/></filter>
+  </defs>
+  <g transform="translate(770 0)">
+   <g class="maya-breathe" filter="url(#nvShadow)">
+    <path d="M-100 250 C-110 150 -52 104 0 104 C52 104 110 150 100 250 C100 290 104 320 96 344 L-96 344 C-104 320 -100 290 -100 250 Z" fill="url(#nvHairG)"/>
+    <path d="M-24 318 L-24 400 Q0 420 24 400 L24 318 Z" fill="${N_SKIN_SH}"/>
+    <path d="M-42 378 Q-116 386 -158 418 Q-184 446 -190 522 L-200 900 L200 900 L190 522 Q184 446 158 418 Q116 386 42 378 Q0 400 -42 378 Z" fill="url(#nvJacketG)" stroke="#45161f" stroke-width="2"/>
+    <path d="M-154 440 Q-180 540 -170 660 M154 440 Q180 540 170 660" stroke="#4a1822" stroke-width="3" fill="none"/>
+    <path d="M-46 380 Q0 404 46 380 L54 404 L18 900 L-18 900 L-54 404 Z" fill="#fbf3e6"/>
+    <path d="M-28 388 Q0 446 28 388" stroke="#c9a24a" stroke-width="2" fill="none"/>
+    <circle cx="0" cy="444" r="7" fill="#6fa8b8" stroke="#c9a24a" stroke-width="2.5"/>
+    <path d="M-46 380 Q-24 410 -4 416 L-26 440 Z M46 380 Q24 410 4 416 L26 440 Z" fill="#f2e6d2" stroke="#d8c7ab" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M-44 378 L-16 640 L-18 900 L-60 900 L-60 640 L-94 470 L-74 458 L-94 440 L-82 396 Z" fill="#83324a" stroke="#45161f" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M44 378 L16 640 L18 900 L60 900 L60 640 L94 470 L74 458 L94 440 L82 396 Z" fill="#7a2c42" stroke="#45161f" stroke-width="2" stroke-linejoin="round"/>
+    ${buttons}
+    <path d="M-150 520 h62" stroke="#45161f" stroke-width="3"/>
+    <path d="M-142 520 l8 -16 l8 12 l8 -14 l8 18 z" fill="#f3d9a4"/>
+    <rect x="102" y="496" width="7" height="40" rx="3" fill="#2f4b6e"/>
+    <rect x="103" y="493" width="5" height="6" rx="2" fill="#c9a24a"/>
+    <g class="maya-head">
+      <ellipse cx="-78" cy="268" rx="11" ry="17" fill="${N_SKIN_SH}"/>
+      <ellipse cx="78" cy="268" rx="11" ry="17" fill="${N_SKIN_SH}"/>
+      <circle cx="-79" cy="290" r="5" fill="#f3eee6" stroke="#c9b9a0" stroke-width="1.5"/>
+      <circle cx="79" cy="290" r="5" fill="#f3eee6" stroke="#c9b9a0" stroke-width="1.5"/>
+      <path d="M-78 230 C-80 300 -40 346 0 352 C40 346 80 300 78 230 C78 172 40 150 0 150 C-40 150 -78 172 -78 230 Z" fill="url(#nvFaceG)"/>
+      ${fc.cheeks}
+      ${fc.eyes}
+      ${fc.brows}
+      <path d="M2 292 q4 4 -1 7" stroke="${N_SKIN_SH}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <g class="maya-mouth">${fc.mouth}</g>
+      ${novakGlasses()}
+      <path d="M-96 300 C-110 170 -54 112 -2 112 C60 112 112 170 96 300 C92 268 88 236 76 212 C60 186 40 172 22 166 C0 184 -36 200 -66 206 C-80 226 -90 262 -96 300 Z" fill="url(#nvHairG)"/>
+      <path d="M22 166 C14 146 20 126 30 116" stroke="#8e8984" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M-66 206 C-40 186 -10 172 18 168 M-84 250 C-80 220 -64 196 -40 182 M78 230 C74 204 62 186 44 174" stroke="#a6a19c" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M-60 150 Q-24 126 22 128" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>
+      <path d="M-96 300 q-2 18 8 26 M96 300 q2 18 -8 26" stroke="#9e9995" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </g>
+    ${arm}
    </g>
    <g class="maya-fx">${fc.fx}</g>
   </g>
