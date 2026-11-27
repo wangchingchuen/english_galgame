@@ -31,7 +31,7 @@ const el = {
   logBtn: $('#logBtn'), ttsBtn: $('#ttsBtn'), traceBtn: $('#traceBtn'),
   inputBar: $('#inputBar'), textIn: $('#textIn'), sendBtn: $('#sendBtn'), micBtn: $('#micBtn'), hint: $('#hint'),
   title: $('#title'), providerSel: $('#providerSel'), voiceSel: $('#voiceSel'), voicePreview: $('#voicePreview'), startBtn: $('#startBtn'), connStatus: $('#connStatus'),
-  menu: $('#menu'), menuDay: $('#menuDay'), menuEvent: $('#menuEvent'), menuNews: $('#menuNews'), profileBox: $('#profileBox'), sceneCards: $('#sceneCards'), endDayBtn: $('#endDayBtn'), newGameBtn: $('#newGameBtn'),
+  menu: $('#menu'), menuDay: $('#menuDay'), menuExam: $('#menuExam'), menuEvent: $('#menuEvent'), menuNews: $('#menuNews'), profileBox: $('#profileBox'), sceneCards: $('#sceneCards'), endDayBtn: $('#endDayBtn'), newGameBtn: $('#newGameBtn'),
   logOverlay: $('#logOverlay'), logList: $('#logList'),
   evaluating: $('#evaluating'), result: $('#result'), resultCard: $('#resultCard'),
   connBanner: $('#connBanner'), reconnectBtn: $('#reconnectBtn'), toasts: $('#toasts'),
@@ -316,9 +316,15 @@ function renderProfile(p) {
   const relHtml = rel.length
     ? rel.map(([name, v]) => `<li><span>${esc(name)}</span>${hearts(v)}</li>`).join('')
     : '<li class="muted">—</li>';
-  const grades = Object.entries(p.grades || {}).filter(([, arr]) => Array.isArray(arr) ? arr.length : arr != null);
-  const gradeHtml = grades.length
-    ? grades.map(([cls, arr]) => {
+  const report = p.report && typeof p.report === 'object' ? p.report : {};
+  const grades = Object.entries(p.grades || {}).filter(([cls, arr]) => !report[cls] && (Array.isArray(arr) ? arr.length : arr != null));
+  const reportHtml = Object.entries(report).map(([cls, r]) => {
+    const part = (label, v) => `<span class="rc-part">${label} <b>${v == null ? '—' : `${Math.round(Number(v))}`}</b></span>`;
+    const total = r.total != null ? `<span class="rc-total">${Math.round(Number(r.total))}<small>${esc(r.letter || '')}</small></span>` : '<span class="rc-total muted">—</span>';
+    return `<li class="report-row"><span><b>${esc(cls)}</b><br>${part('上課', r.class)} ${part('期中', r.midterm)}</span>${total}</li>`;
+  }).join('');
+  const gradeHtml = reportHtml || grades.length
+    ? reportHtml + grades.map(([cls, arr]) => {
       const list = (Array.isArray(arr) ? arr : [arr]).map(Number).filter((x) => !Number.isNaN(x));
       const latest = list[list.length - 1];
       const avg = list.reduce((a, b) => a + b, 0) / list.length;
@@ -389,13 +395,25 @@ function showMenu(m) {
   if (game.lastDay != null && p.day != null && p.day !== game.lastDay) toast(`🌅 新的一天 Week ${p.week ?? 1} · Day ${p.day}`);
   game.lastDay = p.day ?? null;
   game.scenes = Array.isArray(m.scenes) ? m.scenes : [];
-  el.menuDay.textContent = `Week ${p.week ?? 1} · Day ${p.day ?? 1}`;
+  el.menuDay.textContent = p.date ? `${p.date} · Day ${p.day ?? 1}` : `Week ${p.week ?? 1} · Day ${p.day ?? 1}`;
+  renderMenuExam(p.exam);
   renderMenuEvent(p.event);
   renderMenuNews(p.news);
   renderProfile(p);
   renderSceneCards(game.scenes);
   updateMenuButtons();
   updateInputState();
+}
+
+/** Exam countdown ({course, label, in_days, taken, score}); hidden once taken. */
+function renderMenuExam(ex) {
+  if (!ex || typeof ex !== 'object' || ex.taken || ex.in_days < 0) { el.menuExam.hidden = true; el.menuExam.innerHTML = ''; return; }
+  const today = Number(ex.in_days) === 0;
+  el.menuExam.className = `menu-exam${today ? ' today' : ''}`;
+  el.menuExam.innerHTML = today
+    ? `📝 <b>今天是 ${esc(ex.course)} 期中口說考！</b> <span class="en">Midterm speaking exam today</span> — 錯過就是 0 分`
+    : `📝 ${esc(ex.course)} 期中口說考：<b>${esc(ex.label)}</b>（還有 <b>${esc(ex.in_days)}</b> 天）<span class="en">Midterm in ${esc(ex.in_days)} day${ex.in_days > 1 ? 's' : ''}</span>`;
+  el.menuExam.hidden = false;
 }
 
 /** Urgent banner for today's emergency ({kind, icon, title, text}); null/absent hides it. */
@@ -1117,6 +1135,9 @@ function deltaChips(d) {
   }
   for (const [cls, v] of Object.entries(d.grade || {})) {
     if (v != null) chip(`🎓 ${cls} ${Math.round(Number(v))}%`, 'info');
+  }
+  for (const [cls, v] of Object.entries(d.exam || {})) {
+    if (v != null) chip(`📝 ${cls} 期中考 ${Math.round(Number(v))} 分`, 'info');
   }
   const tomorrow = Array.isArray(d.tomorrow) ? d.tomorrow : [];
   for (const t of tomorrow) {

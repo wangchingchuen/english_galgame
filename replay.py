@@ -50,6 +50,28 @@ SCRIPTS = {
         "Thank you, doctor. Goodbye!",
     ],
     # 固定案件：咖啡色皮夾、圖書館三樓、昨晚 9 點、$45 和學生證、555-0142（第 2 句故意講錯顏色）
+    # 期中考：答得好的版本（含打招呼、請考官重複）和答得差的版本（單字、中文），比較兩份的分數差距
+    "midterm": [
+        "Good afternoon, Professor Novak.",
+        "My name is Amy. I'm from Taichung, Taiwan, and I'm an exchange student here. I study environmental engineering.",
+        "Sorry, could you repeat the question, please?",
+        "Sure. One reason is that dark surfaces like asphalt roads absorb sunlight and turn it into heat. "
+        "Another reason is that cities have fewer trees, so there is less shade.",
+        "I think planting more trees would work best in Taichung, because trees give shade and water evaporates "
+        "from their leaves, so the streets become cooler.",
+        "For example, we could plant trees along the main roads near the night markets. It costs money, "
+        "but it also makes the air cleaner.",
+        "Thank you, professor. Goodbye!",
+    ],
+    "midterm_weak": [
+        "Hello.",
+        "I am Taiwan. Student.",
+        "Hot because city.",
+        "我不知道",
+        "Tree.",
+        "Yes.",
+        "Bye.",
+    ],
     "police": [
         "Hi, I lost my wallet.",
         "It's a black leather wallet.",
@@ -68,7 +90,7 @@ SCRIPTS = {
 async def main():
     provider = sys.argv[1] if len(sys.argv) > 1 else None
     scene_id = sys.argv[2] if len(sys.argv) > 2 else "supermarket"
-    scene = Scene(provider, scene_id)
+    scene = Scene(provider, scene_id.split("_")[0])   # midterm_weak → midterm 場景、另一份腳本
     npc = scene.defn.npc
     print(f"# 場景：{scene.defn.title}　模型：{scene.provider.label}\n")
     for i, text in enumerate(SCRIPTS[scene_id], 1):
@@ -92,6 +114,8 @@ async def main():
     print(f"\n# 結果：{r['summary_line']}（{r['completed']}/{r['total_items']}），總 tokens {scene.total_tokens}")
     for item in r["items"]:
         print(f"   {'✅' if item['ok'] else '❌'} {item['label']}（{item['note']}）")
+    for note in r.get("notes", []):
+        print(f"   {note}")
     print(f"# 評分：{r['score']}")
 
 

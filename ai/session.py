@@ -60,7 +60,15 @@ class Scene:
         extra: list = []  # 重試時補給模型的系統提示 / 程式代為執行的工具結果
         self.ctx.turn_start = len(self.ctx.tool_log)
         self.ctx.player_text = text
+        self.defn.before_turn(self.ctx, text)
         yield {"type": "thinking"}
+        if (fixed := self.defn.scripted_reply(self.ctx)) is not None:  # 程式決定的固定台詞，不呼叫模型
+            self.history = base + [{"role": "assistant", "content": to_history(fixed)}]
+            yield self._say(fixed)
+            yield self.state()
+            if self.ctx.finished:
+                yield {"type": "scene_over"}
+            return
 
         for attempt in range(4):
             pending: dict[str, dict] = {}  # call_id → 工具呼叫（平行呼叫時用 id 配對結果）
@@ -188,17 +196,19 @@ class Scene:
 
     async def finish(self) -> dict:
         """場景結果由程式判定；英文表現交給評分 Agent；兩者換算成玩家檔案的變化量。"""
+        evaluator = models.get(os.getenv("EVAL_PROVIDER", "cloud"))
+        score = await self.defn.grade_with(evaluator, self.ctx, self.transcript)  # 考試：獨立的考試評分
         outcome = self.defn.judge(self.ctx)
-        try:
-            evaluator = models.get(os.getenv("EVAL_PROVIDER", "cloud"))
-            score = await evaluate(evaluator.build(), self.transcript, outcome,
-                                   scene=self.defn.title, focus=self.defn.eval_focus(), npc=self.defn.npc)
-        except Exception as e:  # 評分失敗不影響結果畫面
-            print(f"[evaluator] {type(e).__name__}: {e}")
-            score = None
+        if score is None:
+            try:
+                score = await evaluate(evaluator.build(), self.transcript, outcome,
+                                       scene=self.defn.title, focus=self.defn.eval_focus(), npc=self.defn.npc)
+            except Exception as e:  # 評分失敗不影響結果畫面
+                print(f"[evaluator] {type(e).__name__}: {e}")
+                score = None
         result = {"type": "result", "scene": self.defn.id, "title": self.defn.title, "extra": [],
                   "money_left": None, "notes": [], **outcome, "score": score,
-                  "replayable": not self.defn.emergency}
+                  "replayable": self.defn.replayable}
         if self.profile is not None:
             delta = self.defn.profile_delta(self.ctx, outcome, score)
             result["profile_delta"] = self.profile.apply(delta, {

@@ -18,6 +18,11 @@ class SceneDef:
     claims: dict[str, re.Pattern] = {}     # 工具名稱 → 「說了就代表做了」的句型
     readonly_tools: tuple[str, ...] = ()   # 場景結束後還能用的工具
     emergency: bool = False                # 突發事件：只有事件發生時才出現在選單上，結束後不能重玩
+    once: bool = False                     # 只能玩一次（考試）
+
+    @property
+    def replayable(self) -> bool:
+        return not (self.emergency or self.once)
 
     def __init__(self):
         self.skill: SceneSkill = load(self.id)
@@ -70,6 +75,17 @@ class SceneDef:
     def brief(self, ctx) -> str:
         """每一輪注入 instructions 的狀態摘要（dynamic instructions）。"""
         return ""
+
+    def before_turn(self, ctx, text: str) -> None:
+        """玩家每講一句、呼叫模型之前，程式先處理（例如考試：記下答案、換下一段）。"""
+
+    def scripted_reply(self, ctx):
+        """這一句由程式直接回（ai.npc.NpcReply），不呼叫模型；None = 交給 NPC。"""
+        return None
+
+    async def grade_with(self, model, ctx, transcript) -> dict | None:
+        """場景自己的評分（例如考試的獨立評分 Agent）。回傳和評分 Agent 一樣格式的分數；None = 用一般的評分 Agent。"""
+        return None
 
     def closing_line(self) -> str:
         return self.skill.meta.get("closing", "Thank you. See you next time!")

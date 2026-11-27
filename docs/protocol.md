@@ -15,7 +15,7 @@
 | `say` | `text` | 玩家說的話 |
 | `end` | | 離開場景，server 判定結果、評分、更新玩家檔案 |
 | `voice` | `on`, `voice` | 開關語音、換聲音 |
-| `end_day` | | 結束今天：day +1、套用昨天留下的效果（`tomorrow`）、體力回滿（扣掉懲罰），擲骰決定有沒有突發事件，回傳新的 `menu` |
+| `end_day` | | 結束今天：今天是考試日卻沒考 → 期中考 0 分；day +1、套用昨天留下的效果（`tomorrow`）、體力回滿（扣掉懲罰），擲骰決定有沒有突發事件，回傳新的 `menu` |
 | `debug_event` | `kind`（`clinic` / `police`） | 測試用：直接觸發突發事件，回傳新的 `menu` |
 | `new_game` | | 重設玩家檔案，回傳新的 `menu` |
 
@@ -34,7 +34,10 @@
    "grades": {"ENV 101": [83]},
    "history": [{"day": 1, "scene": "supermarket", "title": "Maple Corner Market", "completed": 6, "total": 6}],
    "event": {"kind": "police", "icon": "🚨", "title": "錢包不見了！", "text": "早上發現錢包不見了……"},
-   "news": ["🎉 有人把錢包送到 Campus Safety Office 了！退回 $45"]
+   "news": ["🎉 有人把錢包送到 Campus Safety Office 了！退回 $45"],
+   "date": "第 1 週 星期一", "exam_day": 5, "exams": {"ENV 101": 72},
+   "exam": {"course": "ENV 101", "day": 5, "label": "第 1 週 星期五", "in_days": 4, "taken": false, "score": null},
+   "report": {"ENV 101": {"class": 83, "midterm": 72, "total": 76, "letter": "C"}}
  },
  "scenes": [
    {"id": "supermarket", "title": "Maple Corner Market", "subtitle": "超市購物", "npc": "Maya",
@@ -46,6 +49,9 @@
 - `event` 是 `null` 或今天的突發事件；情境卡的細節（`case`）不會送給畫面，只在場景的 `state.handout` 裡給玩家看
 - `news` 是今天早上發生的事（找回錢包、生病沒看醫生的懲罰……）
 - 突發事件的場景（`emergency: true`）只在事件發生時出現在 `scenes`，而且排在最前面
+- `date` 是第幾週星期幾（第 1 天是第 1 週星期一）；`exam` 是期中考倒數（`in_days` 0 = 今天）；`report` 是成績單：
+  上課取最好的一次，總成績 = 上課 40% + 期中考 60%，還沒考期中考時 `total` 是 `null`
+- 期中考（`midterm`）考完或錯過就不在 `scenes` 裡；考試日之前 `available: false`，`reason` 寫還有幾天
 
 ### `scene`（`start` 之後第一個送）
 `{"type":"scene","id":"classroom","title":"ENV 101 · Cities and Climate","subtitle":"上課","npc":"Professor Grant","goal":"回答教授的 3 個問題（可以看講義）","end_label":"下課 End class","male":true,"end_icon":"🔔","done_text":"下課了！Class is over."}`
@@ -88,5 +94,6 @@
  "replayable": true}
 ```
 - `notes`：結果的補充說明（突發事件的後續）；`replayable: false` 時不顯示「再玩一次」（突發事件只能處理一次）
+- 期中考的 `profile_delta` 會多 `exam: {"ENV 101": 72}`；結果的 `grade` 是期中考分數，`items` 是 4 段的分數和評分理由，`replayable: false`
 - 突發事件的 `profile_delta` 會多 `event_resolved: true` 和 `tomorrow: [{"money": 45, "energy_penalty": 30, "note": "…"}]`（隔天早上才套用）；`money` 可能是正的（退回的錢）
 `score` 可能是 `null`（評分失敗）。
