@@ -97,7 +97,7 @@ def test_energy_gates_scenes_and_end_day(tmp_path):
     assert not cards["classroom"]["available"] and "體力" in cards["classroom"]["reason"]
     p.end_day(chance=0)  # 不觸發突發事件
     assert p.data["day"] == 2 and p.data["energy"] == 100
-    assert all(s.card(p)["available"] for s in scenes.all_scenes() if s.visible(p) and s.id != "midterm")
+    assert all(s.card(p)["available"] for s in scenes.all_scenes() if s.visible(p) and s.id not in ("midterm", "final"))
 
 
 def test_supermarket_budget_comes_from_wallet(tmp_path):
@@ -121,7 +121,7 @@ def test_menu_start_classroom_and_end(client):
         ws.receive_json()
         ws.send_json({"type": "menu"})
         m = ws.receive_json()
-        assert m["type"] == "menu" and [s["id"] for s in m["scenes"]] == ["supermarket", "classroom", "midterm"]
+        assert m["type"] == "menu" and [s["id"] for s in m["scenes"]] == ["supermarket", "classroom", "midterm", "final"]
         ws.send_json({"type": "start", "scene": "classroom", "provider": "ollama", "voice_on": False})
         intro, st, greet = ws.receive_json(), ws.receive_json(), ws.receive_json()
         assert intro["type"] == "scene" and intro["npc"] == "Professor Grant" and intro["end_label"].startswith("下課")

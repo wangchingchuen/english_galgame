@@ -72,6 +72,17 @@ SCRIPTS = {
         "Yes.",
         "Bye.",
     ],
+    # 期末考：說清楚整個主題、比較兩個辦法（中間請考官重複一次）
+    "final": [
+        "Good afternoon, Professor Novak.",
+        "I enjoyed learning about urban heat islands, because my hometown Taichung is very hot in summer.",
+        "Sorry, could you say that again more slowly?",
+        "An urban heat island is a city that is warmer than the countryside around it. One cause is that dark "
+        "roads absorb sunlight. One problem is that people use more electricity for air conditioning.",
+        "Green roofs are more expensive than trees, but trees also give shade on the street. Overall, I think "
+        "trees are better for a big city because they cool the streets and they are cheaper.",
+        "For example, we could plant trees next to bus stops, so people can wait in the shade.",
+    ],
     "police": [
         "Hi, I lost my wallet.",
         "It's a black leather wallet.",

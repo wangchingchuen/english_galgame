@@ -310,7 +310,8 @@ export function renderBackground(sceneId = 'supermarket') {
   if (sceneId === 'classroom') return classroomBackground();
   if (sceneId === 'clinic') return clinicBackground();
   if (sceneId === 'police') return policeBackground();
-  if (sceneId === 'midterm') return examRoomBackground();
+  if (sceneId === 'midterm') return examRoomBackground('MIDTERM');
+  if (sceneId === 'final') return examRoomBackground('FINAL');
   const rng = rngFrom(5);
   let bokeh = '';
   for (let i = 0; i < 18; i++) {
@@ -372,7 +373,7 @@ export function renderCounter(sceneId = 'supermarket') {
   if (sceneId === 'classroom') return classroomLectern();
   if (sceneId === 'clinic') return clinicDesk();
   if (sceneId === 'police') return policeCounter();
-  if (sceneId === 'midterm') return examDesk();
+  if (sceneId === 'midterm' || sceneId === 'final') return examDesk();
   let seams = '';
   for (let x = 450; x < 1260; x += 110) seams += `<rect x="${x}" y="640" width="3" height="260" fill="#244c30" opacity=".5"/>`;
   return `<svg ${VB} class="scene-svg" aria-hidden="true">
@@ -621,7 +622,7 @@ export function renderNpc(sceneId = 'supermarket', emotion = 'neutral', target) 
   if (sceneId === 'classroom') return renderProfessor(emotion, target);
   if (sceneId === 'clinic') return renderDoctor(emotion, target);
   if (sceneId === 'police') return renderOfficer(emotion, target);
-  if (sceneId === 'midterm') return renderNovak(emotion, target);
+  if (sceneId === 'midterm' || sceneId === 'final') return renderNovak(emotion, target);
   return renderMaya(emotion, target);
 }
 
@@ -2145,12 +2146,14 @@ function quietSign(x, y) {
   </g>`;
 }
 
-function examBoard(x, y, w, h) {
-  const parts = ['Part 1 · Introduce yourself', 'Part 2 · Course content', 'Part 3 · Your opinion', 'Part 4 · Follow-up'];
+function examBoard(x, y, w, h, title = 'MIDTERM') {
+  const parts = title === 'FINAL'
+    ? ['Part 1 · This semester', 'Part 2 · Explain the topic', 'Part 3 · Compare two ideas', 'Part 4 · Follow-up']
+    : ['Part 1 · Introduce yourself', 'Part 2 · Course content', 'Part 3 · Your opinion', 'Part 4 · Follow-up'];
   return `<g>
     <rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}" rx="8" fill="#b9a789"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fbfaf5"/>
-    <text x="${x + 24}" y="${y + 44}" font-family="Nunito, sans-serif" font-size="26" font-weight="900" fill="#2f4b6e">ENV 101 · MIDTERM</text>
+    <text x="${x + 24}" y="${y + 44}" font-family="Nunito, sans-serif" font-size="26" font-weight="900" fill="#2f4b6e">ENV 101 · ${title}</text>
     <text x="${x + 24}" y="${y + 76}" font-family="Nunito, sans-serif" font-size="18" font-weight="800" fill="#7a2e3a">Speaking exam</text>
     ${parts.map((t, i) => `<circle cx="${x + 32}" cy="${y + 108 + i * 34}" r="5" fill="#2f4b6e"/><text x="${x + 46}" y="${y + 114 + i * 34}" font-family="Nunito, sans-serif" font-size="17" font-weight="700" fill="#4a5a6a">${t}</text>`).join('')}
     <rect x="${x + 20}" y="${y + h + 4}" width="${w - 40}" height="10" rx="4" fill="#a8977a"/>
@@ -2159,7 +2162,7 @@ function examBoard(x, y, w, h) {
   </g>`;
 }
 
-function examRoomBackground() {
+function examRoomBackground(title = 'MIDTERM') {
   let floor = '';
   for (let i = 0; i < 22; i++) floor += `<rect x="${i * 76}" y="622" width="74" height="278" fill="${i % 2 ? '#b98a5e' : '#c4966a'}" opacity=".55"/>`;
   return `<svg ${VB} class="scene-svg" aria-hidden="true">
@@ -2178,7 +2181,7 @@ function examRoomBackground() {
   ${floor}
   <rect y="612" width="1600" height="10" fill="#5a4232"/>
   ${classroomWindow(60, 110, 300, 280)}
-  ${examBoard(430, 110, 380, 280)}
+  ${examBoard(430, 110, 380, 280, title)}
   ${quietSign(930, 110)}
   ${wallClock(1055, 318, 62)}
   ${bookshelf(1250, 120, 300, 480)}
