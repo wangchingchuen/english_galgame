@@ -310,6 +310,7 @@ export function renderBackground(sceneId = 'supermarket') {
   if (sceneId === 'classroom') return classroomBackground();
   if (sceneId === 'clinic') return clinicBackground();
   if (sceneId === 'police') return policeBackground();
+  if (sceneId === 'cafe') return cafeBackground();
   if (sceneId === 'midterm') return examRoomBackground('MIDTERM');
   if (sceneId === 'final') return examRoomBackground('FINAL');
   const rng = rngFrom(5);
@@ -373,6 +374,7 @@ export function renderCounter(sceneId = 'supermarket') {
   if (sceneId === 'classroom') return classroomLectern();
   if (sceneId === 'clinic') return clinicDesk();
   if (sceneId === 'police') return policeCounter();
+  if (sceneId === 'cafe') return cafeCounter();
   if (sceneId === 'midterm' || sceneId === 'final') return examDesk();
   let seams = '';
   for (let x = 450; x < 1260; x += 110) seams += `<rect x="${x}" y="640" width="3" height="260" fill="#244c30" opacity=".5"/>`;
@@ -622,6 +624,7 @@ export function renderNpc(sceneId = 'supermarket', emotion = 'neutral', target) 
   if (sceneId === 'classroom') return renderProfessor(emotion, target);
   if (sceneId === 'clinic') return renderDoctor(emotion, target);
   if (sceneId === 'police') return renderOfficer(emotion, target);
+  if (SCENE_PEOPLE[sceneId]) return renderPerson(SCENE_PEOPLE[sceneId], emotion, target);
   if (sceneId === 'midterm' || sceneId === 'final') return renderNovak(emotion, target);
   return renderMaya(emotion, target);
 }
@@ -2308,3 +2311,294 @@ export function renderNovak(emotion = 'neutral', target) {
 </svg>`;
   return mountNpc(svg, target);
 }
+
+// =====================================================================
+// Generic people (café customer, repair tech, maintenance, classmates)
+// Same rig as the other NPCs; hair / outfit / accessories are parameters.
+// =====================================================================
+const PEOPLE = {
+  jordan: { name: 'Jordan', skin: '#c68a62', skinSh: '#a86f4a', faceHi: '#d9a07a', iris: ['#2a160c', '#5e3719', '#8a5a2a'],
+    hair: { style: 'curly', c: ['#3a261a', '#24160e', '#140c08'] }, brow: '#22140c', lash: false,
+    top: { style: 'hoodie', c1: '#4f8a6e', c2: '#3d6e57', line: '#2c5040' }, acc: ['headphones'] },
+  alex: { name: 'Alex', skin: '#f0c8a8', skinSh: '#d6a684', faceHi: '#f8dcc4', iris: ['#1c2a3a', '#3a5a7a', '#6a8aaa'],
+    hair: { style: 'short', c: ['#c98a3a', '#a86a24', '#7a4a14'] }, brow: '#8a5a20', lash: false,
+    top: { style: 'polo', c1: '#2f6b9a', c2: '#245478', line: '#1a3e5a' }, acc: ['glasses'], badge: 'FIXIT' },
+  morgan: { name: 'Morgan', skin: '#8a5a3c', skinSh: '#6e4630', faceHi: '#a06c4a', iris: ['#1a0e08', '#3e2414', '#6a4024'],
+    hair: { style: 'bun', c: ['#2a1a12', '#1a100a', '#0e0806'] }, brow: '#140c08', lash: true,
+    top: { style: 'overall', c1: '#e8e2d4', c2: '#3f6a8a', line: '#2c4a62' }, acc: ['cap'], badge: 'MAINT.' },
+  sofia: { name: 'Sofia', skin: '#f1cbaa', skinSh: '#d8a986', faceHi: '#f9dcc2', iris: ['#2a1a0c', '#6a4a1c', '#9a7a3a'],
+    hair: { style: 'long', c: ['#6a3a1e', '#4a2612', '#2e160a'] }, brow: '#3a2010', lash: true,
+    top: { style: 'cardigan', c1: '#e8b84a', c2: '#fbf3e6', line: '#b88a24' }, acc: ['earrings'] },
+  kofi: { name: 'Kofi', skin: '#7a4a2e', skinSh: '#5e3822', faceHi: '#8e5a3a', iris: ['#140a06', '#3a2014', '#5e3a22'],
+    hair: { style: 'buzz', c: ['#1e140e', '#140c08', '#0a0604'] }, brow: '#0e0806', lash: false,
+    top: { style: 'tee', c1: '#d9643a', c2: '#b84e2a', line: '#8a3a1e' }, acc: [] },
+  hana: { name: 'Hana', skin: '#f6d9c0', skinSh: '#e0b899', faceHi: '#fde8d6', iris: ['#1a1410', '#3e3026', '#6a5444'],
+    hair: { style: 'bob', c: ['#2a2420', '#1a1614', '#0e0c0a'] }, brow: '#1a1410', lash: true,
+    top: { style: 'tee', c1: '#7a8ad0', c2: '#5e6eb4', line: '#465494' }, acc: ['glasses'] },
+};
+
+function personBack(h) {
+  const id = `url(#${h.gid})`;
+  switch (h.style) {
+    case 'long': return `<path d="M-104 250 C-114 150 -54 104 0 104 C54 104 114 150 104 250 C108 330 120 420 112 480 L-112 480 C-120 420 -108 330 -104 250 Z" fill="${id}"/>`;
+    case 'bob': return `<path d="M-100 250 C-110 150 -52 104 0 104 C52 104 110 150 100 250 C100 290 104 320 96 344 L-96 344 C-104 320 -100 290 -100 250 Z" fill="${id}"/>`;
+    case 'curly': {
+      let c = '';
+      for (let i = 0; i < 11; i++) {
+        const a = Math.PI * (1.05 + i * 0.09);
+        c += `<circle cx="${f(Math.cos(a) * 96)}" cy="${f(236 + Math.sin(a) * 118)}" r="34" fill="${id}"/>`;
+      }
+      return c + `<ellipse cx="0" cy="210" rx="98" ry="104" fill="${id}"/>`;
+    }
+    case 'bun': return `<path d="M-94 252 C-106 150 -52 108 0 108 C52 108 106 150 94 252 C92 282 86 300 78 312 L-78 312 C-86 300 -92 282 -94 252 Z" fill="${id}"/>`;
+    default: return '';
+  }
+}
+
+function personFront(h) {
+  const id = `url(#${h.gid})`;
+  const shine = `<path d="M-56 150 Q-22 128 20 128" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".22"/>`;
+  switch (h.style) {
+    case 'short':
+      return `<path d="M-86 244 C-96 164 -50 114 6 116 C62 116 98 164 86 246 C82 226 78 210 70 198 C54 196 34 186 20 170 C8 182 -22 192 -56 196 C-70 208 -80 224 -86 244 Z" fill="${id}"/>
+        <path d="M20 170 C30 152 46 142 64 146 M-56 196 C-36 176 -10 160 14 152" stroke="${h.c[0]}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>${shine}`;
+    case 'buzz':
+      return `<path d="M-82 226 C-88 166 -46 126 0 126 C46 126 88 166 82 226 C76 198 60 172 36 162 C10 154 -16 154 -40 162 C-62 172 -76 196 -82 226 Z" fill="${id}" opacity=".95"/>`;
+    case 'curly': {
+      let c = '';
+      for (let i = 0; i < 9; i++) c += `<circle cx="${-72 + i * 18}" cy="${f(170 - Math.sin((i / 8) * Math.PI) * 30)}" r="20" fill="${id}"/>`;
+      return c + `<path d="M-86 240 C-92 200 -84 176 -70 168 M86 240 C92 200 84 176 70 168" stroke="${h.c[1]}" stroke-width="22" fill="none" stroke-linecap="round"/>`;
+    }
+    case 'bun':
+      return `<path d="M-90 262 C-102 160 -46 114 2 114 C60 114 104 160 90 262 C86 236 80 214 64 198 C46 180 22 168 4 164 C-16 170 -42 182 -60 200 C-74 216 -84 238 -90 262 Z" fill="${id}"/>
+        <ellipse cx="0" cy="98" rx="38" ry="30" fill="${id}"/><path d="M-26 92 q26 -16 52 0" stroke="${h.c[0]}" stroke-width="3" fill="none" opacity=".7"/>${shine}`;
+    case 'long':
+      return `<path d="M-100 330 C-112 180 -56 112 -2 112 C60 112 112 180 100 330 C94 280 88 238 74 212 C58 186 38 172 22 166 C0 184 -36 200 -66 206 C-82 236 -94 284 -100 330 Z" fill="${id}"/>${shine}`;
+    default: // bob
+      return `<path d="M-96 300 C-110 170 -54 112 -2 112 C60 112 112 170 96 300 C92 268 88 236 76 212 C60 186 40 172 22 166 C0 184 -36 200 -66 206 C-80 226 -90 262 -96 300 Z" fill="${id}"/>${shine}`;
+  }
+}
+
+function personTop(t, P) {
+  const body = (fill) => `<path d="M-44 378 Q-120 386 -164 418 Q-190 446 -196 524 L-206 900 L206 900 L196 524 Q190 446 164 418 Q120 386 44 378 Q0 402 -44 378 Z" fill="${fill}" stroke="${t.line}" stroke-width="2"/>
+    <path d="M-160 440 Q-186 540 -176 660 M160 440 Q186 540 176 660" stroke="${t.line}" stroke-width="3" fill="none" opacity=".6"/>`;
+  switch (t.style) {
+    case 'hoodie':
+      return `<path d="M-96 392 Q-60 352 0 352 Q60 352 96 392 Q60 420 0 424 Q-60 420 -96 392 Z" fill="${t.c2}" stroke="${t.line}" stroke-width="2"/>
+        ${body(t.c1)}
+        <path d="M-50 384 Q0 420 50 384" stroke="${t.line}" stroke-width="3" fill="none"/>
+        <path d="M-22 408 v70 M22 408 v70" stroke="#f3efe6" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-110 650 h220 l-20 120 h-180 z" fill="${t.c2}" stroke="${t.line}" stroke-width="2"/>`;
+    case 'apron':
+      return `${body(t.c1)}<path d="M-70 470 h140 v430 h-140 z" fill="${t.c2}" stroke="${t.line}" stroke-width="2"/>
+        <path d="M-70 470 L-44 384 M70 470 L44 384" stroke="${t.c2}" stroke-width="10"/>`;
+    case 'polo':
+      return `${body(t.c1)}<path d="M-44 378 L-6 418 L-34 446 L-66 396 Z M44 378 L6 418 L34 446 L66 396 Z" fill="${t.c2}" stroke="${t.line}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M0 418 v90" stroke="${t.line}" stroke-width="3"/>${[446, 476].map((y) => `<circle cx="6" cy="${y}" r="4.5" fill="#f3efe6"/>`).join('')}`;
+    case 'cardigan':
+      return `${body(t.c1)}<path d="M-40 384 Q0 410 40 384 L24 900 L-24 900 Z" fill="${t.c2}"/>
+        <path d="M-40 384 L-24 900 M40 384 L24 900" stroke="${t.line}" stroke-width="3"/>
+        ${[520, 600, 680].map((y) => `<circle cx="-32" cy="${y}" r="6" fill="#fffaf0" stroke="${t.line}" stroke-width="1.5"/>`).join('')}`;
+    case 'overall':
+      return `${body(t.c1)}<path d="M-82 520 h164 v380 h-164 z" fill="${t.c2}" stroke="${t.line}" stroke-width="2"/>
+        <path d="M-70 520 L-56 390 M70 520 L56 390" stroke="${t.c2}" stroke-width="16" stroke-linecap="round"/>
+        <circle cx="-70" cy="530" r="7" fill="#e8c77a"/><circle cx="70" cy="530" r="7" fill="#e8c77a"/>
+        <path d="M-40 384 Q0 410 40 384" stroke="#c9c0ae" stroke-width="4" fill="none"/>`;
+    default: // tee
+      return `${body(t.c1)}<path d="M-44 380 Q0 412 44 380" stroke="${t.c2}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  }
+}
+
+function personAcc(acc, P, front) {
+  let s = '';
+  if (front && acc.includes('glasses')) {
+    const lens = (cx) => `<circle cx="${cx}" cy="${P.EY}" r="24" fill="#fff" fill-opacity=".08" stroke="#2e2a28" stroke-width="4"/>`;
+    s += `<g>${lens(P.L)}${lens(P.R)}<path d="M-10 ${P.EY - 4} Q0 ${P.EY - 10} 10 ${P.EY - 4}" stroke="#2e2a28" stroke-width="4" fill="none"/>
+      <path d="M-58 ${P.EY - 6} L-80 ${P.EY - 10} M58 ${P.EY - 6} L80 ${P.EY - 10}" stroke="#2e2a28" stroke-width="4" stroke-linecap="round"/></g>`;
+  }
+  if (front && acc.includes('cap')) {
+    s += `<path d="M-92 196 C-92 120 -40 96 0 96 C40 96 92 120 92 196 Z" fill="#3f6a8a" stroke="#2c4a62" stroke-width="2"/>
+      <path d="M-96 196 Q0 176 136 204 Q120 222 0 212 Q-60 214 -96 210 Z" fill="#2c4a62"/>
+      <circle cx="0" cy="100" r="7" fill="#2c4a62"/>`;
+  }
+  if (front && acc.includes('earrings')) {
+    s += `<circle cx="-79" cy="292" r="5" fill="#e8b04b" stroke="#b07a1e" stroke-width="1.5"/><circle cx="79" cy="292" r="5" fill="#e8b04b" stroke="#b07a1e" stroke-width="1.5"/>`;
+  }
+  if (!front && acc.includes('headphones')) {
+    s += `<path d="M-70 400 Q0 446 70 400" stroke="#2a2a2e" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <rect x="-96" y="378" width="34" height="44" rx="14" fill="#2a2a2e"/><rect x="62" y="378" width="34" height="44" rx="14" fill="#2a2a2e"/>
+      <rect x="-90" y="386" width="22" height="28" rx="9" fill="#e07a5f"/><rect x="68" y="386" width="22" height="28" rx="9" fill="#e07a5f"/>`;
+  }
+  return s;
+}
+
+/** Render a generic person by id (see PEOPLE). Returns the SVG markup (and mounts it into target). */
+export function renderPerson(id, emotion = 'neutral', target) {
+  const C = PEOPLE[id] || PEOPLE.jordan;
+  if (!EMOTIONS.includes(emotion)) emotion = 'neutral';
+  const k = `pp${id}`;
+  const P = { k, L: -34, R: 34, EY: 262, eyeRx: 15, eyeRy: 16, lidW: 4.4, lash: C.lash, skin: C.skin, line: '#2e1a0e',
+    brow: C.brow, browW: C.lash ? 5 : 7, browHalf: 16, mouth: '#9a3b38', tongue: '#e8857f', mouthY: 318,
+    cheekX: 52, cheekY: 300, blush: C.lash ? 0.3 : 0.16, blushColor: '#e8705e', blushLine: '#c85a4a' };
+  const fc = gFace(emotion, P);
+  const h = { ...C.hair, gid: `${k}Hair` };
+  const badge = C.badge ? `<rect x="88" y="470" width="66" height="22" rx="4" fill="#fffaf0" stroke="${C.top.line}" stroke-width="2"/>
+    <text x="121" y="486" font-family="Nunito, sans-serif" font-size="11" font-weight="900" fill="${C.top.line}" text-anchor="middle">${C.badge}</text>` : '';
+  const arm = emotion === 'thinking' ? gThinkingArm({ sleeve: C.top.c1, stroke: C.top.line, crease: C.top.c2, cuff: C.top.c2, cuffStroke: C.top.line, skin: C.skin, skinSh: C.skinSh }) : '';
+  const svg = `<svg ${VB} class="scene-svg maya-svg person-svg" data-emotion="${emotion}" aria-label="${C.name} (${emotion})" role="img">
+  <defs>
+    <linearGradient id="${k}Hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.hair.c[0]}"/><stop offset=".55" stop-color="${C.hair.c[1]}"/><stop offset="1" stop-color="${C.hair.c[2]}"/></linearGradient>
+    <linearGradient id="${k}Iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.iris[0]}"/><stop offset=".55" stop-color="${C.iris[1]}"/><stop offset="1" stop-color="${C.iris[2]}"/></linearGradient>
+    <radialGradient id="${k}Face" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="${C.faceHi}"/><stop offset=".8" stop-color="${C.skin}"/><stop offset="1" stop-color="${C.skinSh}"/></radialGradient>
+    <filter id="${k}Shadow" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2e2a3a" flood-opacity=".26"/></filter>
+  </defs>
+  <g transform="translate(770 0)">
+   <g class="maya-breathe" filter="url(#${k}Shadow)">
+    ${personBack(h)}
+    <path d="M-24 318 L-24 400 Q0 420 24 400 L24 318 Z" fill="${C.skinSh}"/>
+    ${personTop(C.top, P)}
+    ${badge}
+    ${personAcc(C.acc, P, false)}
+    <g class="maya-head">
+      <ellipse cx="-78" cy="268" rx="11" ry="17" fill="${C.skinSh}"/>
+      <ellipse cx="78" cy="268" rx="11" ry="17" fill="${C.skinSh}"/>
+      <path d="M-78 230 C-80 300 -40 346 0 352 C40 346 80 300 78 230 C78 172 40 150 0 150 C-40 150 -78 172 -78 230 Z" fill="url(#${k}Face)"/>
+      ${fc.cheeks}
+      ${fc.eyes}
+      ${fc.brows}
+      <path d="M2 292 q4 4 -1 7" stroke="${C.skinSh}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <g class="maya-mouth">${fc.mouth}</g>
+      ${personFront(h)}
+      ${personAcc(C.acc, P, true)}
+    </g>
+    ${arm}
+   </g>
+   <g class="maya-fx">${fc.fx}</g>
+  </g>
+</svg>`;
+  return mountNpc(svg, target);
+}
+
+export const PEOPLE_IDS = Object.keys(PEOPLE);
+
+// =====================================================================
+// Bean & Leaf Café — part-time job (player is the cashier, Jordan orders)
+// =====================================================================
+function cafeMenuBoard(x, y) {
+  const rows = [['Latte', '4.00'], ['Cappuccino', '4.00'], ['Americano', '3.00'], ['Mocha', '4.50'], ['Matcha latte', '4.50'], ['Hot chocolate', '3.50']];
+  const extras = [['Medium', '+0.50'], ['Large', '+1.00'], ['Oat / soy milk', '+0.50'], ['Extra shot', '+0.75'], ['Vanilla', '+0.50']];
+  const line = (r, i, x0, w) => `<text x="${x0}" y="${y + 92 + i * 34}" font-family="Nunito, sans-serif" font-size="21" font-weight="800" fill="#f4efe2">${r[0]}</text>
+    <text x="${x0 + w}" y="${y + 92 + i * 34}" font-family="Nunito, sans-serif" font-size="21" font-weight="800" fill="#f2c46b" text-anchor="end">${r[1]}</text>`;
+  return `<g>
+    <rect x="${x - 10}" y="${y - 10}" width="660" height="330" rx="14" fill="#6e452c"/>
+    <rect x="${x}" y="${y}" width="640" height="310" rx="8" fill="#2f3a34"/>
+    <rect x="${x}" y="${y}" width="640" height="310" rx="8" fill="url(#cfChalk)" opacity=".5"/>
+    <text x="${x + 320}" y="${y + 50}" font-family="Nunito, sans-serif" font-size="30" font-weight="900" fill="#f4efe2" text-anchor="middle">MENU · small size price</text>
+    <path d="M${x + 120} ${y + 62} h400" stroke="#f2c46b" stroke-width="2.5" stroke-dasharray="6 8"/>
+    ${rows.map((r, i) => line(r, i, x + 40, 260)).join('')}
+    <path d="M${x + 330} ${y + 80} v200" stroke="#f4efe2" stroke-width="2" opacity=".35"/>
+    ${extras.map((r, i) => line(r, i, x + 360, 240)).join('')}
+  </g>`;
+}
+
+function cafeShelf(x, y) {
+  let s = `<rect x="${x}" y="${y}" width="300" height="14" rx="3" fill="#8f5f3e"/><rect x="${x}" y="${y + 14}" width="300" height="5" fill="#6e452c"/>`;
+  const cups = ['#e07a5f', '#f2cc8f', '#81b29a', '#3d405b', '#f4f1de', '#e07a5f'];
+  cups.forEach((c, i) => {
+    const cx = x + 26 + i * 48;
+    s += `<path d="M${cx - 16} ${y - 34} h32 l-4 34 h-24 z" fill="${c}" stroke="#5a3a26" stroke-width="2"/><path d="M${cx + 16} ${y - 26} q12 2 8 14 q-3 6 -10 6" stroke="#5a3a26" stroke-width="3" fill="none"/>`;
+  });
+  return s;
+}
+
+function cafeBackground() {
+  let bricks = '';
+  for (let r = 0; r < 9; r++) {
+    for (let c = -1; c < 11; c++) {
+      const bx = 960 + c * 70 + (r % 2 ? 35 : 0);
+      if (bx > 1600 || bx < 940) continue;
+      bricks += `<rect x="${bx}" y="${110 + r * 54}" width="64" height="48" rx="4" fill="#c27a56" opacity="${0.55 + ((r * 7 + c * 3) % 5) * 0.08}"/>`;
+    }
+  }
+  let planks = '';
+  for (let x = 0; x < 1600; x += 120) planks += `<line x1="${x}" y1="640" x2="${f(800 + (x - 800) * 1.6)}" y2="900" stroke="#7a4e32" stroke-width="2" opacity=".35"/>`;
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="cfWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3c6"/><stop offset="1" stop-color="#ecd0a8"/></linearGradient>
+    <linearGradient id="cfFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98455"/><stop offset="1" stop-color="#8f5f3e"/></linearGradient>
+    <linearGradient id="cfWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f0"/><stop offset="1" stop-color="#f6e7c8"/></linearGradient>
+    <radialGradient id="cfChalk" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#5a6a60"/><stop offset="1" stop-color="#2f3a34"/></radialGradient>
+    <radialGradient id="cfLampGlow"><stop offset="0" stop-color="#fff3c8" stop-opacity=".8"/><stop offset=".5" stop-color="#ffe7b0" stop-opacity=".22"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cfWarm" cx=".5" cy=".25" r=".85"><stop offset="0" stop-color="#fff4d8" stop-opacity=".5"/><stop offset=".6" stop-color="#ffd9a0" stop-opacity=".06"/><stop offset="1" stop-color="#5b2f16" stop-opacity=".24"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#cfWall)"/>
+  <rect x="940" y="100" width="660" height="500" fill="#e8b98e"/>
+  ${bricks}
+  <rect y="600" width="1600" height="40" fill="#d7ab7c"/>
+  <rect y="640" width="1600" height="260" fill="url(#cfFloor)"/>
+  ${planks}
+  <rect y="636" width="1600" height="8" fill="#6e452c"/>
+  <rect width="1600" height="70" fill="#d9b48e"/><rect y="70" width="1600" height="6" fill="#b98a62"/>
+  <g transform="translate(40 150) scale(.8)">${cafeMenuBoard(0, 0)}</g>
+  <g transform="translate(160 470)"><rect x="0" y="0" width="200" height="18" rx="4" fill="#6e452c"/><path d="M30 0 q-6 -40 12 -60 q12 30 -4 60 M100 0 q0 -50 0 -70 q14 34 0 70 M170 0 q8 -40 -8 -58 q-12 28 2 58" fill="#4f8a6e"/></g>
+  ${cafeShelf(1100, 300)}${cafeShelf(1100, 450)}
+  <g transform="translate(1200 180)">
+    <ellipse cx="0" cy="0" rx="120" ry="46" fill="#4f8a6e"/>
+    <text x="0" y="-4" font-family="Georgia, serif" font-size="28" font-weight="700" fill="#fdf6e8" text-anchor="middle">Bean &amp; Leaf</text>
+    <text x="0" y="24" font-family="Nunito, sans-serif" font-size="15" font-weight="800" fill="#f2cc8f" text-anchor="middle">CAFÉ · since 1998</text>
+  </g>
+  ${[300, 760, 1300].map((cx) => `<ellipse cx="${cx}" cy="190" rx="190" ry="110" fill="url(#cfLampGlow)"/><line x1="${cx}" y1="0" x2="${cx}" y2="96" stroke="#4a3a30" stroke-width="3"/>
+    <path d="M${cx - 28} 130 Q${cx} 80 ${cx + 28} 130 Z" fill="#3d405b"/><ellipse cx="${cx}" cy="131" rx="14" ry="6" fill="#fff6d6"/>`).join('')}
+  <rect width="1600" height="900" fill="url(#cfWarm)"/>
+</svg>`;
+}
+
+function cafeCounter() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="cfTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d8bf"/><stop offset="1" stop-color="#cdb594"/></linearGradient>
+    <linearGradient id="cfFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f5f3e"/><stop offset="1" stop-color="#5e3a24"/></linearGradient>
+    <linearGradient id="cfSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9b0b6"/><stop offset=".5" stop-color="#e3e7ea"/><stop offset="1" stop-color="#8e959b"/></linearGradient>
+    <linearGradient id="cfScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee0cf"/><stop offset="1" stop-color="#2fa597"/></linearGradient>
+    <filter id="cfShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#3b2214" flood-opacity=".35"/></filter>
+  </defs>
+  <g filter="url(#cfShadow)">
+    <polygon points="300,604 1300,604 1340,640 260,640" fill="url(#cfTop)"/>
+    <rect x="260" y="640" width="1080" height="260" fill="url(#cfFront)"/>
+  </g>
+  ${Array.from({ length: 10 }, (_, i) => `<rect x="${290 + i * 106}" y="660" width="90" height="240" rx="4" fill="#6e452c" opacity=".45"/>`).join('')}
+  <circle cx="800" cy="770" r="54" fill="#fdf6e8" opacity=".92"/>
+  <path d="M800 742 c-26 10 -30 44 0 58 c30 -14 26 -48 0 -58 z" fill="#4f8a6e"/><path d="M800 746 v52" stroke="#fdf6e8" stroke-width="3"/>
+  <!-- espresso machine -->
+  <g>
+    <rect x="330" y="470" width="220" height="136" rx="12" fill="url(#cfSteel)" stroke="#6e757b" stroke-width="2"/>
+    <rect x="346" y="486" width="188" height="36" rx="6" fill="#3d405b"/>
+    <circle cx="380" cy="504" r="9" fill="#f2cc8f"/><circle cx="410" cy="504" r="9" fill="#e07a5f"/>
+    <rect x="380" y="530" width="30" height="20" rx="4" fill="#3a3a3f"/><rect x="460" y="530" width="30" height="20" rx="4" fill="#3a3a3f"/>
+    <path d="M395 550 v14 M475 550 v14" stroke="#3a3a3f" stroke-width="6"/>
+    <path d="M380 580 h30 l-3 24 h-24 z M460 580 h30 l-3 24 h-24 z" fill="#fdf6e8" stroke="#8f5f3e" stroke-width="2"/>
+  </g>
+  <!-- cups -->
+  <g>
+    ${[620, 670, 720].map((x, i) => `<path d="M${x - 18 + i * 2} ${560 - i * 8} h${36 - i * 4} l-5 ${44 + i * 8} h-${26 - i * 4} z" fill="#fdf6e8" stroke="#8f5f3e" stroke-width="2"/><rect x="${x - 16 + i * 2}" y="${576 - i * 4}" width="${32 - i * 4}" height="10" fill="#4f8a6e"/>`).join('')}
+  </g>
+  <!-- tip jar -->
+  <g>
+    <path d="M900 540 h60 v62 q0 8 -8 8 h-44 q-8 0 -8 -8 z" fill="#dff1f5" fill-opacity=".55" stroke="#8fb8c4" stroke-width="3"/>
+    <rect x="910" y="574" width="40" height="22" fill="#81b29a" transform="rotate(-8 930 585)"/><circle cx="925" cy="596" r="7" fill="#e8c77a"/>
+    <rect x="904" y="552" width="52" height="16" rx="3" fill="#fdf6e8"/><text x="930" y="565" font-family="Nunito, sans-serif" font-size="11" font-weight="900" fill="#6e452c" text-anchor="middle">TIPS</text>
+  </g>
+  <!-- register -->
+  <g>
+    <rect x="1040" y="560" width="190" height="46" rx="8" fill="#5a5f66"/>
+    <rect x="1128" y="510" width="12" height="52" fill="#4a4f56"/>
+    <rect x="1072" y="446" width="128" height="70" rx="8" fill="#3a3e44"/>
+    <rect x="1080" y="454" width="112" height="54" rx="4" fill="url(#cfScreen)"/>
+    <text x="1136" y="478" font-family="Nunito, sans-serif" font-size="13" font-weight="900" fill="#0f3d38" text-anchor="middle">ORDER #42</text>
+    <text x="1136" y="498" font-family="Nunito, sans-serif" font-size="12" font-weight="800" fill="#0f3d38" text-anchor="middle">Total: $ ?</text>
+  </g>
+</svg>`;
+}
+
+/** Scenes whose NPC is a generic person from PEOPLE. */
+const SCENE_PEOPLE = { cafe: 'jordan' };

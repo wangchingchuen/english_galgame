@@ -1,4 +1,4 @@
-"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|clinic|police]
+"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|midterm|final|cafe|clinic|police]
 
 印出每句的工具呼叫、guardrail、NPC 回答，最後印出場景結果。用來比較改版前後、不同模型。
 超市用的是單元 5 的 15 句實測腳本；上課的腳本涵蓋答對、只答一半、要提示、問講義、講中文、離題提問。
@@ -83,6 +83,30 @@ SCRIPTS = {
         "trees are better for a big city because they cool the streets and they are cheaper.",
         "For example, we could plant trees next to bus stops, so people can wait in the shade.",
     ],
+    # 打工：固定訂單（中杯冰燕麥拿鐵外帶），第一次複誦對了之後 Jordan 改成大杯
+    "cafe": [
+        "Hi, good morning! Welcome to Bean and Leaf. What can I get for you?",
+        "Sure. What size would you like, small, medium or large?",
+        "And what kind of milk? We have whole milk, oat milk and soy milk.",
+        "Hot or iced?",
+        "Anything else, like an extra shot or vanilla syrup?",
+        "For here or to go?",
+        "OK, so that's a medium iced latte with oat milk, to go. Is that right?",
+        "No problem. So a large iced latte with oat milk, to go.",
+        "That'll be five fifty, please. Thank you!",
+    ],
+    # 打工：問得很短、講一句中文、複誦錯兩項、總金額說錯一次
+    "cafe_messy": [
+        "Hi. What do you want?",
+        "Size?",
+        "我聽不懂",
+        "Milk? Hot or iced?",
+        "To go?",
+        "So a large hot latte with oat milk to go.",
+        "Sorry. A medium iced latte with oat milk, to go.",
+        "Six dollars.",
+        "Sorry, five dollars.",
+    ],
     "police": [
         "Hi, I lost my wallet.",
         "It's a black leather wallet.",
@@ -103,6 +127,10 @@ async def main():
     scene_id = sys.argv[2] if len(sys.argv) > 2 else "supermarket"
     scene = Scene(provider, scene_id.split("_")[0])   # midterm_weak → midterm 場景、另一份腳本
     npc = scene.defn.npc
+    if scene.defn.id == "cafe":  # 訂單平常是隨機的；重播用固定訂單，劇本才對得上
+        from scenes.cafe.scene import FIXED_ORDER, CafeContext
+        scene.ctx = CafeContext(order=dict(FIXED_ORDER), original=dict(FIXED_ORDER),
+                                change=("size", "large") if scene_id == "cafe" else None)
     print(f"# 場景：{scene.defn.title}　模型：{scene.provider.label}\n")
     for i, text in enumerate(SCRIPTS[scene_id], 1):
         if scene.ctx.finished and scene_id == "supermarket":

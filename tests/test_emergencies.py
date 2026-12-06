@@ -190,7 +190,7 @@ def test_ws_emergency_flow(client):
         assert r["replayable"] is False and r["notes"] and r["profile"]["event"] is None
         assert r["profile_delta"]["tomorrow"][0]["energy_penalty"] == events.SICK_PENALTY
         ws.send_json({"type": "menu"})
-        assert [s["id"] for s in ws.receive_json()["scenes"]] == ["supermarket", "classroom", "midterm", "final"]
+        assert [s["id"] for s in ws.receive_json()["scenes"]] == ["supermarket", "classroom", "midterm", "final", "cafe"]
 
 
 def test_bare_tool_text_is_detected():

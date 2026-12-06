@@ -3,7 +3,7 @@ from importlib import import_module
 
 from .base import SceneDef, run_tool
 
-_MODULES = ["supermarket", "classroom", "midterm", "final", "clinic", "police"]  # 場景選單的順序（突發事件只在發生時出現）
+_MODULES = ["supermarket", "classroom", "midterm", "final", "cafe", "clinic", "police"]  # 場景選單的順序（突發事件只在發生時出現）
 _cache: dict[str, SceneDef] = {}
 
 
