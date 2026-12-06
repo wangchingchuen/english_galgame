@@ -311,6 +311,8 @@ export function renderBackground(sceneId = 'supermarket') {
   if (sceneId === 'clinic') return clinicBackground();
   if (sceneId === 'police') return policeBackground();
   if (sceneId === 'cafe') return cafeBackground();
+  if (sceneId === 'phone') return repairBackground();
+  if (sceneId === 'dorm') return dormBackground();
   if (sceneId === 'midterm') return examRoomBackground('MIDTERM');
   if (sceneId === 'final') return examRoomBackground('FINAL');
   const rng = rngFrom(5);
@@ -375,6 +377,8 @@ export function renderCounter(sceneId = 'supermarket') {
   if (sceneId === 'clinic') return clinicDesk();
   if (sceneId === 'police') return policeCounter();
   if (sceneId === 'cafe') return cafeCounter();
+  if (sceneId === 'phone') return repairCounter();
+  if (sceneId === 'dorm') return dormCounter();
   if (sceneId === 'midterm' || sceneId === 'final') return examDesk();
   let seams = '';
   for (let x = 450; x < 1260; x += 110) seams += `<rect x="${x}" y="640" width="3" height="260" fill="#244c30" opacity=".5"/>`;
@@ -624,7 +628,7 @@ export function renderNpc(sceneId = 'supermarket', emotion = 'neutral', target) 
   if (sceneId === 'classroom') return renderProfessor(emotion, target);
   if (sceneId === 'clinic') return renderDoctor(emotion, target);
   if (sceneId === 'police') return renderOfficer(emotion, target);
-  if (SCENE_PEOPLE[sceneId]) return renderPerson(SCENE_PEOPLE[sceneId], emotion, target);
+  if (SCENE_PEOPLE[sceneId]) return renderPerson(SCENE_PEOPLE[sceneId], emotion, target, { call: sceneId === 'dorm' });
   if (sceneId === 'midterm' || sceneId === 'final') return renderNovak(emotion, target);
   return renderMaya(emotion, target);
 }
@@ -2433,7 +2437,7 @@ function personAcc(acc, P, front) {
 }
 
 /** Render a generic person by id (see PEOPLE). Returns the SVG markup (and mounts it into target). */
-export function renderPerson(id, emotion = 'neutral', target) {
+export function renderPerson(id, emotion = 'neutral', target, opts = {}) {
   const C = PEOPLE[id] || PEOPLE.jordan;
   if (!EMOTIONS.includes(emotion)) emotion = 'neutral';
   const k = `pp${id}`;
@@ -2452,7 +2456,12 @@ export function renderPerson(id, emotion = 'neutral', target) {
     <radialGradient id="${k}Face" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="${C.faceHi}"/><stop offset=".8" stop-color="${C.skin}"/><stop offset="1" stop-color="${C.skinSh}"/></radialGradient>
     <filter id="${k}Shadow" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2e2a3a" flood-opacity=".26"/></filter>
   </defs>
-  <g transform="translate(770 0)">
+  ${opts.call ? `<clipPath id="${k}Call"><rect x="560" y="60" width="480" height="440" rx="28"/></clipPath>
+  <rect x="548" y="48" width="504" height="490" rx="34" fill="#2e2f36" opacity=".92"/>
+  <rect x="560" y="60" width="480" height="440" rx="28" fill="#cfe3ea"/>
+  <text x="800" y="526" font-family="Nunito, sans-serif" font-size="20" font-weight="900" fill="#fff" text-anchor="middle">📞 ${C.name} · Maintenance</text>
+  <g clip-path="url(#${k}Call)">` : ''}
+  <g transform="${opts.call ? 'translate(800 30) scale(.62)' : 'translate(770 0)'}">
    <g class="maya-breathe" filter="url(#${k}Shadow)">
     ${personBack(h)}
     <path d="M-24 318 L-24 400 Q0 420 24 400 L24 318 Z" fill="${C.skinSh}"/>
@@ -2475,6 +2484,7 @@ export function renderPerson(id, emotion = 'neutral', target) {
    </g>
    <g class="maya-fx">${fc.fx}</g>
   </g>
+  ${opts.call ? '</g>' : ''}
 </svg>`;
   return mountNpc(svg, target);
 }
@@ -2600,5 +2610,146 @@ function cafeCounter() {
 </svg>`;
 }
 
+// =====================================================================
+// FixIt Phone Repair — phone emergency (Alex)
+// =====================================================================
+function phoneOnWall(x, y, c, r = 0) {
+  return `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-16" y="-30" width="32" height="60" rx="6" fill="#2e2f36"/>
+    <rect x="-13" y="-25" width="26" height="48" rx="3" fill="${c}"/><circle cx="0" cy="26" r="2" fill="#666"/></g>`;
+}
+
+function repairBackground() {
+  let pegs = '';
+  for (let y = 150; y < 560; y += 34) for (let x = 990; x < 1580; x += 34) pegs += `<circle cx="${x}" cy="${y}" r="3" fill="#c9b79a"/>`;
+  const screens = ['#7ec8e3', '#b8e0d2', '#f6c28b', '#d6a2e8', '#9ad0f5', '#f7d794'];
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="rpWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3f1"/><stop offset="1" stop-color="#dbe6e2"/></linearGradient>
+    <linearGradient id="rpFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ced3"/><stop offset="1" stop-color="#9aa3ab"/></linearGradient>
+    <radialGradient id="rpWarm" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#2a3a44" stop-opacity=".22"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#rpWall)"/>
+  <rect y="640" width="1600" height="260" fill="url(#rpFloor)"/>
+  ${Array.from({ length: 17 }, (_, i) => `<line x1="${i * 100}" y1="640" x2="${f(800 + (i * 100 - 800) * 1.7)}" y2="900" stroke="#8a939b" stroke-width="2" opacity=".35"/>`).join('')}
+  <rect y="600" width="1600" height="40" fill="#b9c4c9"/><rect y="636" width="1600" height="6" fill="#7d8a91"/>
+  <rect width="1600" height="70" fill="#cfd9d6"/><rect y="70" width="1600" height="6" fill="#a9b7b3"/>
+  <!-- logo -->
+  <g transform="translate(250 190)">
+    <rect x="-190" y="-70" width="380" height="140" rx="18" fill="#2f6b9a"/>
+    <path d="M-140 -26 l24 -24 l14 14 l-24 24 z M-116 -2 l40 40" stroke="#f6c28b" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <text x="30" y="0" font-family="Nunito, sans-serif" font-size="56" font-weight="900" fill="#fff" text-anchor="middle">FixIt</text>
+    <text x="30" y="40" font-family="Nunito, sans-serif" font-size="20" font-weight="800" fill="#bfe0f5" text-anchor="middle">PHONE REPAIR</text>
+  </g>
+  <!-- price board -->
+  <g transform="translate(70 320)">
+    <rect width="380" height="230" rx="12" fill="#fff" stroke="#9fb3bf" stroke-width="3"/>
+    <text x="190" y="44" font-family="Nunito, sans-serif" font-size="26" font-weight="900" fill="#2f6b9a" text-anchor="middle">Repairs from</text>
+    ${[['Screen', '$89'], ['Battery', '$49'], ['Water damage', '$99'], ['Express (today)', '+ $30~50']].map((r, i) => `
+      <text x="30" y="${90 + i * 38}" font-family="Nunito, sans-serif" font-size="22" font-weight="800" fill="#33434c">${r[0]}</text>
+      <text x="350" y="${90 + i * 38}" font-family="Nunito, sans-serif" font-size="22" font-weight="900" fill="#d9643a" text-anchor="end">${r[1]}</text>`).join('')}
+  </g>
+  <!-- pegboard with phones and cables -->
+  <rect x="970" y="130" width="620" height="440" rx="10" fill="#e8dcc6"/>${pegs}
+  ${screens.map((c, i) => phoneOnWall(1040 + (i % 3) * 90, 220 + Math.floor(i / 3) * 110, c, (i % 2 ? 4 : -4))).join('')}
+  <path d="M1330 180 q40 80 0 150 q-40 70 10 140" stroke="#2e2f36" stroke-width="5" fill="none"/>
+  <path d="M1400 180 q-30 90 20 160 q40 60 0 130" stroke="#e07a5f" stroke-width="5" fill="none"/>
+  <g transform="translate(1500 300)"><rect x="-40" y="-60" width="80" height="120" rx="10" fill="#fff" stroke="#9fb3bf" stroke-width="3"/>
+    <text x="0" y="-18" font-family="Nunito, sans-serif" font-size="16" font-weight="900" fill="#2f6b9a" text-anchor="middle">CASES</text>
+    <rect x="-24" y="0" width="20" height="40" rx="4" fill="#81b29a"/><rect x="4" y="0" width="20" height="40" rx="4" fill="#f2cc8f"/></g>
+  ${[400, 800, 1250].map((cx) => `<rect x="${cx - 90}" y="22" width="180" height="12" rx="6" fill="#fff"/>`).join('')}
+  <rect width="1600" height="900" fill="url(#rpWarm)"/>
+</svg>`;
+}
+
+function repairCounter() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="rpTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset="1" stop-color="#cfd6da"/></linearGradient>
+    <linearGradient id="rpFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b9a"/><stop offset="1" stop-color="#1f4a6b"/></linearGradient>
+    <filter id="rpShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#1a2a33" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#rpShadow)">
+    <polygon points="300,604 1300,604 1340,640 260,640" fill="url(#rpTop)"/>
+    <rect x="260" y="640" width="1080" height="260" fill="url(#rpFront)"/>
+  </g>
+  <text x="800" y="790" font-family="Nunito, sans-serif" font-size="44" font-weight="900" fill="#fff" opacity=".9" text-anchor="middle">FixIt</text>
+  <!-- repair mat with the broken phone -->
+  <rect x="560" y="572" width="300" height="36" rx="6" fill="#3a8a6e"/>
+  <g transform="translate(700 588) rotate(-80)"><rect x="-14" y="-40" width="28" height="80" rx="6" fill="#2e2f36"/>
+    <rect x="-11" y="-35" width="22" height="66" rx="3" fill="#1c2530"/>
+    <path d="M-8 -20 l10 12 l-4 10 l12 14 M2 -8 l9 -6" stroke="#cfe6f5" stroke-width="1.5" fill="none"/></g>
+  <path d="M760 600 l40 -14 M770 606 l36 -4" stroke="#9aa3ab" stroke-width="5" stroke-linecap="round"/>
+  <!-- laptop -->
+  <g><path d="M1000 606 h220 l-14 -10 h-192 z" fill="#9aa3ab"/>
+    <rect x="1024" y="470" width="172" height="126" rx="8" fill="#3a3e44"/><rect x="1032" y="478" width="156" height="108" rx="4" fill="#bfe0f5"/>
+    <text x="1110" y="522" font-family="Nunito, sans-serif" font-size="14" font-weight="900" fill="#1f4a6b" text-anchor="middle">TICKET</text>
+    <rect x="1050" y="534" width="120" height="8" rx="3" fill="#7ec8e3"/><rect x="1050" y="550" width="90" height="8" rx="3" fill="#7ec8e3"/></g>
+  <!-- parts tray -->
+  <g><rect x="360" y="570" width="150" height="38" rx="6" fill="#e8dcc6" stroke="#b59f7c" stroke-width="2"/>
+    ${[380, 410, 440, 470].map((x, i) => `<circle cx="${x + 8}" cy="589" r="${5 + (i % 2) * 2}" fill="${['#9aa3ab', '#f2cc8f', '#2e2f36', '#e07a5f'][i]}"/>`).join('')}</g>
+</svg>`;
+}
+
+// =====================================================================
+// Dorm room — leak emergency (Morgan on the phone)
+// =====================================================================
+function dormBackground() {
+  let drops = '';
+  for (let i = 0; i < 5; i++) drops += `<path d="M${1440 + i * 3} ${250 + i * 70} q-7 12 0 18 q7 -6 0 -18 z" fill="#7ec8e3" opacity=".9"/>`;
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="dmWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e6d6"/><stop offset="1" stop-color="#e5d0b8"/></linearGradient>
+    <linearGradient id="dmFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a62"/><stop offset="1" stop-color="#8f6544"/></linearGradient>
+    <linearGradient id="dmWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb6c8"/><stop offset="1" stop-color="#c9d6de"/></linearGradient>
+    <radialGradient id="dmWarm" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#fff4d8" stop-opacity=".35"/><stop offset="1" stop-color="#3a2a20" stop-opacity=".25"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#dmWall)"/>
+  <rect y="640" width="1600" height="260" fill="url(#dmFloor)"/>
+  ${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${660 + i * 28}" x2="1600" y2="${660 + i * 28}" stroke="#7a5236" stroke-width="2" opacity=".3"/>`).join('')}
+  <rect y="630" width="1600" height="12" fill="#c9a27e"/>
+  <!-- ceiling stain + drips -->
+  <ellipse cx="1450" cy="30" rx="150" ry="40" fill="#b99e7e" opacity=".55"/><ellipse cx="1444" cy="26" rx="90" ry="24" fill="#a58866" opacity=".5"/>
+  ${drops}
+  <!-- bucket and puddle -->
+  <ellipse cx="1460" cy="790" rx="150" ry="26" fill="#7ec8e3" opacity=".45"/>
+  <path d="M1410 680 h100 l-10 100 h-80 z" fill="#e07a5f" stroke="#a84e36" stroke-width="3"/><ellipse cx="1460" cy="680" rx="50" ry="10" fill="#7ec8e3"/>
+  <!-- rainy window -->
+  <g><rect x="80" y="140" width="360" height="330" rx="10" fill="#8f6544"/>
+    <rect x="96" y="156" width="328" height="298" rx="4" fill="url(#dmWin)"/>
+    ${Array.from({ length: 14 }, (_, i) => `<line x1="${110 + i * 22}" y1="${170 + (i % 4) * 60}" x2="${100 + i * 22}" y2="${200 + (i % 4) * 60}" stroke="#fff" stroke-width="2" opacity=".6"/>`).join('')}
+    <path d="M260 156 v298 M96 300 h328" stroke="#8f6544" stroke-width="10"/></g>
+  <!-- bed -->
+  <g><rect x="40" y="520" width="520" height="120" rx="14" fill="#7a8ad0"/><rect x="40" y="500" width="520" height="40" rx="14" fill="#fdf6e8"/>
+    <rect x="60" y="470" width="150" height="50" rx="20" fill="#fffaf0" stroke="#d8c8b0" stroke-width="2"/></g>
+  <!-- poster + shelf -->
+  <rect x="560" y="150" width="170" height="220" rx="6" fill="#81b29a"/><circle cx="645" cy="240" r="50" fill="#f2cc8f"/>
+  <text x="645" y="340" font-family="Nunito, sans-serif" font-size="22" font-weight="900" fill="#fff" text-anchor="middle">HELLO!</text>
+  <rect x="1110" y="250" width="200" height="12" rx="3" fill="#8f6544"/>
+  ${['#e07a5f', '#3d405b', '#f2cc8f', '#81b29a'].map((c, i) => `<rect x="${1122 + i * 26}" y="${190 + (i % 2) * 8}" width="22" height="${60 - (i % 2) * 8}" fill="${c}"/>`).join('')}
+  <rect width="1600" height="900" fill="url(#dmWarm)"/>
+</svg>`;
+}
+
+function dormCounter() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs><linearGradient id="dmDesk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b48a"/><stop offset="1" stop-color="#a87e58"/></linearGradient>
+    <filter id="dmShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#3b2214" flood-opacity=".3"/></filter></defs>
+  <g filter="url(#dmShadow)"><rect x="300" y="610" width="1000" height="40" rx="6" fill="url(#dmDesk)"/>
+    <rect x="320" y="650" width="960" height="250" fill="#8f6544"/></g>
+  <!-- phone on speaker -->
+  <g transform="translate(560 600)"><rect x="-40" y="-14" width="80" height="20" rx="6" fill="#2e2f36"/>
+    <path d="M50 -20 q10 10 0 20 M62 -28 q18 18 0 36" stroke="#4f8a6e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <text x="0" y="-26" font-family="Nunito, sans-serif" font-size="14" font-weight="900" fill="#4f8a6e" text-anchor="middle">📞 On call</text></g>
+  <!-- power strip near puddle -->
+  <g transform="translate(1060 598)"><rect x="-70" y="-10" width="140" height="22" rx="6" fill="#f4f6f7" stroke="#9aa3ab" stroke-width="2"/>
+    ${[-44, -14, 16, 46].map((x) => `<rect x="${x - 6}" y="-4" width="12" height="10" rx="2" fill="#3a3e44"/>`).join('')}
+    <path d="M70 0 q40 10 60 40" stroke="#f4f6f7" stroke-width="6" fill="none"/>
+    <ellipse cx="30" cy="16" rx="60" ry="7" fill="#7ec8e3" opacity=".6"/></g>
+  <!-- wet textbooks -->
+  <g transform="translate(780 590)"><rect x="-60" y="-8" width="120" height="22" rx="3" fill="#3d405b"/><rect x="-54" y="-26" width="110" height="20" rx="3" fill="#e07a5f"/>
+    <path d="M-50 -14 q20 6 40 0" stroke="#7ec8e3" stroke-width="3" fill="none"/></g>
+</svg>`;
+}
+
 /** Scenes whose NPC is a generic person from PEOPLE. */
-const SCENE_PEOPLE = { cafe: 'jordan' };
+const SCENE_PEOPLE = { cafe: 'jordan', phone: 'alex', dorm: 'morgan' };

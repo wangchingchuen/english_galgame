@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 import scenes
+from engine import events
 from ai import models
 from ai.session import Scene
 from ai.tts import TTS, split_sentences
@@ -141,7 +142,7 @@ async def play(ws: WebSocket):
                     profile.end_day()
                     await conn.send(menu())
                 elif kind == "debug_event":  # 測試用：直接觸發突發事件（也可以用 python -m engine.events）
-                    profile.trigger_event(msg.get("kind") if msg.get("kind") in ("clinic", "police") else "clinic")
+                    profile.trigger_event(msg.get("kind") if msg.get("kind") in events.KINDS else "clinic")
                     await conn.send(menu())
                 elif kind == "new_game":
                     profile.reset()

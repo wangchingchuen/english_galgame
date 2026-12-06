@@ -1,4 +1,4 @@
-"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|midterm|final|cafe|clinic|police]
+"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|midterm|final|cafe|clinic|police|phone|dorm]（加 _messy 是另一份腳本）
 
 印出每句的工具呼叫、guardrail、NPC 回答，最後印出場景結果。用來比較改版前後、不同模型。
 超市用的是單元 5 的 15 句實測腳本；上課的腳本涵蓋答對、只答一半、要提示、問講義、講中文、離題提問。
@@ -106,6 +106,40 @@ SCRIPTS = {
         "Sorry. A medium iced latte with oat milk, to go.",
         "Six dollars.",
         "Sorry, five dollars.",
+    ],
+    # 手機壞了（固定情境卡：螢幕摔裂、明天一定要用手機）
+    "phone": [
+        "Hi, my phone is broken.",
+        "I dropped it on the stairs yesterday, and now the screen is cracked. The bottom part doesn't work when I touch it.",
+        "How much is it, and how long does it take?",
+        "No, my photos are not backed up. Please don't delete them.",
+        "I need my phone tomorrow morning for my bank, so I'll take the express repair.",
+        "Thank you so much!",
+    ],
+    "phone_messy": [
+        "Phone. Broken.",
+        "It no work. Screen... crack.",
+        "Can you fix it free?",
+        "Yes yes, OK.",
+        "Cheap one.",
+        "Bye.",
+    ],
+    # 宿舍漏水（固定情境卡：Maple Hall 315、浴室天花板、水很多、課本濕了、滴到延長線旁邊）
+    "dorm": [
+        "Hi, there is a leak in my room!",
+        "I live in Maple Hall, room three one five.",
+        "Water is coming from the bathroom ceiling. There's a lot of water, the floor is wet.",
+        "My textbooks got wet. Also, the water is near my power strip.",
+        "Yes, that's right. Thank you.",
+    ],
+    "dorm_messy": [
+        "Hello. Water. Problem.",
+        "Cedar Hall. 315.",
+        "Ceiling. Many water.",
+        "A lot.",
+        "Books wet.",
+        "Sorry, Maple Hall, not Cedar.",
+        "Yes.",
     ],
     "police": [
         "Hi, I lost my wallet.",

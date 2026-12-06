@@ -4,15 +4,16 @@
 （醫生不知道玩家對什麼過敏，警察不知道錢包長什麼樣子），要靠玩家用英文講出來。
 場景結束時留下「明天早上」的效果（tomorrow），由 new_day() 在隔天套用，例如退回找到的錢、體力上限降低。
 
-想馬上試玩：python -m engine.events [clinic|police]，直接在存檔裡觸發一個事件。
+想馬上試玩：python -m engine.events [clinic|police|phone|dorm]，直接在存檔裡觸發一個事件。
 """
 import os
 import random
 import sys
 
 EVENT_CHANCE = float(os.getenv("EVENT_CHANCE", "0.3"))
-KINDS = ("clinic", "police")
+KINDS = ("clinic", "police", "phone", "dorm")
 SICK_PENALTY = 40  # 生病沒看醫生：隔天體力上限少這麼多
+DORM_PENALTY = 20  # 漏水沒報修 / 插座附近漏水沒講：隔天體力少這麼多
 
 # ---------- 看醫生 ----------
 # 症狀 id → (中文, 玩家可能用的英文關鍵字)。醫生記下的症狀用關鍵字比對，判斷玩家有沒有講清楚
@@ -99,6 +100,54 @@ def make_police_case(rng: random.Random, money: float = 999) -> dict:
             "cash": cash, "phone": f"555-01{rng.randrange(10, 100)}"}
 
 
+# ---------- 手機壞了 ----------
+# 問題 id → (中文, 怎麼壞的, 玩家可能用的英文關鍵字, 一般價, 快速價)
+PHONE_PROBLEMS = {
+    "screen": ("螢幕摔裂了", "昨天在樓梯上手機掉到地上，螢幕裂了，下半部按了沒反應",
+               ["screen", "crack", "glass", "touch", "broken screen", "shatter", "dropped it on"], 89, 129),
+    "battery": ("充不進電", "這幾天一下就沒電，昨晚開始插著充電器也充不進去",
+                ["battery", "charg", "power", "dies", "dead", "turns off", "plug"], 49, 79),
+    "water": ("泡到水", "今天早上手機掉進洗手台的水裡，撈起來之後就開不了機",
+              ["water", "wet", "sink", "toilet", "liquid", "fell in", "dropped it in", "rain"], 99, 149),
+}
+PHONE_NEEDS = {  # 玩家的狀況 → 應該選的方案
+    "tomorrow": ("明天早上要用手機收銀行的簡訊驗證碼，今天一定要修好", "express"),
+    "budget": ("這個月錢不多，不急，越便宜越好", "standard"),
+}
+
+
+def make_phone_case(rng: random.Random) -> dict:
+    return {"problem": rng.choice(list(PHONE_PROBLEMS)), "need": rng.choice(list(PHONE_NEEDS)),
+            "model": rng.choice(["Pixel 7", "iPhone 13", "Galaxy S22"])}
+
+
+# ---------- 宿舍漏水 ----------
+LEAK_PLACES = [  # (中文, 英文, 關鍵字)
+    ("浴室天花板", "the bathroom ceiling", ["ceiling", "roof", "above", "upstairs"]),
+    ("廚房水槽下面的水管", "the pipe under the kitchen sink", ["sink", "pipe", "under", "tap", "faucet"]),
+    ("窗戶旁邊的牆壁", "the wall next to the window", ["window", "wall"]),
+]
+LEAK_LEVELS = [  # (中文, 英文, 關鍵字)
+    ("一滴一滴慢慢滴", "a slow drip", ["drip", "slow", "little", "a bit", "small", "drop"]),
+    ("水一直流，地板已經積水", "a lot of water, the floor is wet", ["a lot", "lots", "flood", "fast", "pouring",
+                                                            "floor is wet", "wet floor", "puddle", "everywhere",
+                                                            "running", "big", "much", "many"]),
+]
+LEAK_DAMAGE = [  # (中文, 英文, 關鍵字, 宿舍賠多少)
+    ("沒有東西弄濕", "nothing", [], 0),
+    ("書桌上的課本泡濕了", "textbooks", ["book", "textbook"], 25),
+    ("地毯濕掉了", "the rug", ["rug", "carpet", "mat"], 30),
+    ("筆電被滴到，開不了機", "the laptop", ["laptop", "computer", "notebook"], 60),
+]
+DORM_HALLS = ["Maple Hall", "Cedar Hall", "Birch Hall"]
+
+
+def make_dorm_case(rng: random.Random) -> dict:
+    return {"hall": rng.randrange(len(DORM_HALLS)), "room": f"{rng.randint(1, 4)}{rng.randint(0, 2)}{rng.randint(1, 9)}",
+            "place": rng.randrange(len(LEAK_PLACES)), "level": rng.randrange(len(LEAK_LEVELS)),
+            "damage": rng.randrange(len(LEAK_DAMAGE)), "outlet": rng.random() < 0.5}
+
+
 # ---------- 事件卡（選單上的紅色橫幅） ----------
 def make_event(kind: str, rng: random.Random, money: float = 999) -> dict:
     if kind == "clinic":
@@ -107,6 +156,16 @@ def make_event(kind: str, rng: random.Random, money: float = 999) -> dict:
         return {"kind": kind, "icon": "🤒", "title": "身體不舒服！",
                 "text": f"你{ONSETS[case['onset']][0]}開始{names}。去校園診所看醫生，用英文說清楚你的狀況。",
                 "case": case}
+    if kind == "phone":
+        case = make_phone_case(rng)
+        return {"kind": kind, "icon": "📱", "title": "手機壞了！",
+                "text": f"你的手機{PHONE_PROBLEMS[case['problem']][0]}。去校園旁邊的 FixIt 手機維修店，"
+                        "用英文說清楚狀況、選一個適合你的維修方案。", "case": case}
+    if kind == "dorm":
+        case = make_dorm_case(rng)
+        return {"kind": kind, "icon": "💧", "title": "宿舍漏水了！",
+                "text": f"早上醒來發現房間的{LEAK_PLACES[case['place']][0]}在漏水。打電話給宿舍維修，"
+                        "說清楚房號、哪裡漏水、有多嚴重。", "case": case}
     case = make_police_case(rng, money)
     return {"kind": kind, "icon": "🚨", "title": "錢包不見了！",
             "text": f"早上發現錢包不見了，裡面有 ${case['cash']}。去 Campus Safety Office 報案，"
@@ -128,6 +187,11 @@ def new_day(data: dict, rng: random.Random, chance: float = EVENT_CHANCE) -> lis
         if missed["kind"] == "clinic":
             penalty += SICK_PENALTY
             news.append(f"🤒 生病沒去看醫生，今天還是很不舒服（體力上限 -{SICK_PENALTY}）")
+        elif missed["kind"] == "phone":
+            news.append("📵 手機還是壞的，什麼事都很不方便")
+        elif missed["kind"] == "dorm":
+            penalty += DORM_PENALTY
+            news.append(f"💧 漏水沒有報修，昨晚睡不好（體力 -{DORM_PENALTY}）")
         else:
             news.append("💸 錢包沒去報案，找不回來了")
         data["event"] = None

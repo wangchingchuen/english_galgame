@@ -16,7 +16,7 @@
 | `end` | | 離開場景，server 判定結果、評分、更新玩家檔案 |
 | `voice` | `on`, `voice` | 開關語音、換聲音 |
 | `end_day` | | 結束今天：今天是考試日卻沒考 → 期中考 0 分；day +1、套用昨天留下的效果（`tomorrow`）、體力回滿（扣掉懲罰），擲骰決定有沒有突發事件，回傳新的 `menu` |
-| `debug_event` | `kind`（`clinic` / `police`） | 測試用：直接觸發突發事件，回傳新的 `menu` |
+| `debug_event` | `kind`（`clinic` / `police` / `phone` / `dorm`） | 測試用：直接觸發突發事件，回傳新的 `menu` |
 | `new_game` | | 重設玩家檔案，回傳新的 `menu` |
 
 ## Server → Client
@@ -99,5 +99,6 @@
 - 期中考的 `profile_delta` 會多 `exam: {"ENV 101": 72}`；結果的 `grade` 是期中考分數，`items` 是 4 段的分數和評分理由，`replayable: false`
 - 期末考同上，`profile_delta` 是 `final: {"ENV 101": 80}`
 - 打工的結果多了 `pay`（薪水 + 小費）和 `tip`；`profile_delta.money` 是正的
+- 手機壞了的 `profile_delta.money` 是負的維修費，沒有送修時 `event_resolved: false`（事件留著，可以再去）；宿舍漏水沒送出維修單也一樣
 - 突發事件的 `profile_delta` 會多 `event_resolved: true` 和 `tomorrow: [{"money": 45, "energy_penalty": 30, "note": "…"}]`（隔天早上才套用）；`money` 可能是正的（退回的錢）
 `score` 可能是 `null`（評分失敗）。
