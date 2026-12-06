@@ -29,7 +29,7 @@ def answered(lines):
 def test_calendar_labels_and_report():
     assert calendar.date_label(1) == "第 1 週 星期一" and calendar.date_label(9) == "第 2 週 星期二"
     data = {"grades": {"ENV 101": [33, 67]}, "exams": {"ENV 101": 80}}
-    assert calendar.report(data)["ENV 101"] == {"class": 67, "midterm": 80, "total": 75, "letter": "C"}
+    assert calendar.report(data)["ENV 101"] == {"class": 67, "midterm": 80, "final": None, "total": 75, "letter": "C"}
     assert calendar.report({"grades": {"ENV 101": [67]}, "exams": {}})["ENV 101"]["total"] is None
 
 

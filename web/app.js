@@ -321,7 +321,7 @@ function renderProfile(p) {
   const reportHtml = Object.entries(report).map(([cls, r]) => {
     const part = (label, v) => `<span class="rc-part">${label} <b>${v == null ? '—' : `${Math.round(Number(v))}`}</b></span>`;
     const total = r.total != null ? `<span class="rc-total">${Math.round(Number(r.total))}<small>${esc(r.letter || '')}</small></span>` : '<span class="rc-total muted">—</span>';
-    return `<li class="report-row"><span><b>${esc(cls)}</b><br>${part('上課', r.class)} ${part('期中', r.midterm)}</span>${total}</li>`;
+    return `<li class="report-row"><span><b>${esc(cls)}</b><br>${part('上課', r.class)} ${part('期中', r.midterm)} ${part('期末', r.final)}</span>${total}</li>`;
   }).join('');
   const gradeHtml = reportHtml || grades.length
     ? reportHtml + grades.map(([cls, arr]) => {
@@ -411,8 +411,8 @@ function renderMenuExam(ex) {
   const today = Number(ex.in_days) === 0;
   el.menuExam.className = `menu-exam${today ? ' today' : ''}`;
   el.menuExam.innerHTML = today
-    ? `📝 <b>今天是 ${esc(ex.course)} 期中口說考！</b> <span class="en">Midterm speaking exam today</span> — 錯過就是 0 分`
-    : `📝 ${esc(ex.course)} 期中口說考：<b>${esc(ex.label)}</b>（還有 <b>${esc(ex.in_days)}</b> 天）<span class="en">Midterm in ${esc(ex.in_days)} day${ex.in_days > 1 ? 's' : ''}</span>`;
+    ? `📝 <b>今天是 ${esc(ex.course)} ${esc(ex.name || '考試')}！</b> <span class="en">${ex.kind === 'final' ? 'Final' : 'Midterm'} exam today</span> — 錯過就是 0 分`
+    : `📝 ${esc(ex.course)} ${esc(ex.name || '考試')}：<b>${esc(ex.label)}</b>（還有 <b>${esc(ex.in_days)}</b> 天）<span class="en">${ex.kind === 'final' ? 'Final' : 'Midterm'} in ${esc(ex.in_days)} day${ex.in_days > 1 ? 's' : ''}</span>`;
   el.menuExam.hidden = false;
 }
 
@@ -1138,6 +1138,9 @@ function deltaChips(d) {
   }
   for (const [cls, v] of Object.entries(d.exam || {})) {
     if (v != null) chip(`📝 ${cls} 期中考 ${Math.round(Number(v))} 分`, 'info');
+  }
+  for (const [cls, v] of Object.entries(d.final || {})) {
+    if (v != null) chip(`🎓 ${cls} 期末考 ${Math.round(Number(v))} 分`, 'info');
   }
   const tomorrow = Array.isArray(d.tomorrow) ? d.tomorrow : [];
   for (const t of tomorrow) {

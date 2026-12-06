@@ -26,6 +26,8 @@ DEFAULT = {
     "news": [],         # 今天早上的消息，顯示在選單上
     "exam_day": calendar.MIDTERM_DAY,   # 期中考是第幾天（engine/calendar.py）
     "exams": {},        # 課程 → 期中考分數（只考一次）
+    "final_day": calendar.FINAL_DAY,    # 期末考是第幾天
+    "finals": {},       # 課程 → 期末考分數
 }
 
 
@@ -44,6 +46,8 @@ class Profile:
         data.update(saved)  # 舊存檔缺的欄位用預設值補上
         if "exam_day" not in saved:  # 舊存檔可能已經過了第 5 天：考試排在兩天後，不要一載入就錯過
             data["exam_day"] = max(calendar.MIDTERM_DAY, data["day"] + 2)
+        if "final_day" not in saved:  # 期末考至少在期中考一週後
+            data["final_day"] = max(calendar.FINAL_DAY, data["exam_day"] + 7)
         return data
 
     def save(self):
@@ -56,7 +60,7 @@ class Profile:
         d = deepcopy(self.data)
         d["week"] = calendar.week(d["day"])
         d["date"] = calendar.date_label(d["day"])
-        d["exam"] = calendar.exam_status(d)
+        d["exam"] = calendar.next_exam(d)
         d["report"] = calendar.report(d)
         d["vocab"] = d["vocab"][-VOCAB_KEEP:]
         if d.get("event"):  # 情境卡的細節只在場景裡給
@@ -106,6 +110,8 @@ class Profile:
                 d["grades"].setdefault(course, []).append(pct)
             for course, pct in delta.get("exam", {}).items():
                 d["exams"][course] = pct
+            for course, pct in delta.get("final", {}).items():
+                d["finals"][course] = pct
             known = {w.lower() for w in d["vocab"]}
             new = []
             for w in delta.get("vocab_new", []):  # 不分大小寫去重，包括同一批裡的重複

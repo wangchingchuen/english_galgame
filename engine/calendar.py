@@ -1,7 +1,7 @@
-"""學期行事曆（簡單版）：第幾週星期幾、期中考在哪一天、ENV 101 的總成績。
+"""學期行事曆（簡單版）：第幾週星期幾、期中考和期末考在哪一天、ENV 101 的總成績。
 
-第 1 天是第 1 週的星期一。考試日存在玩家檔案的 exam_day；錯過考試，那一天結束時記 0 分。
-用法（測試用）：python -m engine.calendar exam   → 把今天設成考試日
+第 1 天是第 1 週的星期一。考試日存在玩家檔案（exam_day、final_day）；錯過考試，那一天結束時記 0 分。
+用法（測試用）：python -m engine.calendar exam|final   → 把今天設成考試日
 """
 import os
 import sys
@@ -9,8 +9,13 @@ import sys
 WEEKDAYS = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
 WEEKDAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MIDTERM_DAY = int(os.getenv("MIDTERM_DAY", "5"))   # 第 1 週星期五
+FINAL_DAY = int(os.getenv("FINAL_DAY", "12"))      # 第 2 週星期五
 COURSE = "ENV 101"
-CLASS_WEIGHT, EXAM_WEIGHT = 0.4, 0.6
+CLASS_WEIGHT, EXAM_WEIGHT = 0.4, 0.6                # 還沒考期末：上課 40% + 期中 60%
+FINAL_WEIGHTS = (0.3, 0.3, 0.4)                     # 考完期末：上課 30% + 期中 30% + 期末 40%
+
+# 考試種類 → (考試日欄位, 分數欄位, 名稱)
+EXAMS = {"midterm": ("exam_day", "exams", "期中口說考"), "final": ("final_day", "finals", "期末口說考")}
 
 
 def weekday(day: int) -> int:
@@ -25,34 +30,54 @@ def date_label(day: int) -> str:
     return f"第 {week(day)} 週 {WEEKDAYS[weekday(day)]}"
 
 
-def exam_taken(data: dict) -> bool:
-    return COURSE in data.get("exams", {})
+def exam_taken(data: dict, kind: str = "midterm") -> bool:
+    return COURSE in data.get(EXAMS[kind][1], {})
 
 
-def exam_status(data: dict) -> dict:
+def exam_status(data: dict, kind: str = "midterm") -> dict:
     """給畫面：考試日、還有幾天、考了沒。"""
-    d, e = data["day"], data["exam_day"]
-    return {"course": COURSE, "day": e, "label": date_label(e), "in_days": e - d,
-            "taken": exam_taken(data), "score": data.get("exams", {}).get(COURSE)}
+    day_key, score_key, name = EXAMS[kind]
+    d, e = data["day"], data[day_key]
+    return {"kind": kind, "name": name, "course": COURSE, "day": e, "label": date_label(e), "in_days": e - d,
+            "taken": exam_taken(data, kind), "score": data.get(score_key, {}).get(COURSE)}
+
+
+def next_exam(data: dict) -> dict | None:
+    """選單上的倒數：還沒考、還沒過的最近一場考試。"""
+    for kind in EXAMS:
+        st = exam_status(data, kind)
+        if not st["taken"] and st["in_days"] >= 0:
+            return st
+    return None
 
 
 def close_day(data: dict) -> list[str]:
     """一天結束時：今天是考試日卻沒考 → 0 分。回傳早上的消息。"""
-    if data["day"] == data["exam_day"] and not exam_taken(data):
-        data.setdefault("exams", {})[COURSE] = 0
-        return [f"❌ 昨天錯過了 {COURSE} 期中考，期中考 0 分"]
-    return []
+    news = []
+    for kind, (day_key, score_key, name) in EXAMS.items():
+        if data["day"] == data[day_key] and not exam_taken(data, kind):
+            data.setdefault(score_key, {})[COURSE] = 0
+            news.append(f"❌ 昨天錯過了 {COURSE} {name}，記 0 分")
+    return news
 
 
 def report(data: dict) -> dict:
-    """成績單：上課取最好的一次，期中考一次。總成績 = 上課 40% + 期中考 60%（還沒考就不算總成績）。"""
+    """成績單：上課取最好的一次。總成績：考完期末 = 上課 30% + 期中 30% + 期末 40%；
+    只考了期中 = 上課 40% + 期中 60%；還沒考期中就不算總成績。"""
     out = {}
     classes = data.get("grades", {}).get(COURSE, [])
-    exam = data.get("exams", {}).get(COURSE)
-    if classes or exam is not None:
+    mid = data.get("exams", {}).get(COURSE)
+    fin = data.get("finals", {}).get(COURSE)
+    if classes or mid is not None or fin is not None:
         cls = max(classes) if classes else 0
-        total = round(cls * CLASS_WEIGHT + exam * EXAM_WEIGHT) if exam is not None else None
-        out[COURSE] = {"class": cls if classes else None, "midterm": exam, "total": total,
+        if fin is not None:
+            a, b, c = FINAL_WEIGHTS
+            total = round(cls * a + (mid or 0) * b + fin * c)
+        elif mid is not None:
+            total = round(cls * CLASS_WEIGHT + mid * EXAM_WEIGHT)
+        else:
+            total = None
+        out[COURSE] = {"class": cls if classes else None, "midterm": mid, "final": fin, "total": total,
                        "letter": letter(total) if total is not None else None}
     return out
 
@@ -66,10 +91,13 @@ def letter(pct: int) -> str:
 
 if __name__ == "__main__":
     from engine.profile import Profile
-    if sys.argv[1:] != ["exam"]:
-        sys.exit("用法：python -m engine.calendar exam")
+    kinds = {"exam": "midterm", "final": "final"}
+    if len(sys.argv) != 2 or sys.argv[1] not in kinds:
+        sys.exit("用法：python -m engine.calendar exam|final")
+    kind = kinds[sys.argv[1]]
+    day_key, score_key, name = EXAMS[kind]
     p = Profile()
-    p.data["exam_day"] = p.data["day"]
-    p.data.get("exams", {}).pop(COURSE, None)
+    p.data[day_key] = p.data["day"]
+    p.data.get(score_key, {}).pop(COURSE, None)
     p.save()
-    print(f"今天（{date_label(p.data['day'])}）就是期中考")
+    print(f"今天（{date_label(p.data['day'])}）就是{name}")
