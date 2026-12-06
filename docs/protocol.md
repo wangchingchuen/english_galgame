@@ -52,6 +52,8 @@
 - `date` 是第幾週星期幾（第 1 天是第 1 週星期一）；`exam` 是期中考倒數（`in_days` 0 = 今天）；`report` 是成績單：
   上課取最好的一次，總成績 = 上課 40% + 期中考 60%，還沒考期中考時 `total` 是 `null`
 - 期中考（`midterm`）考完或錯過就不在 `scenes` 裡；考試日之前 `available: false`，`reason` 寫還有幾天
+- 期末考（`final`）一樣；`exam` 會換成下一場考試（多了 `kind`: `midterm` / `final`、`name`），期末考之後 `report` 多了 `final`，總成績 = 上課 30% + 期中 30% + 期末 40%
+- 打工（`cafe`）的卡片多了 `pay`（例如 `"+$12~15"`）；一天只能上一班，上過之後 `available: false`、`reason` 是「今天已經上過班了」
 
 ### `scene`（`start` 之後第一個送）
 `{"type":"scene","id":"classroom","title":"ENV 101 · Cities and Climate","subtitle":"上課","npc":"Professor Grant","goal":"回答教授的 3 個問題（可以看講義）","end_label":"下課 End class","male":true,"end_icon":"🔔","done_text":"下課了！Class is over."}`
@@ -95,5 +97,7 @@
 ```
 - `notes`：結果的補充說明（突發事件的後續）；`replayable: false` 時不顯示「再玩一次」（突發事件只能處理一次）
 - 期中考的 `profile_delta` 會多 `exam: {"ENV 101": 72}`；結果的 `grade` 是期中考分數，`items` 是 4 段的分數和評分理由，`replayable: false`
+- 期末考同上，`profile_delta` 是 `final: {"ENV 101": 80}`
+- 打工的結果多了 `pay`（薪水 + 小費）和 `tip`；`profile_delta.money` 是正的
 - 突發事件的 `profile_delta` 會多 `event_resolved: true` 和 `tomorrow: [{"money": 45, "energy_penalty": 30, "note": "…"}]`（隔天早上才套用）；`money` 可能是正的（退回的錢）
 `score` 可能是 `null`（評分失敗）。

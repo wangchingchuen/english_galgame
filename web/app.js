@@ -368,7 +368,7 @@ function renderSceneCards(scenes) {
         <small>${esc(s.subtitle || '')}${s.npc ? ` · 👤 ${esc(s.npc)}` : ''}</small>
         ${!ok && s.reason ? `<em class="sc-reason">🔒 ${esc(s.reason)}</em>` : ''}
       </span>
-      <span class="sc-cost">⚡ ${esc(s.energy_cost ?? 0)}</span>
+      <span class="sc-side">${s.pay ? `<span class="sc-pay">💵 ${esc(s.pay)}</span>` : ''}<span class="sc-cost">⚡ ${esc(s.energy_cost ?? 0)}</span></span>
     </button>`;
   }).join('') || '<p class="muted">沒有可去的地方 Nowhere to go</p>';
 }
