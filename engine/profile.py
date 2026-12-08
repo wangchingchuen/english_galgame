@@ -28,6 +28,7 @@ DEFAULT = {
     "exams": {},        # 課程 → 期中考分數（只考一次）
     "final_day": calendar.FINAL_DAY,    # 期末考是第幾天
     "finals": {},       # 課程 → 期末考分數
+    "known": {},        # 角色 → 玩家知道他的哪些事（派對聊到的：home、major、hobby、weekend）
 }
 
 
@@ -112,6 +113,9 @@ class Profile:
                 d["exams"][course] = pct
             for course, pct in delta.get("final", {}).items():
                 d["finals"][course] = pct
+            for name, cats in delta.get("known", {}).items():
+                have = d.setdefault("known", {}).setdefault(name, [])
+                have += [c for c in cats if c not in have]
             known = {w.lower() for w in d["vocab"]}
             new = []
             for w in delta.get("vocab_new", []):  # 不分大小寫去重，包括同一批裡的重複

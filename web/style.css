@@ -90,6 +90,12 @@ button:disabled { cursor: not-allowed; }
   97% { transform: scaleY(1); }
 }
 #maya .m-open { display: none; }
+/* group scenes: three people, only the speaker moves their mouth; the others are a little dimmer */
+#maya .group-svg { position: absolute; inset: 0; }
+#maya .group-svg.listening { filter: brightness(.9) saturate(.92); }
+#maya .group-svg.bounce { animation: bounce 0.45s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+#maya.talk .group-svg.listening .m-open { display: none; }
+#maya.talk .group-svg.listening .m-closed { display: inline; }
 #maya.talk .m-open { display: inline; }
 #maya.talk .m-closed { display: none; }
 .fx-float { animation: floaty 1.6s ease-in-out infinite; }

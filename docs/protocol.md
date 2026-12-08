@@ -32,6 +32,7 @@
    "vocab": ["aisle", "receipt"],
    "relationships": {"Maya": 0, "Professor Grant": 0},
    "grades": {"ENV 101": [83]},
+   "known": {"Kofi": ["home", "hobby"]},
    "history": [{"day": 1, "scene": "supermarket", "title": "Maple Corner Market", "completed": 6, "total": 6}],
    "event": {"kind": "police", "icon": "🚨", "title": "錢包不見了！", "text": "早上發現錢包不見了……"},
    "news": ["🎉 有人把錢包送到 Campus Safety Office 了！退回 $45"],
@@ -58,6 +59,7 @@
 ### `scene`（`start` 之後第一個送）
 `{"type":"scene","id":"classroom","title":"ENV 101 · Cities and Climate","subtitle":"上課","npc":"Professor Grant","goal":"回答教授的 3 個問題（可以看講義）","end_label":"下課 End class","male":true,"end_icon":"🔔","done_text":"下課了！Class is over."}`
 - `male`：瀏覽器語音備援要用男聲還是女聲；`end_icon`：離開按鈕的圖示；`done_text`：`scene_over` 時寫進 LOG 的文字
+- 多人場景（派對、小組討論）多一個 `cast: [{"id":"sofia","name":"Sofia","male":false}, …]`：畫面同時畫出這幾個人，`clerk` 的 `speaker` 決定是誰在說話
 
 ### `state`（狀態可能改變時就送，通用格式）
 ```json
@@ -76,7 +78,8 @@
 
 ### 對話
 - `{"type":"thinking"}`
-- `{"type":"clerk","id":3,"line":"…","emotion":"happy","speaker":"Professor Grant"}`：NPC 說話（`clerk` 這個名字保留不改）
+- `{"type":"clerk","id":3,"line":"…","emotion":"happy","speaker":"Professor Grant"}`：NPC 說話（`clerk` 這個名字保留不改）。多人場景一句話可能有好幾個 `clerk`（不同的 `speaker`），還會多 `voice`（這個角色的聲音）
+- 多人場景每一句玩家的話會先送一個 `{"type":"tool","name":"director","args":{"by":"rule"|"agent"|"fallback"},"result":"Kofi"}`：導演決定誰回話
 - `{"type":"voice","id":3,"seq":0,"url":"/tts/….wav","last":false}` 或 `{"type":"voice","id":3,"seq":0,"error":"…","text":"…"}`
 - `{"type":"tool","name","args","result"}`、`{"type":"guardrail","name","detail"}`、`{"type":"usage","tokens","total"}`、`{"type":"error","message"}`
 - `{"type":"scene_over"}`：場景的目標完成了（結帳成功、問題都答完）
@@ -99,6 +102,7 @@
 - 期中考的 `profile_delta` 會多 `exam: {"ENV 101": 72}`；結果的 `grade` 是期中考分數，`items` 是 4 段的分數和評分理由，`replayable: false`
 - 期末考同上，`profile_delta` 是 `final: {"ENV 101": 80}`
 - 打工的結果多了 `pay`（薪水 + 小費）和 `tip`；`profile_delta.money` 是正的
+- 派對的 `profile_delta` 多了 `known: {"Kofi": ["home", "hobby"]}`（玩家知道的事，存進玩家檔案的 `known`）和 `relationships`（每個人最多 +2）；小組討論的 `grade` 算進 ENV 101 的課堂成績
 - 手機壞了的 `profile_delta.money` 是負的維修費，沒有送修時 `event_resolved: false`（事件留著，可以再去）；宿舍漏水沒送出維修單也一樣
 - 突發事件的 `profile_delta` 會多 `event_resolved: true` 和 `tomorrow: [{"money": 45, "energy_penalty": 30, "note": "…"}]`（隔天早上才套用）；`money` 可能是正的（退回的錢）
 `score` 可能是 `null`（評分失敗）。

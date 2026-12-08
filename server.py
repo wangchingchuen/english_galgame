@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 import scenes
 from engine import events
 from ai import models
+from ai.group import open_scene
 from ai.session import Scene
 from ai.tts import TTS, split_sentences
 from engine.profile import Profile
@@ -108,7 +109,7 @@ class Connection:
 
     async def _voice(self, ev: dict):
         sentences = split_sentences(ev["line"])
-        voice = self.npc_voice or self.voice
+        voice = ev.get("voice") or self.npc_voice or self.voice   # 多人場景：每句台詞帶自己的聲音
         for i, s in enumerate(sentences):
             last = i == len(sentences) - 1
             try:
@@ -156,7 +157,7 @@ async def play(ws: WebSocket):
                     conn.voice_on = bool(msg.get("voice_on", conn.voice_on))
                     conn.voice = msg.get("voice") or conn.voice
                     conn.npc_voice, conn.npc_speed = defn.voice, defn.voice_speed
-                    scene = Scene(msg.get("provider"), defn.id, profile)
+                    scene = open_scene(msg.get("provider"), defn.id, profile)
                     await conn.send(defn.intro())
                     await conn.send(scene.state())
                     await conn.emit(scene.greeting())
