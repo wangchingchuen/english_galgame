@@ -1,4 +1,4 @@
-"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|midterm|final|cafe|clinic|police|phone|dorm]（加 _messy 是另一份腳本）
+"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|midterm|final|cafe|party|groupwork|clinic|police|phone|dorm]（加 _messy 是另一份腳本）
 
 印出每句的工具呼叫、guardrail、NPC 回答，最後印出場景結果。用來比較改版前後、不同模型。
 超市用的是單元 5 的 15 句實測腳本；上課的腳本涵蓋答對、只答一半、要提示、問講義、講中文、離題提問。
@@ -7,7 +7,7 @@ import asyncio
 import sys
 import time
 
-from ai.session import Scene
+from ai.group import open_scene
 
 SCRIPTS = {
     "supermarket": [
@@ -153,13 +153,46 @@ SCRIPTS = {
         "Yes, that's all correct.",
         "Thank you, officer.",
     ],
+    # 派對：自我介紹、問大家、追問、叫害羞的 Hana、有禮貌地離開；中間一句沒叫名字（交給導演 Agent）
+    "party": [
+        "Hi! Can I join you? I'm Amy, I'm an exchange student from Taiwan.",
+        "The rice looks really good!",
+        "Kofi, where are you from?",
+        "Oh really? What do you do for fun?",
+        "What do you guys study?",
+        "What about you, Hana? What's your major?",
+        "That's so cool. Hana, do you have any plans for the weekend?",
+        "It was really nice talking to you all, but I have to go. Good night!",
+    ],
+    "party_messy": [
+        "Hello.",
+        "Food good.",
+        "Where you from?",
+        "你們好",
+        "OK. Bye.",
+    ],
+    # 小組討論：先說自己的想法、問大家、想直接決定（被提醒還沒聽 Hana 的）、問 Hana、有禮貌地不同意、決定
+    "groupwork": [
+        "I can start. I think we should plant more trees, because they give shade.",
+        "What do you guys think?",
+        "OK, let's go with trees.",
+        "Sorry! Hana, what's your idea?",
+        "That's a good idea. Trees are nice, but I'm not sure, they take years to grow.",
+        "So let's go with painting the roofs a light color, because it's cheap and it works by next summer.",
+    ],
+    "groupwork_messy": [
+        "Green roof.",
+        "Sofia, you think?",
+        "Let's go with green roof.",
+        "Yes green roof.",
+    ],
 }
 
 
 async def main():
     provider = sys.argv[1] if len(sys.argv) > 1 else None
     scene_id = sys.argv[2] if len(sys.argv) > 2 else "supermarket"
-    scene = Scene(provider, scene_id.split("_")[0])   # midterm_weak → midterm 場景、另一份腳本
+    scene = open_scene(provider, scene_id.split("_")[0])   # midterm_weak → midterm 場景、另一份腳本
     npc = scene.defn.npc
     if scene.defn.id == "cafe":  # 訂單平常是隨機的；重播用固定訂單，劇本才對得上
         from scenes.cafe.scene import FIXED_ORDER, CafeContext
@@ -178,7 +211,7 @@ async def main():
                 elif ev["type"] == "guardrail":
                     print(f"   [guardrail:{ev['name']}] {ev['detail']}")
                 elif ev["type"] == "clerk":
-                    print(f"   {npc} ({ev['emotion']}): {ev['line']}")
+                    print(f"   {ev.get('speaker') or npc} ({ev['emotion']}): {ev['line']}")
                 elif ev["type"] == "usage":
                     print(f"   ({ev['tokens']} tokens, {time.perf_counter() - t0:.1f}s)")
         except Exception as e:

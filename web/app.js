@@ -1,5 +1,5 @@
 // app.js — game client for "Study Abroad" (campus menu + supermarket / classroom scenes)
-import { renderNpc, renderBackground, renderCounter, leafIcon } from './art.js';
+import { renderNpc, renderBackground, renderCounter, renderGroup, GROUP_CAST, leafIcon } from './art.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -83,10 +83,37 @@ function setScene(id) {
   el.counter.innerHTML = renderCounter(id);
   el.maya.dataset.scene = id;
   game.emotion = null;
+  game.groupEmo = {};
+  game.groupSpeaking = null;
   setEmotion('neutral', false);
 }
 
-function setEmotion(emotion, bounce = true) {
+/** Group scenes (party, group work): each person keeps their own face; `name` = who is talking now. */
+function setGroupEmotion(emotion, bounce, name) {
+  const id = name ? name.toLowerCase() : null;
+  if (id && GROUP_CAST[game.artScene].includes(id)) {
+    // the others stop posing (thinking hand on chin) while someone else talks
+    for (const p of Object.keys(game.groupEmo)) if (p !== id && game.groupEmo[p] === 'thinking') game.groupEmo[p] = 'neutral';
+    game.groupEmo[id] = emotion;
+    game.groupSpeaking = id;
+  } else if (name === undefined) { // scene start / result screen: everyone together
+    for (const p of GROUP_CAST[game.artScene]) game.groupEmo[p] = emotion;
+    game.groupSpeaking = null;
+  } else {
+    return; // "thinking" while waiting: nobody has been picked yet, keep the faces
+  }
+  const key = JSON.stringify([game.groupEmo, game.groupSpeaking]);
+  if (key === game.emotion && el.maya.firstChild) return;
+  game.emotion = key;
+  renderGroup(game.artScene, game.groupEmo, game.groupSpeaking, el.maya);
+  if (bounce && id) {
+    const svg = el.maya.querySelector('.group-svg.speaking');
+    if (svg) svg.classList.add('bounce');
+  }
+}
+
+function setEmotion(emotion, bounce = true, name) {
+  if (GROUP_CAST[game.artScene]) return setGroupEmotion(emotion, bounce, name);
   const changed = emotion !== game.emotion || !el.maya.firstChild;
   game.emotion = emotion;
   if (!changed) return;
@@ -158,6 +185,8 @@ function send(obj) {
 el.reconnectBtn.addEventListener('click', () => { game.reconnecting = true; connect(); });
 
 // ---------- message handling ----------
+function isGroupScene() { return !!(game.scene && Array.isArray(game.scene.cast)); }
+
 function handle(msg) {
   switch (msg.type) {
     case 'info': onInfo(msg); break;
@@ -165,7 +194,7 @@ function handle(msg) {
     case 'scene': onScene(msg); break;
     case 'state': renderState(msg); break;
     case 'thinking':
-      game.waiting = true; updateInputState();
+      game.waiting = true; game.turnPending = true; updateInputState();
       enqueue({ kind: 'thinking' });
       break;
     case 'tool':
@@ -175,7 +204,8 @@ function handle(msg) {
       traceAdd('guard', msg);
       break;
     case 'clerk': {
-      game.waiting = false; updateInputState();
+      // group scenes: during a turn more people may still answer; wait for 'usage' (end of the turn)
+      if (!(isGroupScene() && game.turnPending)) { game.waiting = false; updateInputState(); }
       const name = msg.speaker || game.npcName;
       logAdd('npc', msg.line, name);
       if (msg.id) game.lineId = msg.id;
@@ -190,17 +220,19 @@ function handle(msg) {
       game.tokTotal = Number(msg.total) || game.tokTotal + game.tokTurn;
       traceAdd('usage', msg);
       updateTok();
+      if (game.turnPending) { game.turnPending = false; game.waiting = false; updateInputState(); }
       break;
     case 'error':
       toast(msg.message || 'Error', 'err', 5200);
       traceAdd('err', msg);
+      game.turnPending = false;
       if (game.waiting) { game.waiting = false; hideThinking(true); }
       if (game.ending && !game.resultShown) { game.ending = false; el.evaluating.hidden = true; }
       if (game.awaitingScene) { game.awaitingScene = false; send({ type: 'menu' }); } // start was refused
       updateInputState();
       break;
     case 'scene_over':
-      game.sceneOver = true; game.waiting = false;
+      game.sceneOver = true; game.waiting = false; game.turnPending = false;
       logAdd('sys', (game.scene && game.scene.done_text)
         || (game.sceneId === 'supermarket' ? '結帳完成！Checkout complete.' : '目標完成！All done.'));
       updateInputState();
@@ -485,6 +517,8 @@ function endIcon() {
 }
 /** Voice gender for the browser-speech fallback: `male` from the scene message, else the old guess. */
 function npcIsMale() {
+  const who = game.scene && Array.isArray(game.scene.cast) && game.scene.cast.find((c) => c.name === game.lineSpeaker);
+  if (who) return !!who.male;
   const m = game.scene && game.scene.male;
   return typeof m === 'boolean' ? m : game.sceneId === 'classroom';
 }
@@ -646,7 +680,8 @@ function resetEndBtn() {
 function updateInputState() {
   const canTalk = game.inGame && game.connected && !game.sceneOver && !game.ending && !game.resultShown;
   const [endZh, endEn] = endLabel();
-  const npc = game.npcName;
+  const group = game.scene && Array.isArray(game.scene.cast);
+  const npc = group ? '大家' : game.npcName;
   el.textIn.disabled = !canTalk;
   el.sendBtn.disabled = !canTalk || game.waiting;
   el.micBtn.disabled = !canTalk || game.waiting;
@@ -655,7 +690,8 @@ function updateInputState() {
   el.hint.innerHTML = `按「${esc(endZh || endEn)}」看結果 <span class="en">Press “${esc(endEn || endZh)}” to see your results</span>`;
   el.endBtn.classList.toggle('glow', game.sceneOver && !game.ending);
   el.textIn.placeholder = game.sceneOver ? `已完成 — 按「${endZh || endEn}」看結果`
-    : (game.waiting ? `${npc} 正在回應… ${npc} is replying` : `用英文跟 ${npc} 說話… Say something in English`);
+    : (game.waiting ? (group ? '大家正在回應… They are replying' : `${npc} 正在回應… ${npc} is replying`)
+      : `用英文跟${group ? '' : ' '}${npc}${group ? '' : ' '}說話… Say something in English`);
 }
 
 el.inputBar.addEventListener('submit', (e) => { e.preventDefault(); sendSay(); });
@@ -934,7 +970,7 @@ el.dialog.addEventListener('click', (e) => { if (!e.target.closest('.quick-menu'
 
 function showThinking() {
   thinkingShown = true;
-  setEmotion('thinking');
+  setEmotion('thinking', true, null);
   setSpeaker('npc', game.npcName);
   el.nextMark.hidden = true;
   el.dlgText.innerHTML = '<span class="thinking-dots"><span>.</span><span>.</span><span>.</span></span>';
@@ -967,7 +1003,8 @@ async function pump() {
       }
       thinkingShown = false;
       if (it.speaker === 'npc') {
-        setEmotion(it.emotion);
+        game.lineSpeaker = it.name;
+        setEmotion(it.emotion, true, it.name);
         speak(it.text);
         await typeLine('npc', it.text, it.fast ? 400 : CPS, it.name);
         if (queue.some((q) => q.kind === 'line' && q.speaker === 'npc') && !it.fast) await waitAdvance();

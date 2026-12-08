@@ -121,7 +121,7 @@ def test_menu_start_classroom_and_end(client):
         ws.receive_json()
         ws.send_json({"type": "menu"})
         m = ws.receive_json()
-        assert m["type"] == "menu" and [s["id"] for s in m["scenes"]] == ["supermarket", "classroom", "midterm", "final", "cafe"]
+        assert m["type"] == "menu" and [s["id"] for s in m["scenes"]] == ["supermarket", "classroom", "midterm", "final", "cafe", "party", "groupwork"]
         ws.send_json({"type": "start", "scene": "classroom", "provider": "ollama", "voice_on": False})
         intro, st, greet = ws.receive_json(), ws.receive_json(), ws.receive_json()
         assert intro["type"] == "scene" and intro["npc"] == "Professor Grant" and intro["end_label"].startswith("下課")

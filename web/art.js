@@ -313,6 +313,8 @@ export function renderBackground(sceneId = 'supermarket') {
   if (sceneId === 'cafe') return cafeBackground();
   if (sceneId === 'phone') return repairBackground();
   if (sceneId === 'dorm') return dormBackground();
+  if (sceneId === 'party') return partyBackground();
+  if (sceneId === 'groupwork') return classroomBackground();
   if (sceneId === 'midterm') return examRoomBackground('MIDTERM');
   if (sceneId === 'final') return examRoomBackground('FINAL');
   const rng = rngFrom(5);
@@ -379,6 +381,8 @@ export function renderCounter(sceneId = 'supermarket') {
   if (sceneId === 'cafe') return cafeCounter();
   if (sceneId === 'phone') return repairCounter();
   if (sceneId === 'dorm') return dormCounter();
+  if (sceneId === 'party') return partyCounter();
+  if (sceneId === 'groupwork') return groupworkCounter();
   if (sceneId === 'midterm' || sceneId === 'final') return examDesk();
   let seams = '';
   for (let x = 450; x < 1260; x += 110) seams += `<rect x="${x}" y="640" width="3" height="260" fill="#244c30" opacity=".5"/>`;
@@ -628,6 +632,7 @@ export function renderNpc(sceneId = 'supermarket', emotion = 'neutral', target) 
   if (sceneId === 'classroom') return renderProfessor(emotion, target);
   if (sceneId === 'clinic') return renderDoctor(emotion, target);
   if (sceneId === 'police') return renderOfficer(emotion, target);
+  if (GROUP_CAST[sceneId]) return renderGroup(sceneId, {}, null, target);
   if (SCENE_PEOPLE[sceneId]) return renderPerson(SCENE_PEOPLE[sceneId], emotion, target, { call: sceneId === 'dorm' });
   if (sceneId === 'midterm' || sceneId === 'final') return renderNovak(emotion, target);
   return renderMaya(emotion, target);
@@ -2449,7 +2454,7 @@ export function renderPerson(id, emotion = 'neutral', target, opts = {}) {
   const badge = C.badge ? `<rect x="88" y="470" width="66" height="22" rx="4" fill="#fffaf0" stroke="${C.top.line}" stroke-width="2"/>
     <text x="121" y="486" font-family="Nunito, sans-serif" font-size="11" font-weight="900" fill="${C.top.line}" text-anchor="middle">${C.badge}</text>` : '';
   const arm = emotion === 'thinking' ? gThinkingArm({ sleeve: C.top.c1, stroke: C.top.line, crease: C.top.c2, cuff: C.top.c2, cuffStroke: C.top.line, skin: C.skin, skinSh: C.skinSh }) : '';
-  const svg = `<svg ${VB} class="scene-svg maya-svg person-svg" data-emotion="${emotion}" aria-label="${C.name} (${emotion})" role="img">
+  const svg = `<svg ${VB} class="scene-svg maya-svg person-svg ${opts.cls || ''}" data-emotion="${emotion}" aria-label="${C.name} (${emotion})" role="img">
   <defs>
     <linearGradient id="${k}Hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.hair.c[0]}"/><stop offset=".55" stop-color="${C.hair.c[1]}"/><stop offset="1" stop-color="${C.hair.c[2]}"/></linearGradient>
     <linearGradient id="${k}Iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.iris[0]}"/><stop offset=".55" stop-color="${C.iris[1]}"/><stop offset="1" stop-color="${C.iris[2]}"/></linearGradient>
@@ -2461,7 +2466,7 @@ export function renderPerson(id, emotion = 'neutral', target, opts = {}) {
   <rect x="560" y="60" width="480" height="440" rx="28" fill="#cfe3ea"/>
   <text x="800" y="526" font-family="Nunito, sans-serif" font-size="20" font-weight="900" fill="#fff" text-anchor="middle">📞 ${C.name} · Maintenance</text>
   <g clip-path="url(#${k}Call)">` : ''}
-  <g transform="${opts.call ? 'translate(800 30) scale(.62)' : 'translate(770 0)'}">
+  <g transform="${opts.call ? 'translate(800 30) scale(.62)' : opts.at ? `translate(${opts.at[0]} ${opts.at[1]}) scale(${opts.at[2]})` : 'translate(770 0)'}">
    <g class="maya-breathe" filter="url(#${k}Shadow)">
     ${personBack(h)}
     <path d="M-24 318 L-24 400 Q0 420 24 400 L24 318 Z" fill="${C.skinSh}"/>
@@ -2486,7 +2491,7 @@ export function renderPerson(id, emotion = 'neutral', target, opts = {}) {
   </g>
   ${opts.call ? '</g>' : ''}
 </svg>`;
-  return mountNpc(svg, target);
+  return opts.markup ? svg : mountNpc(svg, target);
 }
 
 export const PEOPLE_IDS = Object.keys(PEOPLE);
@@ -2749,6 +2754,111 @@ function dormCounter() {
   <g transform="translate(780 590)"><rect x="-60" y="-8" width="120" height="22" rx="3" fill="#3d405b"/><rect x="-54" y="-26" width="110" height="20" rx="3" fill="#e07a5f"/>
     <path d="M-50 -14 q20 6 40 0" stroke="#7ec8e3" stroke-width="3" fill="none"/></g>
 </svg>`;
+}
+
+
+// =====================================================================
+// Group scenes (party, group work): several PEOPLE on stage at once
+// =====================================================================
+function stringLights(y0, sag, n, seed) {
+  const rng = rngFrom(seed);
+  const cols = ['#f2cc8f', '#e07a5f', '#81b29a', '#f6ae2d', '#a8c6e8'];
+  let s = `<path d="M-20 ${y0} Q400 ${y0 + sag} 800 ${y0} Q1200 ${y0 + sag} 1620 ${y0}" stroke="#4a3a30" stroke-width="3" fill="none"/>`;
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, half = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+    const x = -20 + t * 1640, y = y0 + sag * 2 * half * (1 - half) * 2 * 0.5 + 6;
+    const c = pick(rng, cols);
+    s += `<circle cx="${f(x)}" cy="${f(y + 10)}" r="18" fill="${c}" opacity=".22"/><ellipse cx="${f(x)}" cy="${f(y + 10)}" rx="7" ry="10" fill="${c}"/>`;
+  }
+  return s;
+}
+
+function partyBackground() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="ptWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4a6e"/><stop offset="1" stop-color="#7a5f78"/></linearGradient>
+    <linearGradient id="ptFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6c4c"/><stop offset="1" stop-color="#6e4a32"/></linearGradient>
+    <linearGradient id="ptSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2a4a"/><stop offset="1" stop-color="#3e4a74"/></linearGradient>
+    <radialGradient id="ptGlow" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#ffe2b0" stop-opacity=".32"/><stop offset="1" stop-color="#2a1a2a" stop-opacity=".3"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#ptWall)"/>
+  <rect y="640" width="1600" height="260" fill="url(#ptFloor)"/>
+  ${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${660 + i * 28}" x2="1600" y2="${660 + i * 28}" stroke="#4e3222" stroke-width="2" opacity=".3"/>`).join('')}
+  <rect y="630" width="1600" height="12" fill="#8a6a5a"/>
+  <!-- night window with moon -->
+  <g><rect x="70" y="150" width="330" height="320" rx="10" fill="#4a3a30"/>
+    <rect x="86" y="166" width="298" height="288" rx="4" fill="url(#ptSky)"/>
+    <circle cx="300" cy="230" r="34" fill="#fdf3d0"/><circle cx="314" cy="222" r="30" fill="#2a3658"/>
+    ${[[130, 210], [190, 300], [250, 380], [340, 330], [150, 410]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".8"/>`).join('')}
+    <path d="M235 166 v288 M86 310 h298" stroke="#4a3a30" stroke-width="10"/></g>
+  <!-- banner -->
+  <g><path d="M520 70 h560 l-20 40 l20 40 h-560 l20 -40 z" fill="#e07a5f"/>
+    <text x="800" y="122" font-family="Nunito, sans-serif" font-size="38" font-weight="900" fill="#fffaf0" text-anchor="middle" letter-spacing="2">INTERNATIONAL MIXER</text></g>
+  <!-- flags garland -->
+  ${Array.from({ length: 12 }, (_, i) => `<path d="M${470 + i * 56} 176 l26 0 l-13 30 z" fill="${['#f2cc8f', '#81b29a', '#e07a5f', '#a8c6e8'][i % 4]}"/>`).join('')}
+  <path d="M460 176 Q800 196 1140 176" stroke="#f3e6d6" stroke-width="2" fill="none"/>
+  <!-- couch on the right -->
+  <g><rect x="1220" y="470" width="360" height="90" rx="24" fill="#3f6a8a"/><rect x="1200" y="530" width="400" height="110" rx="22" fill="#4f7ea0"/>
+    <rect x="1250" y="500" width="90" height="60" rx="14" fill="#f2cc8f"/><rect x="1450" y="500" width="90" height="60" rx="14" fill="#e07a5f"/></g>
+  <!-- floor lamp -->
+  <g><path d="M1150 640 v-330" stroke="#3a2a20" stroke-width="6"/><path d="M1110 310 h80 l-16 -60 h-48 z" fill="#f6dfa8"/>
+    <ellipse cx="1150" cy="330" rx="120" ry="60" fill="#ffe8b0" opacity=".18"/><ellipse cx="1150" cy="642" rx="40" ry="8" fill="#3a2a20"/></g>
+  <!-- speaker with music notes -->
+  <g><rect x="440" y="470" width="80" height="170" rx="10" fill="#2e2f36"/><circle cx="480" cy="520" r="18" fill="#4a4b54"/><circle cx="480" cy="590" r="28" fill="#4a4b54"/>
+    <text x="540" y="450" font-size="34" fill="#f2cc8f" opacity=".8">♪</text><text x="500" y="410" font-size="26" fill="#a8c6e8" opacity=".7">♫</text></g>
+  ${stringLights(40, 50, 22, 31)}
+  <rect width="1600" height="900" fill="url(#ptGlow)"/>
+</svg>`;
+}
+
+function partyCounter() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs><filter id="ptShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#2a1420" flood-opacity=".3"/></filter></defs>
+  <g filter="url(#ptShadow)"><rect x="180" y="740" width="1240" height="34" rx="8" fill="#fdf6e8"/>
+    <path d="M190 774 h1220 l-10 126 h-1200 z" fill="#e07a5f"/>
+    ${Array.from({ length: 12 }, (_, i) => `<path d="M${200 + i * 102} 774 q51 40 102 0" fill="#c8634a" opacity=".5"/>`).join('')}</g>
+  <!-- rice pot -->
+  <g transform="translate(420 740)"><path d="M-80 -6 h160 l-12 -70 h-136 z" fill="#3d405b"/><ellipse cx="0" cy="-76" rx="70" ry="14" fill="#e8743b"/>
+    ${[-40, -15, 12, 38].map((x) => `<circle cx="${x}" cy="-80" r="6" fill="#f6ae2d"/>`).join('')}
+    <path d="M-20 -100 q6 -16 0 -30 M14 -100 q6 -16 0 -30" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/></g>
+  <!-- chips bowl -->
+  <g transform="translate(700 740)"><path d="M-70 -40 q70 60 140 0 z" fill="#81b29a"/>${[-40, -12, 18, 44].map((x) => `<path d="M${x} -40 l14 -18 l10 20 z" fill="#f2cc8f"/>`).join('')}</g>
+  <!-- cups -->
+  ${[920, 990, 1060].map((x, i) => `<g transform="translate(${x} 740)"><path d="M-20 0 l-6 -62 h52 l-6 62 z" fill="${['#e07a5f', '#a8c6e8', '#f2cc8f'][i]}"/><rect x="-26" y="-66" width="52" height="8" rx="3" fill="#fffaf0"/></g>`).join('')}
+  <!-- pizza box -->
+  <g transform="translate(1250 740)"><rect x="-110" y="-24" width="220" height="24" rx="4" fill="#d8b48a"/><path d="M-100 -24 l100 -40 l100 40 z" fill="#f2cc8f"/>
+    ${[[-30, -36], [20, -40], [50, -30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#c8634a"/>`).join('')}</g>
+</svg>`;
+}
+
+function groupworkCounter() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs><linearGradient id="gwTable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b48a"/><stop offset="1" stop-color="#a87e58"/></linearGradient>
+    <filter id="gwShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#3b2214" flood-opacity=".3"/></filter></defs>
+  <g filter="url(#gwShadow)"><ellipse cx="800" cy="800" rx="720" ry="80" fill="url(#gwTable)"/><rect x="80" y="800" width="1440" height="100" fill="#8f6544"/></g>
+  <!-- task card -->
+  <g transform="translate(800 778) rotate(-3)"><rect x="-120" y="-34" width="240" height="64" rx="6" fill="#fffaf0" stroke="#d8c8b0" stroke-width="2"/>
+    <text x="0" y="-8" font-family="Nunito, sans-serif" font-size="17" font-weight="900" fill="#3d405b" text-anchor="middle">TASK CARD</text>
+    <text x="0" y="16" font-family="Nunito, sans-serif" font-size="13" font-weight="700" fill="#6b6f80" text-anchor="middle">small budget · by next summer</text></g>
+  <!-- laptop, notebooks, pens -->
+  <g transform="translate(440 790)"><path d="M-90 0 h180 l14 18 h-208 z" fill="#9aa3ab"/><rect x="-80" y="-90" width="160" height="90" rx="6" fill="#3a3e44"/><rect x="-70" y="-80" width="140" height="70" fill="#81b29a"/></g>
+  <g transform="translate(1150 786) rotate(6)"><rect x="-70" y="-18" width="140" height="36" rx="4" fill="#e07a5f"/><rect x="-62" y="-26" width="130" height="30" rx="4" fill="#f2cc8f"/></g>
+  <path d="M960 790 l70 -14" stroke="#3d405b" stroke-width="6" stroke-linecap="round"/>
+</svg>`;
+}
+
+/** Who stands where in a group scene (art ids, left to right). */
+export const GROUP_CAST = { party: ['sofia', 'kofi', 'hana'], groupwork: ['kofi', 'sofia', 'hana'] };
+const GROUP_AT = [[330, 180, 0.76], [680, 160, 0.76], [1030, 180, 0.76]];  // shifted left: the HUD sits on the right
+
+/** Render a whole group: emotions = { id: emotion }, speaking = art id of the current speaker (or null). */
+export function renderGroup(sceneId, emotions = {}, speaking = null, target) {
+  const ids = GROUP_CAST[sceneId] || [];
+  const svg = ids.map((id, i) => renderPerson(id, emotions[id] || 'neutral', null, {
+    at: GROUP_AT[i], markup: true,
+    cls: `group-svg ${!speaking ? '' : id === speaking ? 'speaking' : 'listening'}`,
+  })).join('');
+  return mountNpc(svg, target);
 }
 
 /** Scenes whose NPC is a generic person from PEOPLE. */
