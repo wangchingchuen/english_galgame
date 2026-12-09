@@ -5,6 +5,7 @@
 NPC 每說一句話，server 就在背景逐句生成語音，生好一句就通知畫面播放。
 """
 import asyncio
+import os
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -14,7 +15,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 import scenes
-from engine import events
+from engine import ending, events
 from ai import models
 from ai.group import open_scene
 from ai.session import Scene
@@ -141,6 +142,11 @@ async def play(ws: WebSocket):
                     await conn.send(menu())
                 elif kind == "end_day":
                     profile.end_day()
+                    end = profile.data.get("ending")
+                    if end and end.get("letter") is None and end.get("writer"):  # 學期結束：最親近的人寫一封信
+                        await conn.send({"type": "evaluating", "what": "letter"})
+                        model = models.get(os.getenv("EVAL_PROVIDER", "cloud")).build()
+                        profile.set_letter(await ending.write_letter(model, profile.data, end))
                     await conn.send(menu())
                 elif kind == "debug_event":  # 測試用：直接觸發突發事件（也可以用 python -m engine.events）
                     profile.trigger_event(msg.get("kind") if msg.get("kind") in events.KINDS else "clinic")

@@ -119,6 +119,7 @@
         <div id="menuExam" class="menu-exam" hidden></div>
         <div id="menuEvent" class="menu-event" role="alert" hidden></div>
         <div id="menuNews" class="menu-news" hidden></div>
+        <div id="menuWeek" class="menu-week" hidden></div>
         <div class="campus-grid">
           <aside id="profileBox" class="rbox profile"></aside>
           <div>
@@ -142,12 +143,17 @@
 
     <!-- Evaluating -->
     <section id="evaluating" class="screen overlay" hidden>
-      <div class="eval-card"><div class="spinner"></div><p>評分中… <span class="en">Evaluating</span></p></div>
+      <div class="eval-card"><div class="spinner"></div><p id="evalText">評分中… <span class="en">Evaluating</span></p></div>
     </section>
 
     <!-- Result -->
     <section id="result" class="screen overlay" hidden>
       <div id="resultCard" class="result-card"></div>
+    </section>
+
+    <!-- Semester ending -->
+    <section id="endingScreen" class="screen overlay" hidden>
+      <div id="endingCard" class="result-card ending-card"></div>
     </section>
 
     <div id="connBanner" class="conn-banner" hidden>

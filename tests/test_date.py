@@ -43,6 +43,8 @@ def test_menu_card_and_binding(tmp_path):
     ok, why = DATE.available(p)
     assert not ok and "關係" in why and DATE.card(p)["npc"] == "？"
     p.data.update(relationships={"Kofi": 2}, player_name="Amy")
+    assert DATE.available(p)[1] == "課表：今天星期一沒有"                  # 第 1 天是星期一
+    p.data["day"] = 6
     assert DATE.available(p) == (True, "") and DATE.card(p)["npc"] == "Kofi"
     d = DATE.for_profile(p)
     assert d is not DATE and DATE.npc == "Sofia"                            # 註冊表裡的不會被改到

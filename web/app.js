@@ -31,9 +31,9 @@ const el = {
   logBtn: $('#logBtn'), ttsBtn: $('#ttsBtn'), traceBtn: $('#traceBtn'),
   inputBar: $('#inputBar'), textIn: $('#textIn'), sendBtn: $('#sendBtn'), micBtn: $('#micBtn'), hint: $('#hint'),
   title: $('#title'), providerSel: $('#providerSel'), voiceSel: $('#voiceSel'), voicePreview: $('#voicePreview'), startBtn: $('#startBtn'), connStatus: $('#connStatus'),
-  menu: $('#menu'), menuDay: $('#menuDay'), menuExam: $('#menuExam'), menuEvent: $('#menuEvent'), menuNews: $('#menuNews'), profileBox: $('#profileBox'), sceneCards: $('#sceneCards'), endDayBtn: $('#endDayBtn'), newGameBtn: $('#newGameBtn'),
+  menu: $('#menu'), menuDay: $('#menuDay'), menuExam: $('#menuExam'), menuEvent: $('#menuEvent'), menuNews: $('#menuNews'), menuWeek: $('#menuWeek'), profileBox: $('#profileBox'), sceneCards: $('#sceneCards'), endDayBtn: $('#endDayBtn'), newGameBtn: $('#newGameBtn'),
   logOverlay: $('#logOverlay'), logList: $('#logList'),
-  evaluating: $('#evaluating'), result: $('#result'), resultCard: $('#resultCard'),
+  evaluating: $('#evaluating'), evalText: $('#evalText'), endingScreen: $('#endingScreen'), endingCard: $('#endingCard'), result: $('#result'), resultCard: $('#resultCard'),
   connBanner: $('#connBanner'), reconnectBtn: $('#reconnectBtn'), toasts: $('#toasts'),
 };
 
@@ -239,6 +239,9 @@ function handle(msg) {
       break;
     case 'evaluating':
       game.waiting = false;
+      el.evalText.innerHTML = msg.what === 'letter'
+        ? '學期結束了…有人在寫信給你 <span class="en">Someone is writing you a letter</span>'
+        : '評分中… <span class="en">Evaluating</span>';
       el.evaluating.hidden = false;
       closeHandout();
       updateInputState();
@@ -397,7 +400,7 @@ function renderSceneCards(scenes) {
       <span class="sc-main">
         ${urgent ? '<span class="sc-tag">🚨 突發事件 <span class="en">Emergency</span></span>' : ''}
         <b>${esc(s.title)}</b>
-        <small>${esc(s.subtitle || '')}${s.npc ? ` · 👤 ${esc(s.npc)}` : ''}</small>
+        <small>${esc(s.subtitle || '')}${s.npc ? ` · 👤 ${esc(s.npc)}` : ''}${s.days ? ` · 📅 ${esc(s.days)}` : ''}</small>
         ${!ok && s.reason ? `<em class="sc-reason">🔒 ${esc(s.reason)}</em>` : ''}
       </span>
       <span class="sc-side">${s.pay ? `<span class="sc-pay">💵 ${esc(s.pay)}</span>` : ''}<span class="sc-cost">⚡ ${esc(s.energy_cost ?? 0)}</span></span>
@@ -431,9 +434,12 @@ function showMenu(m) {
   renderMenuExam(p.exam);
   renderMenuEvent(p.event);
   renderMenuNews(p.news);
+  renderMenuWeek(p.timetable, p.days_left);
   renderProfile(p);
   renderSceneCards(game.scenes);
   updateMenuButtons();
+  el.endDayBtn.hidden = !!p.ending;
+  if (p.ending && game.endingSeen !== p.ending.day) showEnding(p);
   updateInputState();
 }
 
@@ -484,6 +490,49 @@ function renderMenuNews(news) {
     el.menuNews.hidden = true;
   });
 }
+
+/** This week's timetable: [{day, label, today, past, scenes:[ids], exam, last, after}] + days left. */
+function renderMenuWeek(week, left) {
+  if (!Array.isArray(week) || !week.length) { el.menuWeek.hidden = true; el.menuWeek.innerHTML = ''; return; }
+  const icon = (id) => (game.scenes.find((s) => s.id === id) || {}).icon || '';
+  const names = { classroom: '上課', groupwork: '小組', cafe: '打工', party: '派對', date: '約會' };
+  el.menuWeek.innerHTML = `<div class="mw-head"><b>📅 這週的課表 <span class="en">This week</span></b>
+      <span class="mw-left">${left > 0 ? `學期還剩 <b>${esc(left)}</b> 天` : left === 0 ? '<b>今天是學期最後一天！</b>' : ''}</span></div>
+    <ol class="mw-days">${week.map((d) => `<li class="${[d.today ? 'today' : '', d.past ? 'past' : '', d.after ? 'after' : ''].join(' ').trim()}">
+      <span class="mw-wd">${esc(d.label)}</span>
+      ${d.after ? '<span class="mw-ev">放假 🏖️</span>' : ''}
+      ${d.exam ? `<span class="mw-ev exam">📝 ${esc(d.exam)}</span>` : ''}
+      ${d.after ? '' : d.scenes.map((id) => `<span class="mw-sc" title="${esc(id)}">${icon(id)} ${esc(names[id] || id)}</span>`).join('')}
+      ${d.last ? '<span class="mw-ev last">🎓 學期結束</span>' : ''}</li>`).join('')}</ol>`;
+  el.menuWeek.hidden = false;
+}
+
+/** Semester ending ({icon, title, title_en, text, dims:[{label,value,good}], letter:{writer,text,by}}). */
+function showEnding(p) {
+  const e = p.ending;
+  game.endingSeen = e.day;
+  const letter = e.letter && e.letter.text
+    ? `<div class="ending-letter"><h3>✉️ ${esc(e.letter.writer)} 寫給你的信 <span class="en">A letter from ${esc(e.letter.writer)}</span></h3>
+        <p>${esc(e.letter.text)}</p></div>` : '';
+  el.endingCard.innerHTML = `
+    <div class="ending-icon">${esc(e.icon)}</div>
+    <h2>${esc(e.title)}</h2>
+    <p class="rsub">${esc(e.title_en)} · 交換學期結束 <span class="en">The semester is over</span></p>
+    <p class="ending-text">${esc(e.text)}</p>
+    <ul class="ending-dims">${(e.dims || []).map((d) => `<li class="${d.good ? 'good' : ''}"><span>${esc(d.label)}</span><b>${esc(d.value)}</b></li>`).join('')}</ul>
+    ${letter}
+    <div class="ending-actions">
+      <button class="btn btn-ghost" type="button" data-act="look">看看這學期 <span class="en">Look back</span></button>
+      <button class="btn" type="button" data-act="new">新的學期 <span class="en">New semester</span> 🌱</button>
+    </div>`;
+  el.endingScreen.hidden = false;
+}
+el.endingCard.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  el.endingScreen.hidden = true;
+  if (b.dataset.act === 'new' && send({ type: 'new_game' })) { game.lastDay = null; game.endingSeen = null; toast('🌱 新的學期開始 New semester'); }
+});
 
 let newGameTimer = 0;
 function resetNewGameBtn() {

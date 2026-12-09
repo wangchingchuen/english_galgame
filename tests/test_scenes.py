@@ -97,7 +97,9 @@ def test_energy_gates_scenes_and_end_day(tmp_path):
     assert not cards["classroom"]["available"] and "體力" in cards["classroom"]["reason"]
     p.end_day(chance=0)  # 不觸發突發事件
     assert p.data["day"] == 2 and p.data["energy"] == 100
-    assert all(s.card(p)["available"] for s in scenes.all_scenes() if s.visible(p) and s.id not in ("midterm", "final", "date"))  # 約會要先和同學變熟
+    cards = [s.card(p) for s in scenes.all_scenes() if s.visible(p) and s.id not in ("midterm", "final", "date")]  # 約會要先和同學變熟
+    assert all(c["available"] or c["reason"].startswith("課表") for c in cards)       # 第 2 天星期二：體力回滿，只剩課表限制
+    assert {c["id"] for c in cards if not c["available"]} == {"classroom", "party"}
 
 
 def test_supermarket_budget_comes_from_wallet(tmp_path):
