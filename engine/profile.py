@@ -28,8 +28,13 @@ DEFAULT = {
     "exams": {},        # 課程 → 期中考分數（只考一次）
     "final_day": calendar.FINAL_DAY,    # 期末考是第幾天
     "finals": {},       # 課程 → 期末考分數
-    "known": {},        # 角色 → 玩家知道他的哪些事（派對聊到的：home、major、hobby、weekend）
+    "known": {},        # 角色 → 玩家知道他的哪些事（派對聊到的：home、major、hobby、weekend；約會聊到的：dream、feelings）
+    "memories": {},     # 角色 → 他記得玩家的事（場景結束時由記憶 Agent 抽出、程式驗證過的句子，ai/memory.py）
+    "dates": {},        # 角色 → 約會過幾次
+    "romance": None,    # 告白成功：{"partner": 名字, "day": 第幾天}
+    "player_name": "",  # 玩家自我介紹時說的名字
 }
+MEMORY_KEEP = 8  # 每個角色最多記得玩家幾件事（舊的先忘）
 
 
 class Profile:
@@ -116,6 +121,16 @@ class Profile:
             for name, cats in delta.get("known", {}).items():
                 have = d.setdefault("known", {}).setdefault(name, [])
                 have += [c for c in cats if c not in have]
+            for name, facts in delta.get("memories", {}).items():
+                have = d.setdefault("memories", {}).setdefault(name, [])
+                have += [f for f in facts if f.lower() not in {h.lower() for h in have}]
+                d["memories"][name] = have[-MEMORY_KEEP:]
+            for name, n in delta.get("dates", {}).items():
+                d.setdefault("dates", {})[name] = d["dates"].get(name, 0) + n
+            if delta.get("romance"):
+                d["romance"] = delta["romance"]
+            if delta.get("player_name"):
+                d["player_name"] = delta["player_name"]
             known = {w.lower() for w in d["vocab"]}
             new = []
             for w in delta.get("vocab_new", []):  # 不分大小寫去重，包括同一批裡的重複

@@ -1,5 +1,5 @@
 // app.js — game client for "Study Abroad" (campus menu + supermarket / classroom scenes)
-import { renderNpc, renderBackground, renderCounter, renderGroup, GROUP_CAST, leafIcon } from './art.js';
+import { renderNpc, renderBackground, renderCounter, renderGroup, GROUP_CAST, leafIcon, setScenePerson } from './art.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -528,6 +528,7 @@ function onScene(msg) {
   game.scene = msg;
   game.sceneId = msg.id || game.sceneId;
   game.npcName = msg.npc || game.npcName;
+  if (msg.person) { setScenePerson(game.sceneId, msg.person); game.artScene = null; } // date: who comes depends on the save
   setScene(game.sceneId);
   document.title = `Study Abroad: ${msg.title || ''}`;
   el.hudGoal.hidden = !msg.goal;

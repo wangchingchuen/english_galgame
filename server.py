@@ -156,8 +156,9 @@ async def play(ws: WebSocket):
                         continue
                     conn.voice_on = bool(msg.get("voice_on", conn.voice_on))
                     conn.voice = msg.get("voice") or conn.voice
-                    conn.npc_voice, conn.npc_speed = defn.voice, defn.voice_speed
                     scene = open_scene(msg.get("provider"), defn.id, profile)
+                    defn = scene.defn   # 依玩家檔案決定的這一場（約會對象）
+                    conn.npc_voice, conn.npc_speed = defn.voice, defn.voice_speed
                     await conn.send(defn.intro())
                     await conn.send(scene.state())
                     await conn.emit(scene.greeting())

@@ -30,6 +30,14 @@ class SceneDef:
         self.title, self.subtitle, self.npc = m["title"], m.get("subtitle", ""), m["npc"]
         self.voice, self.voice_speed = m.get("voice"), float(m.get("voice_speed", 1.0))
 
+    def for_profile(self, profile) -> "SceneDef":
+        """開場時依玩家檔案決定這一場的設定（例如約會對象）。一般場景不用改，回傳自己。"""
+        return self
+
+    def memory_targets(self, ctx) -> list[str]:
+        """場景結束時，哪些角色會記住玩家說的自己的事（長期記憶，ai/memory.py）。"""
+        return []
+
     # ---------- 給選單和畫面 ----------
     def card(self, profile) -> dict:
         ok, reason = self.available(profile)
@@ -78,6 +86,9 @@ class SceneDef:
 
     def before_turn(self, ctx, text: str) -> None:
         """玩家每講一句、呼叫模型之前，程式先處理（例如考試：記下答案、換下一段）。"""
+
+    def after_reply(self, ctx, line: str) -> None:
+        """NPC 說完一句之後（例如：他真的說了那件事，才算玩家知道）。"""
 
     def scripted_reply(self, ctx):
         """這一句由程式直接回（ai.npc.NpcReply），不呼叫模型；None = 交給 NPC。"""

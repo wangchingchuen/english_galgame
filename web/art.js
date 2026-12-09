@@ -315,6 +315,7 @@ export function renderBackground(sceneId = 'supermarket') {
   if (sceneId === 'dorm') return dormBackground();
   if (sceneId === 'party') return partyBackground();
   if (sceneId === 'groupwork') return classroomBackground();
+  if (sceneId === 'date') return lakeBackground();
   if (sceneId === 'midterm') return examRoomBackground('MIDTERM');
   if (sceneId === 'final') return examRoomBackground('FINAL');
   const rng = rngFrom(5);
@@ -383,6 +384,7 @@ export function renderCounter(sceneId = 'supermarket') {
   if (sceneId === 'dorm') return dormCounter();
   if (sceneId === 'party') return partyCounter();
   if (sceneId === 'groupwork') return groupworkCounter();
+  if (sceneId === 'date') return lakeRailing();
   if (sceneId === 'midterm' || sceneId === 'final') return examDesk();
   let seams = '';
   for (let x = 450; x < 1260; x += 110) seams += `<rect x="${x}" y="640" width="3" height="260" fill="#244c30" opacity=".5"/>`;
@@ -2862,4 +2864,73 @@ export function renderGroup(sceneId, emotions = {}, speaking = null, target) {
 }
 
 /** Scenes whose NPC is a generic person from PEOPLE. */
-const SCENE_PEOPLE = { cafe: 'jordan', phone: 'alex', dorm: 'morgan' };
+const SCENE_PEOPLE = { cafe: 'jordan', phone: 'alex', dorm: 'morgan', date: 'sofia' };
+
+/** The date partner comes from the save file: the server sends `person` with the scene. */
+export function setScenePerson(sceneId, id) {
+  if (PEOPLE[id]) SCENE_PEOPLE[sceneId] = id;
+}
+
+function lakeBackground() {
+  const rng = rngFrom(41);
+  let sparkles = '';
+  for (let i = 0; i < 26; i++) {
+    const x = between(rng, 560, 1040), y = between(rng, 520, 640), w = between(rng, 14, 46);
+    sparkles += `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="3" rx="1.5" fill="#ffe2a8" opacity="${f(between(rng, 0.35, 0.8) * 100) / 100}"/>`;
+  }
+  const tree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-10" y="0" width="20" height="120" fill="#5a3a28"/>
+    <circle cx="0" cy="-30" r="80" fill="${c[0]}"/><circle cx="-50" cy="10" r="60" fill="${c[1]}"/><circle cx="50" cy="8" r="62" fill="${c[1]}"/><circle cx="10" cy="-70" r="50" fill="${c[2]}"/></g>`;
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="lkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d5a8e"/><stop offset=".45" stop-color="#e98f7a"/><stop offset=".8" stop-color="#f7c98b"/></linearGradient>
+    <linearGradient id="lkWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7a48a"/><stop offset=".4" stop-color="#8f7fa6"/><stop offset="1" stop-color="#4e5f8a"/></linearGradient>
+    <linearGradient id="lkGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fae6a"/><stop offset="1" stop-color="#5e7f48"/></linearGradient>
+    <radialGradient id="lkSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lkGlow" cx=".5" cy=".55" r=".8"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".22"/><stop offset="1" stop-color="#3a2440" stop-opacity=".28"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#lkSky)"/>
+  <circle cx="800" cy="470" r="190" fill="url(#lkSun)"/><circle cx="800" cy="480" r="62" fill="#fff0c0"/>
+  <!-- clouds -->
+  <g fill="#ffe6d0" opacity=".55"><ellipse cx="300" cy="170" rx="120" ry="22"/><ellipse cx="380" cy="150" rx="80" ry="20"/>
+    <ellipse cx="1250" cy="210" rx="140" ry="24"/><ellipse cx="1330" cy="190" rx="70" ry="18"/></g>
+  <!-- birds -->
+  ${[[560, 230], [600, 250], [1050, 180]].map(([x, y]) => `<path d="M${x} ${y} q10 -10 20 0 q10 -10 20 0" stroke="#5a4060" stroke-width="3" fill="none"/>`).join('')}
+  <!-- far hills -->
+  <path d="M0 500 Q200 400 420 470 T860 450 T1260 440 T1600 470 V520 H0 Z" fill="#9a7aa0" opacity=".75"/>
+  <path d="M0 520 Q300 460 600 500 T1200 490 T1600 505 V540 H0 Z" fill="#7d6a92"/>
+  <!-- lake -->
+  <rect y="520" width="1600" height="170" fill="url(#lkWater)"/>
+  <rect x="740" y="520" width="120" height="150" fill="#ffe2a8" opacity=".18"/>
+  ${sparkles}
+  <!-- far shore trees -->
+  ${tree(120, 430, 0.9, ['#4f6e4a', '#5f8256', '#6f945f'])}${tree(1480, 420, 1, ['#4f6e4a', '#5f8256', '#6f945f'])}${tree(1330, 470, 0.6, ['#5f7a52', '#6e8a5e', '#7e9a68'])}
+  <!-- grass bank and path -->
+  <path d="M0 680 Q400 650 800 668 T1600 672 V900 H0 Z" fill="url(#lkGrass)"/>
+  <path d="M-20 900 Q500 760 820 720 T1620 700 V760 Q1100 770 860 800 T200 900 Z" fill="#e8d2a8" opacity=".9"/>
+  ${[[200, 700], [1380, 710], [1100, 690], [420, 690]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 1, 2].map((i) => `<circle cx="${i * 14 - 14}" cy="${-(i % 2) * 6}" r="6" fill="${['#f2cc8f', '#e07a5f', '#fffaf0'][i]}"/>`).join('')}</g>`).join('')}
+  <!-- lamp post -->
+  <g><rect x="1196" y="420" width="10" height="270" fill="#3a3040"/><rect x="1180" y="398" width="42" height="30" rx="6" fill="#3a3040"/>
+    <rect x="1186" y="404" width="30" height="18" rx="3" fill="#ffe2a0"/><circle cx="1201" cy="413" r="50" fill="#ffe2a0" opacity=".18"/></g>
+  <rect width="1600" height="900" fill="url(#lkGlow)"/>
+</svg>`;
+}
+
+function lakeRailing() {
+  const posts = Array.from({ length: 9 }, (_, i) => 140 + i * 165);
+  const cone = (x, c) => `<g transform="translate(${x} 772)"><path d="M-16 -6 L0 44 L16 -6 Z" fill="#d9a35a" stroke="#a87632" stroke-width="2"/>
+    <path d="M-10 4 l20 12 M-12 -2 l24 14 M10 4 l-20 12" stroke="#a87632" stroke-width="1.5" opacity=".7"/>
+    <circle cx="0" cy="-16" r="19" fill="${c}"/><circle cx="-8" cy="-22" r="5" fill="#fffaf0" opacity=".5"/></g>`;
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs><linearGradient id="lkWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5c"/><stop offset="1" stop-color="#7e5636"/></linearGradient>
+    <filter id="lkShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#2a1420" flood-opacity=".3"/></filter></defs>
+  <g filter="url(#lkShadow)">
+    ${posts.map((x) => `<rect x="${x - 14}" y="760" width="28" height="140" rx="4" fill="url(#lkWood)"/>`).join('')}
+    <rect x="60" y="770" width="1480" height="26" rx="10" fill="url(#lkWood)"/>
+    <rect x="60" y="836" width="1480" height="18" rx="8" fill="#8f6544"/>
+  </g>
+  ${cone(560, '#f4a6b8')}${cone(620, '#8a5a3c')}
+  <!-- little paper bag and phone on the rail -->
+  <g transform="translate(1040 770)"><path d="M-40 0 l6 -56 h68 l6 56 z" fill="#e8d2a8" stroke="#b89868" stroke-width="2"/><path d="M-20 -56 q20 -20 40 0" stroke="#b89868" stroke-width="4" fill="none"/>
+    <text x="0" y="-20" font-family="Nunito, sans-serif" font-size="14" font-weight="900" fill="#b85a4a" text-anchor="middle">GELATO</text></g>
+</svg>`;
+}

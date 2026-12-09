@@ -18,6 +18,7 @@ from engine.profile import Profile
 from scenes.base import TOOL_BUDGET
 from . import models
 from .evaluator import evaluate
+from . import memory
 from .npc import NpcReply, build_agent, find_tool_text, parse_reply, to_history
 
 NUDGE_TOOL = ("SYSTEM NOTE: Your last reply wrote a tool call as plain text, so it did NOT run. "
@@ -31,7 +32,7 @@ NUDGE_JSON = "SYSTEM NOTE: Your last reply was not valid. Reply again: [emotion]
 class Scene:
     def __init__(self, provider: str | None = None, scene: str = "supermarket", profile: Profile | None = None):
         self.provider = models.get(provider)
-        self.defn = scenes.get(scene)
+        self.defn = scenes.get(scene).for_profile(profile)
         self.skill = self.defn.skill
         self.profile = profile
         self.ctx = self.defn.new_context(profile)
@@ -52,6 +53,7 @@ class Scene:
 
     def _say(self, reply: NpcReply) -> dict:
         self.transcript.append(("NPC", reply.line))
+        self.defn.after_reply(self.ctx, reply.line)
         return {"type": "clerk", "line": reply.line, "emotion": reply.emotion, "speaker": self.defn.npc}
 
     async def turn(self, text: str) -> AsyncIterator[dict]:
@@ -199,23 +201,47 @@ class Scene:
         evaluator = models.get(os.getenv("EVAL_PROVIDER", "cloud"))
         score = await self.defn.grade_with(evaluator, self.ctx, self.transcript)  # 考試：獨立的考試評分
         outcome = self.defn.judge(self.ctx)
+        jobs = [self._remember(evaluator)]
         if score is None:
-            try:
-                score = await evaluate(evaluator.build(), self.transcript, outcome,
-                                       scene=self.defn.title, focus=self.defn.eval_focus(), npc=self.defn.npc)
-            except Exception as e:  # 評分失敗不影響結果畫面
-                print(f"[evaluator] {type(e).__name__}: {e}")
-                score = None
+            jobs.append(evaluate(evaluator.build(), self.transcript, outcome,
+                                 scene=self.defn.title, focus=self.defn.eval_focus(), npc=self.defn.npc))
+        done = await asyncio.gather(*jobs, return_exceptions=True)
+        memories = done[0] if isinstance(done[0], dict) else {}
+        if len(done) > 1:
+            score = done[1] if isinstance(done[1], dict) else None
+            if isinstance(done[1], Exception):  # 評分失敗不影響結果畫面
+                print(f"[evaluator] {type(done[1]).__name__}: {done[1]}")
         result = {"type": "result", "scene": self.defn.id, "title": self.defn.title, "extra": [],
                   "money_left": None, "notes": [], **outcome, "score": score,
                   "replayable": self.defn.replayable}
+        if memories:
+            result["memories"] = memories
+            for name, facts in memories.items():
+                result["notes"] = result["notes"] + [f"🧠 {name} 記住了：" + "、".join(
+                    f[len("The student "):].rstrip(".") for f in facts)]
         if self.profile is not None:
             delta = self.defn.profile_delta(self.ctx, outcome, score)
+            if memories:
+                delta["memories"] = memories
             result["profile_delta"] = self.profile.apply(delta, {
                 "scene": self.defn.id, "title": self.defn.title,
                 "completed": outcome["completed"], "total": outcome["total_items"]})
             result["profile"] = self.profile.view()
         return result
+
+    async def _remember(self, evaluator) -> dict:
+        """長期記憶：角色記住玩家這一場說的自己的事（記憶 Agent 抽出 + 程式驗證）。"""
+        targets = self.defn.memory_targets(self.ctx)
+        if not targets or self.profile is None:
+            return {}
+        said = [t for who, t in self.transcript if who == "PLAYER"]
+        known = self.profile.data.get("memories", {})
+        try:
+            facts = await memory.extract(evaluator.build(), said, sum((known.get(n, []) for n in targets), []))
+        except Exception as e:
+            print(f"[memory] {type(e).__name__}: {e}")
+            return {}
+        return {n: facts for n in targets} if facts else {}
 
 
 def _final_text(e: OutputGuardrailTripwireTriggered) -> str:

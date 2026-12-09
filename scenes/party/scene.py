@@ -251,7 +251,11 @@ class Party(GroupSceneDef):
         rel = {n: min(2, len(v)) for n, v in ctx.learned.items() if v}
         return {"energy": -self.energy_cost, "english": english_delta(score),
                 "vocab_new": (score or {}).get("vocab", []), "relationships": rel,
-                "known": {n: list(v) for n, v in ctx.learned.items() if v}}
+                "known": {n: list(v) for n, v in ctx.learned.items() if v}, "player_name": ctx.name}
+
+    def memory_targets(self, ctx: PartyContext) -> list[str]:
+        """聊過天的人會記住玩家說的自己的事（下次約會會提起）。"""
+        return [n for n in FACTS if ctx.learned[n] or ctx.talked[n]]
 
 
 SCENE = Party()
