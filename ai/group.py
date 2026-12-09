@@ -45,7 +45,7 @@ def clean_line(text: str, me: str, others: list[str]) -> str:
 class GroupScene(Scene):
     def __init__(self, provider: str | None = None, scene: str = "party", profile: Profile | None = None):
         self.provider = models.get(provider)
-        self.defn = scenes.get(scene)
+        self.defn = scenes.get(scene).for_profile(profile)
         self.skill = self.defn.skill
         self.profile = profile
         self.ctx = self.defn.new_context(profile)

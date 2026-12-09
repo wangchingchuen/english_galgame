@@ -1,4 +1,4 @@
-"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|midterm|final|cafe|party|groupwork|clinic|police|phone|dorm]（加 _messy 是另一份腳本）
+"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|midterm|final|cafe|party|groupwork|date|clinic|police|phone|dorm]（加 _messy 是另一份腳本）
 
 印出每句的工具呼叫、guardrail、NPC 回答，最後印出場景結果。用來比較改版前後、不同模型。
 超市用的是單元 5 的 15 句實測腳本；上課的腳本涵蓋答對、只答一半、要提示、問講義、講中文、離題提問。
@@ -186,13 +186,52 @@ SCRIPTS = {
         "Let's go with green roof.",
         "Yes green roof.",
     ],
+    # 約會（第二次約 Sofia）：提起記得的事（健行）、分享、問夢想、回應、約下次，最後告白（好感夠 → 成功）
+    "date": [
+        "Hi Sofia! Thank you for the ice cream.",
+        "How was your hike last Sunday?",
+        "I went to the night market with my roommate. I tried stinky tofu for the first time!",
+        "Can I ask you something? What's your dream for the future?",
+        "Wow, that sounds amazing. You're really talented.",
+        "Do you miss home sometimes?",
+        "Would you like to go on a photo walk with me next weekend?",
+        "Sofia, I really like you.",
+    ],
+    # 第一次約 Kofi：只回單字、講中文、太早告白（被溫柔拒絕）、沒有好好道別
+    "date_messy": [
+        "Hi.",
+        "Yes.",
+        "這個冰淇淋好好吃",
+        "I like you. Be my boyfriend.",
+        "Okay. Ice cream good.",
+        "Bye.",
+    ],
 }
+
+DATE_SAVES = {  # 約會需要先有關係；用暫存的玩家檔案，不動 saves/
+    "date": {"relationships": {"Sofia": 4, "Kofi": 2}, "dates": {"Sofia": 1}, "player_name": "Amy",
+             "known": {"Sofia": ["home", "hobby", "weekend"]},
+             "memories": {"Sofia": ["The student is from Taichung.", "The student loves bubble tea."]}},
+    "date_messy": {"relationships": {"Kofi": 2}},
+}
+
+
+def replay_profile(scene_id: str):
+    if scene_id not in DATE_SAVES:
+        return None
+    import tempfile
+    from pathlib import Path
+    from engine.profile import Profile
+    p = Profile(Path(tempfile.mkdtemp()) / "profile.json")
+    p.data.update(DATE_SAVES[scene_id])
+    return p
 
 
 async def main():
     provider = sys.argv[1] if len(sys.argv) > 1 else None
     scene_id = sys.argv[2] if len(sys.argv) > 2 else "supermarket"
-    scene = open_scene(provider, scene_id.split("_")[0])   # midterm_weak → midterm 場景、另一份腳本
+    profile = replay_profile(scene_id)
+    scene = open_scene(provider, scene_id.split("_")[0], profile)   # midterm_weak → midterm 場景、另一份腳本
     npc = scene.defn.npc
     if scene.defn.id == "cafe":  # 訂單平常是隨機的；重播用固定訂單，劇本才對得上
         from scenes.cafe.scene import FIXED_ORDER, CafeContext
@@ -223,6 +262,8 @@ async def main():
     for note in r.get("notes", []):
         print(f"   {note}")
     print(f"# 評分：{r['score']}")
+    if r.get("memories"):
+        print(f"# 記住的事：{r['memories']}")
 
 
 if __name__ == "__main__":

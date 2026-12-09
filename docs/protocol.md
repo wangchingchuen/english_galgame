@@ -33,6 +33,8 @@
    "relationships": {"Maya": 0, "Professor Grant": 0},
    "grades": {"ENV 101": [83]},
    "known": {"Kofi": ["home", "hobby"]},
+   "memories": {"Sofia": ["The student is from Taichung."]}, "dates": {"Sofia": 1},
+   "romance": null, "player_name": "Amy",
    "history": [{"day": 1, "scene": "supermarket", "title": "Maple Corner Market", "completed": 6, "total": 6}],
    "event": {"kind": "police", "icon": "🚨", "title": "錢包不見了！", "text": "早上發現錢包不見了……"},
    "news": ["🎉 有人把錢包送到 Campus Safety Office 了！退回 $45"],
@@ -54,6 +56,9 @@
   上課取最好的一次，總成績 = 上課 40% + 期中考 60%，還沒考期中考時 `total` 是 `null`
 - 期中考（`midterm`）考完或錯過就不在 `scenes` 裡；考試日之前 `available: false`，`reason` 寫還有幾天
 - 期末考（`final`）一樣；`exam` 會換成下一場考試（多了 `kind`: `midterm` / `final`、`name`），期末考之後 `report` 多了 `final`，總成績 = 上課 30% + 期中 30% + 期末 40%
+- `known`：玩家知道每個角色的哪些事（`home`、`major`、`hobby`、`weekend`，約會多了 `dream`、`feelings`）；`memories`：角色記得玩家的事
+  （記憶 Agent 抽出、程式驗證過的句子，每人最多 8 件）；`dates`：和誰約會過幾次；`romance`：告白成功後是 `{"partner":"Sofia","day":12}`
+- 約會（`date`）的卡片 `npc` 是這次的對象（關係最好的同學；在一起之後固定是那個人），還沒有人關係 ≥ 2 時是 `"？"`、`available: false`
 - 打工（`cafe`）的卡片多了 `pay`（例如 `"+$12~15"`）；一天只能上一班，上過之後 `available: false`、`reason` 是「今天已經上過班了」
 
 ### `scene`（`start` 之後第一個送）
@@ -103,6 +108,8 @@
 - 期末考同上，`profile_delta` 是 `final: {"ENV 101": 80}`
 - 打工的結果多了 `pay`（薪水 + 小費）和 `tip`；`profile_delta.money` 是正的
 - 派對的 `profile_delta` 多了 `known: {"Kofi": ["home", "hobby"]}`（玩家知道的事，存進玩家檔案的 `known`）和 `relationships`（每個人最多 +2）；小組討論的 `grade` 算進 ENV 101 的課堂成績
+- 約會的 `profile_delta` 多了 `dates: {"Sofia": 1}`、`known`（這次聊到的事）、`money: -8`；告白成功多 `romance`
+- 會記住玩家的場景（派對、約會）結果多了 `memories: {"Sofia": ["The student is from Taichung."]}`，`profile_delta` 也有一樣的 `memories`，`notes` 多一行「🧠 Sofia 記住了：…」
 - 手機壞了的 `profile_delta.money` 是負的維修費，沒有送修時 `event_resolved: false`（事件留著，可以再去）；宿舍漏水沒送出維修單也一樣
 - 突發事件的 `profile_delta` 會多 `event_resolved: true` 和 `tomorrow: [{"money": 45, "energy_penalty": 30, "note": "…"}]`（隔天早上才套用）；`money` 可能是正的（退回的錢）
 `score` 可能是 `null`（評分失敗）。
