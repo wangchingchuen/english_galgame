@@ -1,6 +1,7 @@
-"""學期行事曆（簡單版）：第幾週星期幾、期中考和期末考在哪一天、ENV 101 的總成績。
+"""學期行事曆：第幾週星期幾、每週的課表、期中考和期末考在哪一天、ENV 101 的總成績、學期最後一天。
 
-第 1 天是第 1 週的星期一。考試日存在玩家檔案（exam_day、final_day）；錯過考試，那一天結束時記 0 分。
+第 1 天是第 1 週的星期一，學期有兩週（第 14 天星期日結束，那天晚上看結局，engine/ending.py）。
+課表（SCHEDULE）：上課一、三，小組討論二、四，打工週一到週六，派對五、六，約會六、日；不在表上的場景每天都行。考試日存在玩家檔案（exam_day、final_day）；錯過考試，那一天結束時記 0 分。
 用法（測試用）：python -m engine.calendar exam|final   → 把今天設成考試日
 """
 import os
@@ -10,6 +11,10 @@ WEEKDAYS = ["星期一", "星期二", "星期三", "星期四", "星期五", "�
 WEEKDAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MIDTERM_DAY = int(os.getenv("MIDTERM_DAY", "5"))   # 第 1 週星期五
 FINAL_DAY = int(os.getenv("FINAL_DAY", "12"))      # 第 2 週星期五
+SEMESTER_DAYS = int(os.getenv("SEMESTER_DAYS", "14"))  # 學期最後一天（第 2 週星期日）
+SCHEDULE_ON = os.getenv("SCHEDULE", "on") != "off"     # 測試或想自由玩：SCHEDULE=off 不限制星期幾
+SCHEDULE = {"classroom": (0, 2), "groupwork": (1, 3), "cafe": (0, 1, 2, 3, 4, 5), "party": (4, 5), "date": (5, 6)}
+WEEKDAYS_SHORT = ["一", "二", "三", "四", "五", "六", "日"]
 COURSE = "ENV 101"
 CLASS_WEIGHT, EXAM_WEIGHT = 0.4, 0.6                # 還沒考期末：上課 40% + 期中 60%
 FINAL_WEIGHTS = (0.3, 0.3, 0.4)                     # 考完期末：上課 30% + 期中 30% + 期末 40%
@@ -28,6 +33,34 @@ def week(day: int) -> int:
 
 def date_label(day: int) -> str:
     return f"第 {week(day)} 週 {WEEKDAYS[weekday(day)]}"
+
+
+def on_schedule(scene_id: str, day: int) -> bool:
+    return not SCHEDULE_ON or scene_id not in SCHEDULE or weekday(day) in SCHEDULE[scene_id]
+
+
+def days_label(scene_id: str) -> str:
+    """「一、三」；每天都可以 → 空字串。"""
+    if scene_id not in SCHEDULE or not SCHEDULE_ON:
+        return ""
+    return "、".join(WEEKDAYS_SHORT[d] for d in SCHEDULE[scene_id])
+
+
+def timetable(data: dict) -> list[dict]:
+    """這一週的課表（給選單）：每天有哪些固定的場景、考試、是不是今天、是不是學期最後一天。"""
+    day = data["day"]
+    start = day - weekday(day)
+    out = []
+    for d in range(start, start + 7):
+        exam = next((EXAMS[k][2] for k in EXAMS if data.get(EXAMS[k][0]) == d), None)
+        out.append({"day": d, "label": WEEKDAYS_SHORT[weekday(d)], "today": d == day, "past": d < day,
+                    "scenes": [sid for sid, wd in SCHEDULE.items() if weekday(d) in wd] if SCHEDULE_ON else [],
+                    "exam": exam, "last": d == SEMESTER_DAYS, "after": d > SEMESTER_DAYS})
+    return out
+
+
+def days_left(data: dict) -> int:
+    return SEMESTER_DAYS - data["day"]
 
 
 def exam_taken(data: dict, kind: str = "midterm") -> bool:

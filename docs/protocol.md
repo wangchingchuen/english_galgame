@@ -15,7 +15,7 @@
 | `say` | `text` | 玩家說的話 |
 | `end` | | 離開場景，server 判定結果、評分、更新玩家檔案 |
 | `voice` | `on`, `voice` | 開關語音、換聲音 |
-| `end_day` | | 結束今天：今天是考試日卻沒考 → 期中考 0 分；day +1、套用昨天留下的效果（`tomorrow`）、體力回滿（扣掉懲罰），擲骰決定有沒有突發事件，回傳新的 `menu` |
+| `end_day` | | 結束今天：今天是考試日卻沒考 → 期中考 0 分；day +1、套用昨天留下的效果（`tomorrow`）、體力回滿（扣掉懲罰），擲骰決定有沒有突發事件，回傳新的 `menu`。學期最後一天（第 14 天）不會 +1，而是產生結局：先送 `{"type":"evaluating","what":"letter"}`（角色在寫告別信），再送帶 `profile.ending` 的 `menu`；結局之後 `end_day` 不做事 |
 | `debug_event` | `kind`（`clinic` / `police` / `phone` / `dorm`） | 測試用：直接觸發突發事件，回傳新的 `menu` |
 | `new_game` | | 重設玩家檔案，回傳新的 `menu` |
 
@@ -58,6 +58,9 @@
 - 期末考（`final`）一樣；`exam` 會換成下一場考試（多了 `kind`: `midterm` / `final`、`name`），期末考之後 `report` 多了 `final`，總成績 = 上課 30% + 期中 30% + 期末 40%
 - `known`：玩家知道每個角色的哪些事（`home`、`major`、`hobby`、`weekend`，約會多了 `dream`、`feelings`）；`memories`：角色記得玩家的事
   （記憶 Agent 抽出、程式驗證過的句子，每人最多 8 件）；`dates`：和誰約會過幾次；`romance`：告白成功後是 `{"partner":"Sofia","day":12}`
+- `timetable`：這一週 7 天 `[{"day":8,"label":"一","today":false,"past":true,"scenes":["classroom","cafe"],"exam":null,"last":false,"after":false}, …]`（`scenes` 是那天才開的場景，`last` = 學期最後一天，`after` = 學期結束後）；`days_left`：學期還剩幾天
+- 卡片多了 `days`（例如 `"一、三"`；每天都有 = 空字串）。不是那天就 `available: false`、`reason: "課表：今天星期二沒有"`
+- `ending`：學期結束前是 `null`；之後是 `{"id":"perfect","icon":"🌟","title":"完美的交換學期","title_en":"The Perfect Semester","text":"…","dims":[{"label":"🎓 ENV 101","value":"B（86 分）","good":true}, …],"writer":"Sofia","letter":{"writer":"Sofia","text":"Dear Amy, …","by":"agent"|"fallback"},"day":14}`；這時所有場景 `available: false`（`reason: "學期結束了"`），只能 `new_game`
 - 約會（`date`）的卡片 `npc` 是這次的對象（關係最好的同學；在一起之後固定是那個人），還沒有人關係 ≥ 2 時是 `"？"`、`available: false`
 - 打工（`cafe`）的卡片多了 `pay`（例如 `"+$12~15"`）；一天只能上一班，上過之後 `available: false`、`reason` 是「今天已經上過班了」
 
@@ -88,7 +91,7 @@
 - `{"type":"voice","id":3,"seq":0,"url":"/tts/….wav","last":false}` 或 `{"type":"voice","id":3,"seq":0,"error":"…","text":"…"}`
 - `{"type":"tool","name","args","result"}`、`{"type":"guardrail","name","detail"}`、`{"type":"usage","tokens","total"}`、`{"type":"error","message"}`
 - `{"type":"scene_over"}`：場景的目標完成了（結帳成功、問題都答完）
-- `{"type":"evaluating"}`
+- `{"type":"evaluating"}`（學期結束寫信時多 `"what":"letter"`）
 
 ### `result`
 ```json

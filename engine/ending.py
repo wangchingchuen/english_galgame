@@ -1,0 +1,205 @@
+"""學期結局：最後一天晚上，由程式從玩家檔案決定結局；最親近的角色寫一封告別信。
+
+- 結局（compute）全部由程式判斷：ENV 101 總成績、英文能力、朋友（關係 ≥ 3 的同學）、戀愛、存款
+- 告別信（write_letter）交給那個角色的 Agent，用他記得玩家的事（profile["memories"]）寫。
+  程式驗證：要是英文、長度合理、真的提到一件記得的事（或玩家的名字）；不合格或逾時就用固定的信
+"""
+import re
+
+from engine import calendar
+
+CLASSMATES = ("Sofia", "Kofi", "Hana")
+FRIEND_AT = 3
+
+ENDINGS = {  # id → (圖示, 中文標題, 英文標題, 結語)
+    "perfect": ("🌟", "完美的交換學期", "The Perfect Semester",
+                "成績亮眼、英文進步、身邊還有一個重要的人。這學期會是你最常想起的回憶。"),
+    "romance": ("💕", "湖邊的約定", "A Promise by the Lake",
+                "成績不一定完美，但你在這裡遇見了一個人。下學期，你們約好還要一起去 Silver Lake。"),
+    "scholar": ("🎓", "學霸交換生", "Top of the Class",
+                "教授在你的成績單上寫了「Excellent work」。英文和專業都進步了，回國後大家都問你怎麼辦到的。"),
+    "popular": ("🌍", "交到一群好朋友", "Friends Around the World",
+                "Sofia、Kofi、Hana 都說暑假要來找你。你有了米蘭、阿克拉和大阪的沙發可以睡。"),
+    "saver": ("💰", "精打細算的留學生", "The Smart Saver",
+              "你把生活費管得很好，最後還剩下一筆錢，可以買機票去旅行。"),
+    "struggle": ("📉", "差一點就被當", "A Close Call",
+                 "ENV 101 沒有過。不過你撐完了一整個學期，下次會更好。"),
+    "ordinary": ("🌱", "平凡但充實的學期", "A Quiet, Full Semester",
+                 "沒有什麼大事，但每一天你都用英文過生活。這就是最大的進步。"),
+}
+
+
+def english_level(total: int) -> tuple[str, bool]:
+    if total >= 12:
+        return "流利 Fluent", True
+    if total >= 5:
+        return "進步很多 Much better", True
+    if total >= 0:
+        return "還在努力 Getting there", False
+    return "需要加油 Keep practicing", False
+
+
+def closest(data: dict) -> str | None:
+    """寫信的人：在一起的人；不然關係最好的同學（至少 1）。"""
+    rom = (data.get("romance") or {}).get("partner")
+    if rom:
+        return rom
+    rel = data.get("relationships", {})
+    best = max(CLASSMATES, key=lambda n: (rel.get(n, 0), -CLASSMATES.index(n)))
+    return best if rel.get(best, 0) >= 1 else None
+
+
+def compute(data: dict) -> dict:
+    rep = calendar.report(data).get(calendar.COURSE) or {}
+    total = rep.get("total")
+    grade = rep.get("letter") or "F"
+    eng = sum(data.get("english", {}).values())
+    level, eng_ok = english_level(eng)
+    rel = data.get("relationships", {})
+    friends = [n for n in CLASSMATES if rel.get(n, 0) >= FRIEND_AT]
+    partner = (data.get("romance") or {}).get("partner")
+    money = round(data.get("money", 0), 2)
+    good_grade = grade in ("A", "B")
+
+    if partner and good_grade and eng_ok:
+        eid = "perfect"
+    elif partner:
+        eid = "romance"
+    elif grade == "F":
+        eid = "struggle"
+    elif good_grade and eng_ok:
+        eid = "scholar"
+    elif len(friends) >= 2:
+        eid = "popular"
+    elif money >= 100:
+        eid = "saver"
+    else:
+        eid = "ordinary"
+    icon, title, title_en, text = ENDINGS[eid]
+    dims = [
+        {"label": "🎓 ENV 101", "value": f"{grade}（{total if total is not None else 0} 分）", "good": good_grade},
+        {"label": "🗣️ 英文", "value": f"{level}（{eng:+d}）", "good": eng_ok},
+        {"label": "🤝 朋友", "value": "、".join(friends) or "還不熟", "good": bool(friends)},
+        {"label": "💕 戀愛", "value": partner or "—", "good": bool(partner)},
+        {"label": "💵 存款", "value": f"${money:.2f}", "good": money >= 50},
+    ]
+    return {"id": eid, "icon": icon, "title": title, "title_en": title_en, "text": text, "dims": dims,
+            "writer": closest(data), "letter": None, "day": data["day"]}
+
+
+# ---------- 告別信 ----------
+def to_you(memory: str) -> str:
+    """「The student loves bubble tea.」→「you love bubble tea」"""
+    m = re.match(r"(?i)the student('s)?\s+(\S+)(.*)", memory.strip().rstrip("."))
+    if not m:
+        return ""
+    if m.group(1):
+        return f"your {m.group(2)}{m.group(3)}"
+    verb, rest = m.group(2), m.group(3)
+    v = {"is": "are", "was": "were", "has": "have", "does": "do"}.get(verb.lower())
+    if not v:
+        if re.search(r"[^aeiou]ies$", verb):
+            v = verb[:-3] + "y"
+        elif re.search(r"(sh|ch|x|ss|o)es$", verb):
+            v = verb[:-2]
+        elif verb.endswith("s") and not verb.endswith("ss"):
+            v = verb[:-1]
+        else:
+            v = verb
+    rest = re.sub(r"\btheir\b", "your", re.sub(r"\bthey\b", "you", rest))
+    return f"you {v}{rest}"
+
+
+def fallback_letter(writer: str, name: str, memories: list[str], partner: bool) -> str:
+    dear = name or "friend"
+    lines = [f"Dear {dear},", "", "This semester went by so fast."]
+    mem = [to_you(m) for m in memories[-2:] if to_you(m)]
+    if mem:
+        lines.append(f"I still remember that {mem[-1]}.")
+    lines.append("Thank you for all the talks. Your English got so much better!" if not partner
+                 else "Our walks by the lake are my favorite memory. I can't wait to see you again.")
+    lines += ["", "Love," if partner else "Your friend,", writer]
+    return "\n".join(lines)
+
+
+LETTER_PROMPT = """{persona}
+The exchange semester is over. Write a short, warm goodbye letter to the student{name_part}.
+- Simple, friendly English, 3 to 5 sentences. Start with "Dear {dear},". End with your name, {writer}.
+- {relation}
+- The student TOLD you these things. You were not there, so never write "we" about them:
+{memories}
+  Mention one of them like this: "{example}"
+- Never invent things you did together (trips, parties, study sessions, visits). Only talk about your
+  feelings, the semester, and the future (for example: "I hope we can meet again").
+- Write only the letter."""
+
+SHARED = re.compile(r"\b(we|us|our|together)\b", re.I)
+FUTURE_OR_FEELING = re.compile(r"\b(will|'ll|let'?s|hope|can'?t wait|someday|one day|next|miss|keep in touch|"
+                               r"wish|want|would|should|could|glad|happy|grateful|thank)\b", re.I)
+LAKE = re.compile(r"\b(lake|walks?|walked|ice cream)\b", re.I)
+PAST_SHARED = re.compile(r"\b(those|the) times we\b|\bwe (were|went|had|did|visited|explored|tried|ate|studied|played|watched|spent|laughed|cried|"
+                         r"danced|cooked|shared|stayed)\b|\bour (study|dorm|late|night|movie|road|weekend|trips?|"
+                         r"adventures?|parties|party|sessions?|visits?|late-night|chats)\b", re.I)
+
+
+def invented_together(text: str, hooks: set[str], couple: bool) -> str | None:
+    """「我們一起去逛夜市」這種沒發生過的事：回傳那一句；沒有 → None。
+    含 we/us/our 的句子只能講未來或心情；提到記得的事的句子不能有「我們」。交往對象的湖邊散步是真的（約會）。"""
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
+        if not SHARED.search(sent):
+            continue
+        low = sent.lower()
+        if any(w in low for w in hooks):
+            return sent
+        if couple and LAKE.search(sent):
+            continue
+        if PAST_SHARED.search(sent) or not FUTURE_OR_FEELING.search(sent):
+            return sent
+    return None
+
+
+def valid_letter(text: str, name: str, memories: list[str], couple: bool = False) -> bool:
+    from ai.memory import content_words
+    from ai.npc import is_not_english
+    words = len(text.split())
+    if is_not_english(text) or not 20 <= words <= 160 or re.search(r"[\[{<]", text):
+        return False
+    low = text.lower()
+    hooks = {w for m in memories for w in content_words(m[len("the student"):])}
+    if invented_together(text, hooks, couple):
+        return False
+    return bool(hooks and any(w in low for w in hooks)) or (not memories and bool(name) and name.lower() in low)
+
+
+async def write_letter(model, data: dict, ending: dict) -> dict:
+    """回傳 {"writer", "text", "by": "agent"|"fallback"}；沒有寫信的人回傳 None。"""
+    writer = ending.get("writer")
+    if not writer:
+        return None
+    from scenes.date.scene import PARTNERS
+    name = data.get("player_name", "")
+    memories = data.get("memories", {}).get(writer, [])
+    partner = (data.get("romance") or {}).get("partner") == writer
+    try:
+        from agents import Agent, ModelSettings, Runner
+        prompt = LETTER_PROMPT.format(
+            persona=PARTNERS[writer]["persona"], name_part=f" named {name}" if name else "",
+            dear=name or "friend", writer=writer,
+            example=(f"I remember you told me that {to_you(memories[-1])}." if memories and to_you(memories[-1])
+                     else "I hope we can meet again one day."),
+            relation=("You two are a couple now; the letter can be sweet." if partner
+                      else "You are good friends from class and the dorm party."),
+            memories="\n".join(f"  - {m}" for m in memories[-4:]) or "  - (nothing special; talk about the semester)")
+        agent = Agent(name=writer, instructions=prompt, model=model, model_settings=ModelSettings(temperature=0.6))
+        ask = "Write the letter now."
+        for _ in range(2):  # 不合格：告訴它哪一句有問題，重寫一次
+            result = await Runner.run(agent, ask, max_turns=1)
+            text = str(result.final_output).strip().strip('"')
+            if valid_letter(text, name, memories, partner):
+                return {"writer": writer, "text": text, "by": "agent"}
+            bad = invented_together(text, set(), partner)
+            ask = ("Write the letter again. " + (f'This sentence describes something you never did together: "{bad}". '
+                                                 if bad else "") + 'Use "I remember you told me that ...".')
+    except Exception as e:  # 逾時、模型錯誤：用固定的信
+        print(f"[letter] {type(e).__name__}: {e}")
+    return {"writer": writer, "text": fallback_letter(writer, name, memories, partner), "by": "fallback"}

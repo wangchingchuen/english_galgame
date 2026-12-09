@@ -33,6 +33,7 @@ DEFAULT = {
     "dates": {},        # 角色 → 約會過幾次
     "romance": None,    # 告白成功：{"partner": 名字, "day": 第幾天}
     "player_name": "",  # 玩家自我介紹時說的名字
+    "ending": None,     # 學期結束後的結局（engine/ending.py）
 }
 MEMORY_KEEP = 8  # 每個角色最多記得玩家幾件事（舊的先忘）
 
@@ -68,6 +69,8 @@ class Profile:
         d["date"] = calendar.date_label(d["day"])
         d["exam"] = calendar.next_exam(d)
         d["report"] = calendar.report(d)
+        d["timetable"] = calendar.timetable(d)
+        d["days_left"] = calendar.days_left(d)
         d["vocab"] = d["vocab"][-VOCAB_KEEP:]
         if d.get("event"):  # 情境卡的細節只在場景裡給
             d["event"] = {k: v for k, v in d["event"].items() if k != "case"}
@@ -82,11 +85,25 @@ class Profile:
     def end_day(self, rng: random.Random | None = None, chance: float | None = None):
         from engine import events
         with self._lock:
+            if self.data.get("ending"):  # 學期已經結束：只能開新遊戲
+                return
             closing = calendar.close_day(self.data)
+            if self.data["day"] >= calendar.SEMESTER_DAYS:  # 學期最後一天晚上：結局
+                from engine import ending
+                self.data["ending"] = ending.compute(self.data)
+                self.data["news"] = closing
+                self.save()
+                return
             self.data["day"] += 1
             kw = {} if chance is None else {"chance": chance}
             self.data["news"] = closing + events.new_day(self.data, rng or random.Random(), **kw)
             self.save()
+
+    def set_letter(self, letter: dict | None):
+        with self._lock:
+            if self.data.get("ending"):
+                self.data["ending"]["letter"] = letter
+                self.save()
 
     def trigger_event(self, kind: str, rng: random.Random | None = None):
         """測試用：直接觸發一個突發事件。"""

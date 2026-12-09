@@ -7,6 +7,7 @@
 import re
 
 from ai.skills import SceneSkill, load
+from engine import calendar
 from engine.context import SceneContext
 
 
@@ -43,7 +44,7 @@ class SceneDef:
         ok, reason = self.available(profile)
         return {"id": self.id, "title": self.title, "subtitle": self.subtitle, "npc": self.npc,
                 "icon": self.icon, "energy_cost": self.energy_cost, "available": ok, "reason": reason,
-                "emergency": self.emergency}
+                "emergency": self.emergency, "days": calendar.days_label(self.id)}
 
     def visible(self, profile) -> bool:
         """突發事件的場景只在事件發生時出現。"""
@@ -55,6 +56,11 @@ class SceneDef:
     def available(self, profile) -> tuple[bool, str]:
         if not self.visible(profile):
             return False, "現在沒有需要處理的事"
+        if profile is not None and profile.data.get("ending"):
+            return False, "學期結束了"
+        if profile is not None and not calendar.on_schedule(self.id, profile.data["day"]):
+            today = calendar.WEEKDAYS[calendar.weekday(profile.data["day"])]
+            return False, f"課表：今天{today}沒有"
         if not profile.can_afford(self.energy_cost):
             return False, "體力不夠，先結束今天休息"
         return True, ""
