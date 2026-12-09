@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from agents import RunContextWrapper
+from ai.npc import RunContextWrapper
 
 from ai.npc import tool
 from engine.context import SceneContext

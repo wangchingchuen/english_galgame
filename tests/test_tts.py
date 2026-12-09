@@ -67,7 +67,7 @@ def test_websocket_sends_voice_per_sentence(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "profile", server.Profile(tmp_path / "p.json"))
     with TestClient(server.app) as c, c.websocket_connect("/ws") as ws:
         assert ws.receive_json()["tts"]["engine"] == "fake"
-        ws.send_json({"type": "start", "provider": "ollama", "voice_on": True, "voice": "af_heart"})
+        ws.send_json({"type": "start", "voice_on": True, "voice": "af_heart"})
         assert ws.receive_json()["type"] == "scene"
         assert ws.receive_json()["type"] == "state"
         greet = ws.receive_json()
@@ -85,7 +85,7 @@ def test_websocket_no_voice_when_muted(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "profile", server.Profile(tmp_path / "p.json"))
     with TestClient(server.app) as c, c.websocket_connect("/ws") as ws:
         ws.receive_json()
-        ws.send_json({"type": "start", "provider": "ollama", "voice_on": False})
+        ws.send_json({"type": "start", "voice_on": False})
         ws.receive_json(), ws.receive_json(), ws.receive_json()
         ws.send_json({"type": "end"})  # 下一個訊息應該是 evaluating，而不是 voice
         assert ws.receive_json()["type"] == "evaluating"

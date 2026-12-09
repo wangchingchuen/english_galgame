@@ -100,8 +100,8 @@ class SceneDef:
         """這一句由程式直接回（ai.npc.NpcReply），不呼叫模型；None = 交給 NPC。"""
         return None
 
-    async def grade_with(self, model, ctx, transcript) -> dict | None:
-        """場景自己的評分（例如考試的獨立評分 Agent）。回傳和評分 Agent 一樣格式的分數；None = 用一般的評分 Agent。"""
+    async def grade_with(self, preset, ctx, transcript, usage=None) -> dict | None:
+        """場景自己的評分（例如考試的獨立評分模型，ai/llm.py 的 exam）。回傳和評分 Agent 一樣格式的分數；None = 用一般的評分 Agent。"""
         return None
 
     def closing_line(self) -> str:

@@ -1,4 +1,4 @@
-"""照固定的測試劇本自動重播一場：python replay.py [ollama|cloud] [supermarket|classroom|midterm|final|cafe|party|groupwork|date|clinic|police|phone|dorm]（加 _messy 是另一份腳本）
+"""照固定的測試劇本自動重播一場：python replay.py [balanced|quality] [supermarket|classroom|midterm|final|cafe|party|groupwork|date|clinic|police|phone|dorm]（加 _messy 是另一份腳本）
 
 印出每句的工具呼叫、guardrail、NPC 回答，最後印出場景結果。用來比較改版前後、不同模型。
 超市用的是單元 5 的 15 句實測腳本；上課的腳本涵蓋答對、只答一半、要提示、問講義、講中文、離題提問。
@@ -237,7 +237,7 @@ async def main():
         from scenes.cafe.scene import FIXED_ORDER, CafeContext
         scene.ctx = CafeContext(order=dict(FIXED_ORDER), original=dict(FIXED_ORDER),
                                 change=("size", "large") if scene_id == "cafe" else None)
-    print(f"# 場景：{scene.defn.title}　模型：{scene.provider.label}\n")
+    print(f"# 場景：{scene.defn.title}　模型：{scene.label}\n")
     for i, text in enumerate(SCRIPTS[scene_id], 1):
         if scene.ctx.finished and scene_id == "supermarket":
             break
@@ -252,11 +252,12 @@ async def main():
                 elif ev["type"] == "clerk":
                     print(f"   {ev.get('speaker') or npc} ({ev['emotion']}): {ev['line']}")
                 elif ev["type"] == "usage":
-                    print(f"   ({ev['tokens']} tokens, {time.perf_counter() - t0:.1f}s)")
+                    print(f"   ({ev['tokens']} tokens, 快取命中 {ev.get('cache_hit', 0):.0%}, {time.perf_counter() - t0:.1f}s)")
         except Exception as e:
             print(f"   [錯誤] {e}")
     r = await scene.finish()
-    print(f"\n# 結果：{r['summary_line']}（{r['completed']}/{r['total_items']}），總 tokens {scene.total_tokens}")
+    print(f"\n# 結果：{r['summary_line']}（{r['completed']}/{r['total_items']}），總 tokens {scene.usage.tokens}，"
+          f"約 ${scene.usage.cost:.4f}（快取命中 {scene.usage.view()['cache_hit']:.0%}，{scene.usage.calls} 次呼叫）")
     for item in r["items"]:
         print(f"   {'✅' if item['ok'] else '❌'} {item['label']}（{item['note']}）")
     for note in r.get("notes", []):

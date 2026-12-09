@@ -11,17 +11,18 @@
 | type | 欄位 | 說明 |
 | --- | --- | --- |
 | `menu` | | 要求場景選單和玩家檔案 |
-| `start` | `scene`, `provider`, `voice_on`, `voice` | 開始一個場景。`voice` 是玩家選的 Maya 聲音；其他角色用場景自己的聲音 |
+| `start` | `scene`, `provider`, `voice_on`, `voice` | 開始一個場景。`provider` 是模型組合（`balanced` / `quality`，見 `info`）；server 收到後會在背景預熱 prompt cache。`voice` 是玩家選的 Maya 聲音；其他角色用場景自己的聲音 |
 | `say` | `text` | 玩家說的話 |
 | `end` | | 離開場景，server 判定結果、評分、更新玩家檔案 |
 | `voice` | `on`, `voice` | 開關語音、換聲音 |
-| `end_day` | | 結束今天：今天是考試日卻沒考 → 期中考 0 分；day +1、套用昨天留下的效果（`tomorrow`）、體力回滿（扣掉懲罰），擲骰決定有沒有突發事件，回傳新的 `menu`。學期最後一天（第 14 天）不會 +1，而是產生結局：先送 `{"type":"evaluating","what":"letter"}`（角色在寫告別信），再送帶 `profile.ending` 的 `menu`；結局之後 `end_day` 不做事 |
+| `end_day` | `provider`（選填） | 結束今天：今天是考試日卻沒考 → 期中考 0 分；day +1、套用昨天留下的效果（`tomorrow`）、體力回滿（扣掉懲罰），擲骰決定有沒有突發事件，回傳新的 `menu`。學期最後一天（第 14 天）不會 +1，而是產生結局：先送 `{"type":"evaluating","what":"letter"}`（角色在寫告別信），再送帶 `profile.ending` 的 `menu`；結局之後 `end_day` 不做事 |
 | `debug_event` | `kind`（`clinic` / `police` / `phone` / `dorm`） | 測試用：直接觸發突發事件，回傳新的 `menu` |
 | `new_game` | | 重設玩家檔案，回傳新的 `menu` |
 
 ## Server → Client
 ### `info`（連線後立刻送）
-`{"type":"info","providers":[{"id","label","available"}],"default":"ollama","tts":{"available","default","voices":[{"id","label"}],"engine"}}`
+`providers` 是 Claude 的模型組合（`balanced`：NPC Haiku 5.5、評分 Sonnet 5.5、考試和告別信 Opus 5.5；`quality`：NPC 也用 Sonnet 5.5）；沒有設定 API key 時 `available` 是 false。
+`{"type":"info","providers":[{"id","label","available"}],"default":"balanced","tts":{"available","default","voices":[{"id","label"}],"engine"}}`
 
 ### `menu`
 ```json
@@ -89,7 +90,7 @@
 - `{"type":"clerk","id":3,"line":"…","emotion":"happy","speaker":"Professor Grant"}`：NPC 說話（`clerk` 這個名字保留不改）。多人場景一句話可能有好幾個 `clerk`（不同的 `speaker`），還會多 `voice`（這個角色的聲音）
 - 多人場景每一句玩家的話會先送一個 `{"type":"tool","name":"director","args":{"by":"rule"|"agent"|"fallback"},"result":"Kofi"}`：導演決定誰回話
 - `{"type":"voice","id":3,"seq":0,"url":"/tts/….wav","last":false}` 或 `{"type":"voice","id":3,"seq":0,"error":"…","text":"…"}`
-- `{"type":"tool","name","args","result"}`、`{"type":"guardrail","name","detail"}`、`{"type":"usage","tokens","total"}`、`{"type":"error","message"}`
+- `{"type":"tool","name","args","result"}`、`{"type":"guardrail","name","detail"}`、`{"type":"usage","tokens","total","cost","cache_hit"}`（`tokens` 是這一句、`total` 是這一場；`cost` 是這一場的估算花費（美元）、`cache_hit` 是輸入從 prompt cache 讀的比例 0～1）、`{"type":"error","message"}`
 - `{"type":"scene_over"}`：場景的目標完成了（結帳成功、問題都答完）
 - `{"type":"evaluating"}`（學期結束寫信時多 `"what":"letter"`）
 
@@ -100,6 +101,7 @@
  "summary_line": "課堂成績 83%", "completed": 2, "total_items": 3,
  "extra": [], "money_left": null,
  "score": {"fluency": 1, "politeness": 2, "accuracy": 0, "vocab": ["…"], "tips": ["…"], "summary": "…"},
+ "usage": {"tokens": 41200, "cost": 0.0213, "calls": 9, "cache_hit": 0.86},
  "profile_delta": {"money": -19.02, "energy": -15, "english": {"fluency": 1},
                    "relationships": {"Professor Grant": 1}, "grade": {"ENV 101": 83}, "vocab_new": ["vegetation"]},
  "profile": {"…": "同 menu.profile"},

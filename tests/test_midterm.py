@@ -153,7 +153,7 @@ def test_ws_exam_day(client):
         card = next(s for s in m["scenes"] if s["id"] == "midterm")
         assert not card["available"] and m["profile"]["exam"]["in_days"] == 4 and m["profile"]["date"]
         server.profile.data["day"] = server.profile.data["exam_day"]
-        ws.send_json({"type": "start", "scene": "midterm", "provider": "ollama", "voice_on": False})
+        ws.send_json({"type": "start", "scene": "midterm", "voice_on": False})
         intro, st, greet = ws.receive_json(), ws.receive_json(), ws.receive_json()
         assert intro["npc"] == "Professor Novak" and "introduce yourself" in greet["line"]
         ws.send_json({"type": "end"})
@@ -167,20 +167,11 @@ def test_ws_exam_day(client):
 def test_closing_line_comes_from_the_engine():
     # 實測：狀態寫了「考完了」，考官還是又追問一題 → 考完的那一句由程式說，不呼叫模型
     from ai.session import Scene
-    s = Scene("ollama", "midterm")
+    s = Scene(None, "midterm")
     for line in GOOD[:3]:
         record_turn(s.ctx, line)
 
-    from agents.models.interface import Model
-
-    class Boom(Model):
-        async def get_response(self, *a, **k):
-            raise AssertionError("model was called")
-
-        async def stream_response(self, *a, **k):
-            raise AssertionError("model was called")
-            yield
-    s.agent = s.agent.clone(model=Boom())
+    # conftest 的假 Claude：被呼叫就直接失敗
 
     async def go():
         return [ev async for ev in s.turn(GOOD[3])]

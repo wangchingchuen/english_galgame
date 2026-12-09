@@ -3,7 +3,7 @@ import re
 from typing import Annotated
 
 from pydantic import Field
-from agents import RunContextWrapper
+from ai.npc import RunContextWrapper
 
 from ai.npc import tool
 from engine import db, state
