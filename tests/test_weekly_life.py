@@ -4,7 +4,8 @@ import pytest
 import scenes
 from engine import calendar, ending, events
 from engine.profile import Profile
-from scenes.date.scene import DateContext, cat_zh, scenery
+from scenes.date.scene import DateContext, cat_zh
+from scenes.date.spots import setting
 from scenes.party.scene import FACTS, TOPIC_RE, PartyContext, first_person
 from scenes.party.weeks import NEWS, NEWS_RE, THEMES, news_key, news_week
 
@@ -96,7 +97,7 @@ def test_party_hint_about_news():
 
 # ---------- 約會 ----------
 def test_date_scenery_changes_with_the_season(tmp_path):
-    assert "warm" in scenery(1) and "leaves" in scenery(5) and "windy" in scenery(7) and "snow" in scenery(10)
+    assert "warm" in setting(1) and "leaves" in setting(5) and "windy" in setting(7) and "snow" in setting(10)
     p = at(tmp_path, 69)                                # 第 10 週星期六
     p.data["relationships"] = {"Hana": 3}
     d = DATE.for_profile(p)

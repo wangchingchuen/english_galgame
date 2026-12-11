@@ -115,7 +115,8 @@ def test_profile_delta_and_once_per_day(tmp_path):
     delta = SCENE.profile_delta(c, out, None)
     assert delta["money"] == 15 and delta["relationships"] == {"Jordan": 1}
     p.apply(delta, {"scene": "cafe", "title": SCENE.title, "completed": 8, "total": 8})
-    assert p.data["money"] == 135 and SCENE.available(p) == (False, "今天已經上過班了，明天再來")
+    ok, why = SCENE.available(p)
+    assert p.data["money"] == 135 and not ok and why.startswith("今天已經上過班了")   # 錢夠多：不能加班
     p.end_day(rng=random.Random(0), chance=0)
     assert SCENE.available(p)[0]
 
