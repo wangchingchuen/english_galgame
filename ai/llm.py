@@ -168,7 +168,8 @@ async def call(name: str, *, system: str | list, messages: list, tools: list | N
               cache_control={"type": "ephemeral"}, output_config={"effort": r.effort})
     if tools:
         kw["tools"] = tools
-    api = client().beta.messages if r.model in FALLBACK_MODELS else client().messages
+    # 結構化輸出一律走 beta 端點：非 beta 的 messages.parse() 不接受頂層 cache_control（實測 TypeError）
+    api = client().beta.messages if (schema or r.model in FALLBACK_MODELS) else client().messages
     if r.model in FALLBACK_MODELS:
         kw.update(betas=[FALLBACK_BETA], fallbacks="default")
     resp = await (api.parse(output_format=schema, **kw) if schema else api.create(**kw))

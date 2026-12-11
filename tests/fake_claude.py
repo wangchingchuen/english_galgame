@@ -6,6 +6,7 @@ handler(kw) 收到送給 API 的參數，回傳：
 - dict（請求有 output_format）→ 結構化輸出（parsed_output）
 - Exception                  → 丟出這個錯誤
 """
+import inspect
 import itertools
 import json
 import re
@@ -47,22 +48,31 @@ def last_text(kw: dict) -> str:
 
 
 class _Api:
-    def __init__(self, owner):
-        self.owner = owner
+    """參數先用真的 SDK 方法的簽名檢查：SDK 不接受的參數（例如非 beta 的 parse 沒有 cache_control）這裡也會報錯。"""
+
+    def __init__(self, owner, real):
+        self.owner, self.real = owner, real
+
+    def _check(self, name, kw):
+        inspect.signature(getattr(self.real, name)).bind(None, **kw)
 
     async def create(self, **kw):
+        self._check("create", kw)
         return self.owner._run(kw, None)
 
     async def parse(self, output_format=None, **kw):
+        self._check("parse", {**kw, "output_format": output_format})
         return self.owner._run(kw, output_format)
 
 
 class FakeClaude:
     def __init__(self, handler=None):
+        from anthropic.resources.beta.messages import AsyncMessages as BetaMessages
+        from anthropic.resources.messages import AsyncMessages
         self.handler = handler or self._unexpected
         self.calls: list[dict] = []
-        self.messages = _Api(self)
-        self.beta = SimpleNamespace(messages=_Api(self))
+        self.messages = _Api(self, AsyncMessages)
+        self.beta = SimpleNamespace(messages=_Api(self, BetaMessages))
 
     @staticmethod
     def _unexpected(kw):
