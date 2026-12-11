@@ -46,8 +46,8 @@ def test_schedule_can_be_turned_off(tmp_path, monkeypatch):
 # ---------- 結局 ----------
 def test_last_day_ends_the_semester(tmp_path):
     p = fresh(tmp_path, day=calendar.SEMESTER_DAYS, grades={"ENV 101": [90]}, exams={"ENV 101": 85},
-              finals={"ENV 101": 88}, english={"fluency": 150, "politeness": 160, "accuracy": 130},
-              relationships={"Hana": 24, "Kofi": 21}, romance={"partner": "Hana", "day": 60}, money=300)
+              finals={"ENV 101": 88}, english={"fluency": 170, "politeness": 180, "accuracy": 160},
+              relationships={"Hana": 30, "Kofi": 26, "Sofia": 22}, romance={"partner": "Hana", "day": 60}, money=420)
     p.end_day(chance=0)
     e = p.data["ending"]
     assert p.data["day"] == calendar.SEMESTER_DAYS and e["id"] == "perfect" and e["writer"] == "Hana"

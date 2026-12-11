@@ -625,6 +625,14 @@ button:disabled { cursor: not-allowed; }
 .ending-dims li { background: rgba(255,255,255,.75); border: 1.5px solid #ecd3b2; border-radius: 14px; padding: .45em .3em;
   display: flex; flex-direction: column; gap: .2em; }
 .ending-dims li.good { border-color: #8fbf8a; background: #f1faef; }
+.ending-bar { display: block; height: 7px; margin: .35em .4em .15em; border-radius: 6px; background: #f1e4d2; overflow: hidden; }
+.ending-bar > i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #f2cc8f, #81b29a); }
+.ending-dims li small { display: block; font-size: .72em; }
+.ending-total { display: flex; align-items: baseline; justify-content: center; gap: .3em; margin: 0 0 .6em; }
+.ending-total b { font-size: 2.4em; font-weight: 900; color: var(--green-d, #3d6e57); line-height: 1; }
+.ending-total small { font-weight: 800; color: var(--ink-soft); }
+.ending-total > span { margin-left: .5em; font-weight: 800; color: var(--ink-soft); font-size: .9em; }
+.ending-summary { margin: -.2em auto .9em; font-weight: 700; color: var(--ink-soft); }
 .ending-dims li span { font-size: .85em; color: var(--ink-soft); font-weight: 800; }
 .ending-letter { text-align: left; margin: 0 auto 1em; max-width: 36em; padding: .9em 1.2em; border-radius: 6px;
   background: repeating-linear-gradient(180deg, #fffdf6 0 1.6em, #f1e6d2 1.6em calc(1.6em + 1px)); border: 1.5px solid #e3cfae;

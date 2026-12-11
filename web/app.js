@@ -515,7 +515,7 @@ function renderMenuWeek(week, left) {
   el.menuWeek.hidden = false;
 }
 
-/** Semester ending ({icon, title, title_en, text, dims:[{label,value,good}], letter:{writer,text,by}}). */
+/** Semester ending ({icon, title, title_en, text, total, summary, dims:[{label,value,good,score,weight}], letter:{writer,text,by}}). */
 function showEnding(p) {
   const e = p.ending;
   game.endingSeen = e.day;
@@ -527,7 +527,11 @@ function showEnding(p) {
     <h2>${esc(e.title)}</h2>
     <p class="rsub">${esc(e.title_en)} · 交換學期結束 <span class="en">The semester is over</span></p>
     <p class="ending-text">${esc(e.text)}</p>
-    <ul class="ending-dims">${(e.dims || []).map((d) => `<li class="${d.good ? 'good' : ''}"><span>${esc(d.label)}</span><b>${esc(d.value)}</b></li>`).join('')}</ul>
+    ${e.total != null ? `<div class="ending-total"><b>${Number(e.total)}</b><small>/ 100</small><span>學期總分 <span class="en">Semester score</span></span></div>` : ''}
+    <ul class="ending-dims">${(e.dims || []).map((d) => `<li class="${d.good ? 'good' : ''}"><span>${esc(d.label)}</span><b>${esc(d.value)}</b>${d.score != null ? `
+      <i class="ending-bar" title="${Number(d.score)}% × 權重 ${Number(d.weight)}"><i style="width:${Math.max(0, Math.min(100, Number(d.score)))}%"></i></i>
+      <small class="muted">${Number(d.score)}% · 權重 ${Number(d.weight)}</small>` : ''}</li>`).join('')}</ul>
+    ${e.summary ? `<p class="ending-summary">${esc(e.summary)}</p>` : ''}
     ${letter}
     <div class="ending-actions">
       <button class="btn btn-ghost" type="button" data-act="look">看看這學期 <span class="en">Look back</span></button>
