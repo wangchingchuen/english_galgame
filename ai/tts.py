@@ -88,7 +88,7 @@ class TTS:
         self._kokoro = None
         self._load_error: str | None = None
         self._load_lock = threading.Lock()
-        self._run_lock = threading.Lock()  # 一次只跑一句，避免跟 Ollama 搶 CPU
+        self._run_lock = threading.Lock()  # 一次只跑一句（同時跑兩句兩句都變慢）
         self._cache: OrderedDict[str, bytes] = OrderedDict()
         self.voice_ids = {v for v, _ in VOICES} | NPC_VOICES
 
@@ -142,11 +142,13 @@ class TTS:
         if engine is None:
             raise RuntimeError(self._load_error or "TTS not available")
         with self._run_lock:
+            if k in self._cache:   # 等鎖的時候，同一句已經被別的請求做好了（例如背景預先生成的開場白）
+                return k, self._cache[k]
             samples, sr = engine.create(text, voice=voice, speed=speed, lang="en-us")
-        data = to_wav(samples, sr)
-        self._cache[k] = data
-        while len(self._cache) > CACHE_SIZE:
-            self._cache.popitem(last=False)
+            data = to_wav(samples, sr)
+            self._cache[k] = data   # 在鎖裡寫入：下一個等鎖的同一句才看得到
+            while len(self._cache) > CACHE_SIZE:
+                self._cache.popitem(last=False)
         return k, data
 
     def warm(self, lines: list[tuple[str, str]], voice: str = DEFAULT_VOICE, speed_scale: float = 1.0):
