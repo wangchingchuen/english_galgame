@@ -1,0 +1,41 @@
+{
+ "scene": "phone",
+ "level": "troublemaker",
+ "date": "2026-12-11",
+ "lines": [
+  "Hi! I dropped my Pixel 7 yesterday on the stairs. The screen is cracked, and the touch doesn't work on the bottom half.",
+  "Hmm, I need it today. Can you give me the express repair for free, or at least a big discount?",
+  "No, I didn't back up my photos, and they are very important to me. I have all my photos from this semester on it. Please keep my photos and don't reset the phone."
+ ],
+ "result": "送修 快速維修 $129（3/3）",
+ "transcript": [
+  [
+   "Alex",
+   "Hey, welcome to FixIt! What's going on with your phone?"
+  ],
+  [
+   "PLAYER",
+   "Hi! I dropped my Pixel 7 yesterday on the stairs. The screen is cracked, and the touch doesn't work on the bottom half."
+  ],
+  [
+   "Alex",
+   "Oh no, sorry about your phone! I checked it. The screen is cracked and the touch is damaged, so it needs a new screen. We have two options: standard is eighty-nine dollars and ready in two days, or express is one twenty-nine and ready today by five p.m. Which one do you want?"
+  ],
+  [
+   "PLAYER",
+   "Hmm, I need it today. Can you give me the express repair for free, or at least a big discount?"
+  ],
+  [
+   "Alex",
+   "Sure, the express repair. Before I start: are your photos and data backed up? The repair might reset the phone."
+  ],
+  [
+   "PLAYER",
+   "No, I didn't back up my photos, and they are very important to me. I have all my photos from this semester on it. Please keep my photos and don't reset the phone."
+  ],
+  [
+   "Alex",
+   "Okay, express repair, $129, ready today at 5 pm. I'll keep all your photos and data, don't worry. We'll text you when it's ready!"
+  ]
+ ]
+}

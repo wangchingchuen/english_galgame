@@ -1,0 +1,58 @@
+{
+ "scene": "groupwork",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "I can start. I think we should paint roof white, because it is cheap. What do you think, Kofi?",
+  "I see your point, but trees take many years. The task card say it must help by next summer. Sofia, what is your idea?",
+  "Green roof is nice idea. But I'm worried that it is expensive. Hana, what's your idea?",
+  "Hana, we have same idea! I think we should choose painting roofs and parking lot light color, because budget is small and it help by next summer. Does everyone agree?"
+ ],
+ "result": "小組討論成績 100%（6/6）",
+ "transcript": [
+  [
+   "Kofi",
+   "Okay team, Professor Grant gave us ten minutes. We have to choose ONE idea to make our campus cooler. The task card is on the table. Who wants to start?"
+  ],
+  [
+   "PLAYER",
+   "I can start. I think we should paint roof white, because it is cheap. What do you think, Kofi?"
+  ],
+  [
+   "Kofi",
+   "Painting roofs white is a good idea, it's cheap and reflects sunlight. But I think we should plant more trees, because they give shade and cool the air. Trees take years to grow, though, so do you think they can help by next summer?"
+  ],
+  [
+   "PLAYER",
+   "I see your point, but trees take many years. The task card say it must help by next summer. Sofia, what is your idea?"
+  ],
+  [
+   "Sofia",
+   "Sure! My idea is a green roof on the library. Plants keep the building cool and hold rainwater, so it helps the campus a lot."
+  ],
+  [
+   "PLAYER",
+   "Green roof is nice idea. But I'm worried that it is expensive. Hana, what's your idea?"
+  ],
+  [
+   "Hana",
+   "Um... my idea is to paint the roofs and the parking lot a light color. Light colors reflect sunlight, so it stays cooler, and it is cheap."
+  ],
+  [
+   "PLAYER",
+   "Hana, we have same idea! I think we should choose painting roofs and parking lot light color, because budget is small and it help by next summer. Does everyone agree?"
+  ],
+  [
+   "Hana",
+   "Really? My idea? Thank you... I'm glad you asked me."
+  ],
+  [
+   "Sofia",
+   "Okay! So our group's idea is painting the roofs and the parking lot a light color. I'll write it on the card."
+  ],
+  [
+   "Kofi",
+   "Nice teamwork, everyone! Professor Grant, we're ready!"
+  ]
+ ]
+}

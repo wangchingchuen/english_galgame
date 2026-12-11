@@ -1,0 +1,86 @@
+{
+ "scene": "cafe",
+ "level": "advanced",
+ "date": "2026-12-11",
+ "lines": [
+  "Good morning! Of course, I'll be quick. What can I get for you?",
+  "One latte, great. What size would you like: small, medium or large?",
+  "Medium, got it. What kind of milk would you like: whole, oat or soy?",
+  "Oat milk, perfect. Would you like that hot or iced?",
+  "Iced, got it. Would you like any extras, like an extra shot or vanilla syrup?",
+  "No extras, okay. Will that be for here or to go?",
+  "So that's a medium iced latte with oat milk, no extras, to go. Is that right?",
+  "Perfect! That'll be $5.00, please. Thanks so much, and have a great day!"
+ ],
+ "result": "點單 完成，賺了 $15（8/8）",
+ "transcript": [
+  [
+   "Jordan",
+   "Hi! Morning! Sorry, I'm kind of in a hurry today. Can I order?"
+  ],
+  [
+   "PLAYER",
+   "Good morning! Of course, I'll be quick. What can I get for you?"
+  ],
+  [
+   "Jordan",
+   "Hi! I'd like a latte, please."
+  ],
+  [
+   "PLAYER",
+   "One latte, great. What size would you like: small, medium or large?"
+  ],
+  [
+   "Jordan",
+   "Medium, please!"
+  ],
+  [
+   "PLAYER",
+   "Medium, got it. What kind of milk would you like: whole, oat or soy?"
+  ],
+  [
+   "Jordan",
+   "Oat milk, please!"
+  ],
+  [
+   "PLAYER",
+   "Oat milk, perfect. Would you like that hot or iced?"
+  ],
+  [
+   "Jordan",
+   "Iced, please!"
+  ],
+  [
+   "PLAYER",
+   "Iced, got it. Would you like any extras, like an extra shot or vanilla syrup?"
+  ],
+  [
+   "Jordan",
+   "No, no extras, thanks."
+  ],
+  [
+   "PLAYER",
+   "No extras, okay. Will that be for here or to go?"
+  ],
+  [
+   "Jordan",
+   "To go, please!"
+  ],
+  [
+   "PLAYER",
+   "So that's a medium iced latte with oat milk, no extras, to go. Is that right?"
+  ],
+  [
+   "Jordan",
+   "Yes, that's right. Thank you!"
+  ],
+  [
+   "PLAYER",
+   "Perfect! That'll be $5.00, please. Thanks so much, and have a great day!"
+  ],
+  [
+   "Jordan",
+   "$5.00, perfect. Here's my card. And I'll add a $3 tip. Thanks, have a good one!"
+  ]
+ ]
+}

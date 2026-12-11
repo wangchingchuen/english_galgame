@@ -1,0 +1,41 @@
+{
+ "scene": "clinic",
+ "level": "advanced",
+ "date": "2026-12-11",
+ "lines": [
+  "Thank you, Doctor. I've had a fever, a headache, and a cough, and my temperature was 38.6 degrees when I checked it earlier.",
+  "It started last night, so it's been about a day now. Also, I should mention that I'm allergic to ibuprofen, because it gives me a rash.",
+  "I see, thank you for explaining. Could you please prescribe something safe for my fever and headache, given my allergy? Also, how often should I take it?"
+ ],
+ "result": "拿到對的藥（說清楚 6/6 項）（6/6）",
+ "transcript": [
+  [
+   "Dr. Patel",
+   "Hello, I'm Dr. Patel. Please have a seat. So, what brings you in today?"
+  ],
+  [
+   "PLAYER",
+   "Thank you, Doctor. I've had a fever, a headache, and a cough, and my temperature was 38.6 degrees when I checked it earlier."
+  ],
+  [
+   "Dr. Patel",
+   "Thank you for telling me. I am sorry you feel unwell. When did these symptoms start: today, yesterday, or a few days ago?"
+  ],
+  [
+   "PLAYER",
+   "It started last night, so it's been about a day now. Also, I should mention that I'm allergic to ibuprofen, because it gives me a rash."
+  ],
+  [
+   "Dr. Patel",
+   "Thank you, that helps me. I noted your allergy to ibuprofen, so I will not give you that. I examined you: your temperature is 38.6 degrees, your throat is a little red, and your lungs sound clear. I think this is the flu, which is an infection caused by a virus."
+  ],
+  [
+   "PLAYER",
+   "I see, thank you for explaining. Could you please prescribe something safe for my fever and headache, given my allergy? Also, how often should I take it?"
+  ],
+  [
+   "Dr. Patel",
+   "I have prescribed acetaminophen for you. It is safe for you because it is not ibuprofen. Take 2 tablets every 6 hours when you need them. Do not take more than 8 tablets in one day. Please rest and drink plenty of water. Goodbye, and feel better soon!"
+  ]
+ ]
+}

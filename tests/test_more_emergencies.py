@@ -92,6 +92,22 @@ def test_dorm_parsing():
     assert "place" not in parse("Is it the ceiling or the window?")   # 兩個地點 = 不確定
 
 
+def test_dorm_parsing_skips_negated_clauses():
+    # 模擬玩家（advanced）真的講過的句子：否定的部分不能蓋掉正確的欄位
+    said = ("Yes, that's correct, but please note the work order should say the leak is from the bathroom "
+            "ceiling, not the pipe under the kitchen sink. It's also a lot of water running constantly, "
+            "not a slow drip.")
+    assert parse(said) == {"place": 0, "level": 1}
+    assert parse("It's not slow, it's pouring.")["level"] == 1
+    assert parse("No laptop got wet, but my books did.")["damage"] == 1
+    assert parse("Maple Hall, not Cedar.")["hall"] == 0
+    # 講插座的子句不算漏水地點／程度；更正句以轉折後面為準
+    assert parse("Some of my textbooks got wet. Also, the water is dripping close to a power strip "
+                 "under my desk.") == {"damage": 1}
+    assert parse("It says the leak is from the pipe under the kitchen sink and a slow drip, but it's "
+                 "actually the bathroom ceiling and there's a lot of water on the floor.") == {"place": 0, "level": 1}
+
+
 def test_dorm_flow_read_back_confirm():
     c = DormContext(case=dict(CASE))
     for line in ["Hi, there is a leak in my room.", "Maple Hall, room 315.",

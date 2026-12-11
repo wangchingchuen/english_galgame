@@ -1,0 +1,59 @@
+{
+ "scene": "police",
+ "level": "intermediate",
+ "date": "2026-12-11",
+ "lines": [
+  "Hello, Officer. I lost my wallet. It is brown and it is made of leather.",
+  "I think I lost it in the library, in the study area on the third floor. I used it last night around nine o'clock.",
+  "There was forty-five dollars in cash and my student ID card. I think that is all.",
+  "Okay. My phone number is five, five, five, zero, one, four, two.",
+  "Yes, that is correct. Thank you very much for your help, Officer. Goodbye!"
+ ],
+ "result": "報案單寫對 5/5 欄（5/5）",
+ "transcript": [
+  [
+   "Officer Reyes",
+   "Hi there, I'm Officer Reyes. How can I help you today?"
+  ],
+  [
+   "PLAYER",
+   "Hello, Officer. I lost my wallet. It is brown and it is made of leather."
+  ],
+  [
+   "Officer Reyes",
+   "Thank you. Where did you last have your wallet on campus?"
+  ],
+  [
+   "PLAYER",
+   "I think I lost it in the library, in the study area on the third floor. I used it last night around nine o'clock."
+  ],
+  [
+   "Officer Reyes",
+   "Thank you. What was inside your wallet? For example, cards, ID, or money?"
+  ],
+  [
+   "PLAYER",
+   "There was forty-five dollars in cash and my student ID card. I think that is all."
+  ],
+  [
+   "Officer Reyes",
+   "Thank you, I have the contents. Last question: what is your phone number? Please say it slowly, one digit at a time."
+  ],
+  [
+   "PLAYER",
+   "Okay. My phone number is five, five, five, zero, one, four, two."
+  ],
+  [
+   "Officer Reyes",
+   "Let me check. Your phone number is 555-0142, correct? I have a brown leather wallet, lost in the library third floor study area around 9 pm last night, with $45 cash and your student ID card."
+  ],
+  [
+   "PLAYER",
+   "Yes, that is correct. Thank you very much for your help, Officer. Goodbye!"
+  ],
+  [
+   "Officer Reyes",
+   "Your case number is LP-2142. I'm sorry, I cannot promise we will find your wallet, but we will call you at 555-0142 if someone turns it in. Have a good day, and goodbye!"
+  ]
+ ]
+}

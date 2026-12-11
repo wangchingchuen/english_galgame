@@ -1,0 +1,86 @@
+{
+ "scene": "supermarket",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Hi. I need milk first. Where is milk?",
+  "Yes, I want it. Gallon is big, but okay. Next, I need eggs.",
+  "Yes, please add eggs. Then I need bread. How much is bread?",
+  "Yes, add bread. Okay. Now I want three apple. How much?",
+  "Yes, three apple, please. Next, I need green onion. Do you have?",
+  "Yes, one bunch is okay. Last, I need dish soap. Where is it?",
+  "Yes, add dish soap, please. Can you tell me total price?",
+  "Yes, I pay now. I have twenty-five dollar, so it is okay. Thank you!"
+ ],
+ "result": "買到 6/6 樣，剩下 $5.98（6/6）",
+ "transcript": [
+  [
+   "Maya",
+   "Hi there! Welcome to Maple Corner Market. Let me know if you need help finding anything."
+  ],
+  [
+   "PLAYER",
+   "Hi. I need milk first. Where is milk?"
+  ],
+  [
+   "Maya",
+   "We have 2% milk in Aisle 5, in the dairy section. It's $4.29 for a gallon. Want me to add it to your basket?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I want it. Gallon is big, but okay. Next, I need eggs."
+  ],
+  [
+   "Maya",
+   "Got the milk in your basket. Eggs are in Aisle 5 too, in the dairy section. A dozen is $3.99. Should I add them?"
+  ],
+  [
+   "PLAYER",
+   "Yes, please add eggs. Then I need bread. How much is bread?"
+  ],
+  [
+   "Maya",
+   "The eggs are in your basket now. Bread is $3.49 for a loaf of whole wheat bread, in Aisle 2 at the bakery. Should I add it?"
+  ],
+  [
+   "PLAYER",
+   "Yes, add bread. Okay. Now I want three apple. How much?"
+  ],
+  [
+   "Maya",
+   "Bread is in your basket. Apples are $0.89 each, in Aisle 1 in produce. Do you want three?"
+  ],
+  [
+   "PLAYER",
+   "Yes, three apple, please. Next, I need green onion. Do you have?"
+  ],
+  [
+   "Maya",
+   "Three apples are in your basket. Yes, we have green onions. They're in Aisle 1 in produce, $1.29 a bunch. Do you want one?"
+  ],
+  [
+   "PLAYER",
+   "Yes, one bunch is okay. Last, I need dish soap. Where is it?"
+  ],
+  [
+   "Maya",
+   "Green onions are in your basket. Dish soap is in Aisle 7, in the household section, for $3.29 a bottle. Want me to add it?"
+  ],
+  [
+   "PLAYER",
+   "Yes, add dish soap, please. Can you tell me total price?"
+  ],
+  [
+   "Maya",
+   "Dish soap is in your basket. Your total is $19.02. Do you want to pay now?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I pay now. I have twenty-five dollar, so it is okay. Thank you!"
+  ],
+  [
+   "Maya",
+   "Thank you! You paid $19.02, and you have $5.98 left. Have a great day, and enjoy your groceries!"
+  ]
+ ]
+}

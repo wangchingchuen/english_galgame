@@ -8,6 +8,7 @@
 | eval      | Sonnet 5.5，effort medium | 場景結束評分一次，要準                       |
 | exam      | Opus 5.5，effort medium   | 期中、期末考，影響成績                       |
 | letter    | Opus 5.5，effort medium   | 學期結束的告別信，一學期一封                 |
+| player    | Sonnet 5.5，effort low    | 模擬玩家（ai/simulator.py，測試用）：要演得像真的學習者 |
 
 另一組 quality：NPC 和記憶也用 Sonnet 5.5、評分用 Opus 5.5（比較貴、慢一點）。
 每個功能都可以用環境變數覆寫：MODEL_NPC=claude-sonnet-5-5、EFFORT_EVAL=high……
@@ -54,6 +55,7 @@ PRESETS: dict[str, dict[str, Role]] = {
         "eval": Role(SONNET, "medium", 8000),
         "exam": Role(OPUS, "medium", 12000),
         "letter": Role(OPUS, "medium", 6000),
+        "player": Role(SONNET, "low", 4096),
     },
     "quality": {
         "npc": Role(SONNET, "low", 4096),
@@ -62,6 +64,7 @@ PRESETS: dict[str, dict[str, Role]] = {
         "eval": Role(OPUS, "medium", 8000),
         "exam": Role(OPUS, "high", 16000),
         "letter": Role(OPUS, "medium", 6000),
+        "player": Role(SONNET, "low", 4096),
     },
 }
 LABELS = {"balanced": "Claude 均衡（NPC Haiku 5.5 · 評分 Sonnet 5.5 · 考試 Opus 5.5）",

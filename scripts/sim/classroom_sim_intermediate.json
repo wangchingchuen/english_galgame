@@ -1,0 +1,68 @@
+{
+ "scene": "classroom",
+ "level": "intermediate",
+ "date": "2026-12-11",
+ "lines": [
+  "Good morning, Professor Grant. Thank you, I looked at the handout and I am ready for the first question.",
+  "An urban heat island is a city area that is warmer than the countryside around it. The difference is often one to three degrees in the day, and at night it can be five degrees or more, because roads and buildings release the heat slowly.",
+  "Thank you, Professor. I am ready for the next question.",
+  "Yes, Professor. First, dark surfaces like asphalt roads and black roofs absorb sunlight and change it into heat. Second, cities have fewer trees and less vegetation, so there is less shade and less cooling from the leaves.",
+  "Thank you, Professor. I am ready for the last question.",
+  "I would plant more trees and make small gardens on our campus. Trees give shade and cool the air when water evaporates from the leaves, so students can feel more comfortable and we can use less air conditioning. I would also like to paint the walking paths a light color, but trees are my first choice."
+ ],
+ "result": "課堂成績 100%（3/3）",
+ "transcript": [
+  [
+   "Professor Grant",
+   "Good morning, and welcome to ENV 101! Today's topic is urban heat islands. Please take a look at the handout on your desk, and let me know when you're ready for my first question."
+  ],
+  [
+   "PLAYER",
+   "Good morning, Professor Grant. Thank you, I looked at the handout and I am ready for the first question."
+  ],
+  [
+   "Professor Grant",
+   "Wonderful, thank you! Here is your first question. In your own words, what is an urban heat island?"
+  ],
+  [
+   "PLAYER",
+   "An urban heat island is a city area that is warmer than the countryside around it. The difference is often one to three degrees in the day, and at night it can be five degrees or more, because roads and buildings release the heat slowly."
+  ],
+  [
+   "Professor Grant",
+   "Excellent, that is a clear and complete answer. You also explained why the heat is held in the city, which was a very good extra detail."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Professor. I am ready for the next question."
+  ],
+  [
+   "Professor Grant",
+   "Good. Here is your next question. Can you give me two reasons why cities are hotter?"
+  ],
+  [
+   "PLAYER",
+   "Yes, Professor. First, dark surfaces like asphalt roads and black roofs absorb sunlight and change it into heat. Second, cities have fewer trees and less vegetation, so there is less shade and less cooling from the leaves."
+  ],
+  [
+   "Professor Grant",
+   "Excellent work, both reasons are correct and clearly explained. Dark surfaces absorb heat, and fewer trees mean less shade and cooling."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Professor. I am ready for the last question."
+  ],
+  [
+   "Professor Grant",
+   "Thank you for your patience. Here is the last question. If you could change one thing on our campus to make it cooler, what would you do, and why?"
+  ],
+  [
+   "PLAYER",
+   "I would plant more trees and make small gardens on our campus. Trees give shade and cool the air when water evaporates from the leaves, so students can feel more comfortable and we can use less air conditioning. I would also like to paint the walking paths a light color, but trees are my first choice."
+  ],
+  [
+   "Professor Grant",
+   "Excellent answer, Professor Grant's favorite idea is trees too, and your reason about evaporation was very precise. Thank you for a great class today. Summary: cities are hotter because of dark surfaces, fewer trees, and other human activity, and green spaces help cool them. Class is now over."
+  ]
+ ]
+}

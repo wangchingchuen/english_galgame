@@ -1,0 +1,80 @@
+{
+ "scene": "party",
+ "level": "advanced",
+ "date": "2026-12-11",
+ "lines": [
+  "Hi, thanks for having me! I'm Amy, an exchange student from Taiwan. Nice to meet you all, and Kofi, that rice smells amazing! Sofia, where are you from?",
+  "I love spicy food, Kofi, so I'm excited to try it! And no, I've never been to Italy, but Milan sounds beautiful. Kofi, where are you from, and what do you study?",
+  "I do like cooking a little, mostly simple Taiwanese dishes, so I'm impressed by your jollof rice! Oh, computer science and snacks, that's a fun mix. Hana, what about you? Where are you from?",
+  "Yes, I've been to Japan once, to Tokyo, and I loved the food there! Osaka is famous for its street food, right? What kind of food do you like from there, Hana?",
+  "I love Taiwanese street food, especially night market snacks like fried chicken and bubble tea! Hana, drawing comics sounds so cool. What kind of comics do you draw?",
+  "I do like comics, especially Japanese manga, so I'd love to see your sketchbook sometime, Hana, but only if you feel comfortable! Anyway, it was really nice talking to all of you, but I have to go now. Thanks, I had a great time. Good night, see you!"
+ ],
+ "result": "認識了 3 個朋友，知道 5 件他們的事（6/6）",
+ "transcript": [
+  [
+   "Sofia",
+   "Hey, hi! Come join us! I'm Sofia. This is Kofi, and that's Hana. We were just talking about the snacks. Kofi made the rice!"
+  ],
+  [
+   "PLAYER",
+   "Hi, thanks for having me! I'm Amy, an exchange student from Taiwan. Nice to meet you all, and Kofi, that rice smells amazing! Sofia, where are you from?"
+  ],
+  [
+   "Kofi",
+   "Thank you, Amy! It's my jollof rice, so be careful, it's very spicy. Are you a fan of spicy food?"
+  ],
+  [
+   "Sofia",
+   "I'm from Milan, in the north of Italy! It's a beautiful city, but very different from Taiwan, I think. Have you been to Italy before, Amy?"
+  ],
+  [
+   "PLAYER",
+   "I love spicy food, Kofi, so I'm excited to try it! And no, I've never been to Italy, but Milan sounds beautiful. Kofi, where are you from, and what do you study?"
+  ],
+  [
+   "Kofi",
+   "I'm from Accra, the capital of Ghana, so this jollof rice is a little bit of home! I study computer science, but right now I'm studying how to make good snacks. Do you like cooking, Amy?"
+  ],
+  [
+   "PLAYER",
+   "I do like cooking a little, mostly simple Taiwanese dishes, so I'm impressed by your jollof rice! Oh, computer science and snacks, that's a fun mix. Hana, what about you? Where are you from?"
+  ],
+  [
+   "Hana",
+   "I'm from Osaka, in Japan. *smiles shyly* Have you been to Japan, Amy?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I've been to Japan once, to Tokyo, and I loved the food there! Osaka is famous for its street food, right? What kind of food do you like from there, Hana?"
+  ],
+  [
+   "Hana",
+   "Osaka has lots of good street food, yes. *smiles shyly* I'm not sure what my favorite is. I draw comics in my sketchbook, though. What about you, Amy? Do you like Taiwanese street food?"
+  ],
+  [
+   "PLAYER",
+   "I love Taiwanese street food, especially night market snacks like fried chicken and bubble tea! Hana, drawing comics sounds so cool. What kind of comics do you draw?"
+  ],
+  [
+   "Hana",
+   "Oh, um, thank you! They're just small ones in my sketchbook. *smiles shyly* Do you like comics too, Amy?"
+  ],
+  [
+   "PLAYER",
+   "I do like comics, especially Japanese manga, so I'd love to see your sketchbook sometime, Hana, but only if you feel comfortable! Anyway, it was really nice talking to all of you, but I have to go now. Thanks, I had a great time. Good night, see you!"
+  ],
+  [
+   "Sofia",
+   "Aw, okay! It was really nice to meet you, Amy. See you around!"
+  ],
+  [
+   "Kofi",
+   "See you! Take some rice with you, there's a lot left!"
+  ],
+  [
+   "Hana",
+   "Bye... thank you for talking with me. That was fun."
+  ]
+ ]
+}

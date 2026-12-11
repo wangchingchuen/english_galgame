@@ -1,0 +1,50 @@
+{
+ "scene": "midterm",
+ "level": "advanced",
+ "date": "2026-12-11",
+ "lines": [
+  "Good afternoon, Professor Novak, and thank you for having me. My name is Wei, and I'm an exchange student from Taiwan, where I study at a university in Taipei. Here I'm taking environmental studies courses, including ENV 101, because I'm really interested in sustainability and how it can be applied to cities.",
+  "Certainly. First, cities have lots of concrete, asphalt, and dark surfaces that absorb heat during the day and release it slowly at night, whereas the countryside has soil and plants that stay cooler. Second, cities have fewer trees and less vegetation, so there's less shade and less cooling from evaporation, and on top of that, heat from cars, air conditioners, and factories adds to the warming. This whole effect is called the urban heat island effect.",
+  "I think green roofs and more urban trees would work best in Taipei. Taipei is very dense and summers are hot and humid, so adding trees and plants on rooftops and along streets would provide shade and cool the air through evaporation. It would also improve air quality and help absorb heavy rain, which is useful during typhoon season, and it's relatively affordable compared to redesigning whole neighborhoods.",
+  "One limitation is that green roofs and street trees can be expensive to install and maintain, and in a dense city like Taipei there's often limited space and weight capacity on older buildings. A city could deal with this by offering subsidies or tax incentives to building owners, starting with new buildings and public sites, and requiring green roofs in new construction. It could also choose drought-tolerant plants and use rainwater for irrigation to keep maintenance costs low. Thank you very much, Professor Novak, for the exam. Have a good afternoon!"
+ ],
+ "result": "期中考 100 分（A）（4/4）",
+ "transcript": [
+  [
+   "Professor Novak",
+   "Good afternoon, and welcome to your ENV 101 midterm speaking exam. I'm Professor Novak. There are four short parts. Let's begin. Could you please introduce yourself? Tell me where you are from and what you are studying here."
+  ],
+  [
+   "PLAYER",
+   "Good afternoon, Professor Novak, and thank you for having me. My name is Wei, and I'm an exchange student from Taiwan, where I study at a university in Taipei. Here I'm taking environmental studies courses, including ENV 101, because I'm really interested in sustainability and how it can be applied to cities."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 2. Can you explain why cities are often hotter than the countryside? Please give two reasons."
+  ],
+  [
+   "PLAYER",
+   "Certainly. First, cities have lots of concrete, asphalt, and dark surfaces that absorb heat during the day and release it slowly at night, whereas the countryside has soil and plants that stay cooler. Second, cities have fewer trees and less vegetation, so there's less shade and less cooling from evaporation, and on top of that, heat from cars, air conditioners, and factories adds to the warming. This whole effect is called the urban heat island effect."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 3. Which idea from our course would work best to cool down your hometown, and why?"
+  ],
+  [
+   "PLAYER",
+   "I think green roofs and more urban trees would work best in Taipei. Taipei is very dense and summers are hot and humid, so adding trees and plants on rooftops and along streets would provide shade and cool the air through evaporation. It would also improve air quality and help absorb heavy rain, which is useful during typhoon season, and it's relatively affordable compared to redesigning whole neighborhoods."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. For part 4, what is one possible problem or limitation of your idea, and how could a city deal with it?"
+  ],
+  [
+   "PLAYER",
+   "One limitation is that green roofs and street trees can be expensive to install and maintain, and in a dense city like Taipei there's often limited space and weight capacity on older buildings. A city could deal with this by offering subsidies or tax incentives to building owners, starting with new buildings and public sites, and requiring green roofs in new construction. It could also choose drought-tolerant plants and use rainwater for irrigation to keep maintenance costs low. Thank you very much, Professor Novak, for the exam. Have a good afternoon!"
+  ],
+  [
+   "Professor Novak",
+   "That's the end of the exam. Thank you, your results will be in your report card. Goodbye!"
+  ]
+ ]
+}

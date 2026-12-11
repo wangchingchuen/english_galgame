@@ -26,6 +26,8 @@ def tool_block(name: str, args: dict):
 def who(kw: dict) -> str:
     """這個請求是誰：director / memory / eval / exam / letter，或 NPC 的名字。"""
     system = kw["system"] if isinstance(kw["system"], str) else " ".join(b["text"] for b in kw["system"])
+    if "role-playing a Taiwanese exchange student" in system:
+        return "player"
     if system.startswith("You are the director"):
         return "director"
     if "List the facts the student told" in system:

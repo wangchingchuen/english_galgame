@@ -1,0 +1,59 @@
+{
+ "scene": "date",
+ "level": "advanced",
+ "date": "2026-12-11",
+ "lines": [
+  "Hi, Sofia! Of course I came, and thank you for the ice cream, that's so sweet. A walk by the lake sounds perfect. By the way, did you take any photos with your camera last Sunday on your hike?",
+  "I'm not a pro, but I love taking pictures on my phone, mostly street food and funny signs back in Taichung. What got you into film photography, Sofia? Was it something you started in Milan?",
+  "Honestly, not as much! I miss my favorite bubble tea shop in Taichung, and sometimes I miss home in general. Do you ever miss Milan, Sofia, and what's your dream for the future?",
+  "That's such a beautiful dream, Sofia, I'm sure you'll make it happen! I'd like to study architecture too, or maybe something in design, and live abroad for a while. Would you like to do this again next weekend? I really like spending time with you.",
+  "A photo walk downtown sounds wonderful, I can't wait! Thank you for today, Sofia, I had a great time. See you next weekend!"
+ ],
+ "result": "和 Sofia 的好感 4 → 6（今天 6/6 ❤）（8/8）",
+ "transcript": [
+  [
+   "Sofia",
+   "Hi, Amy! You came! I got us two ice creams. Want to walk by the lake?"
+  ],
+  [
+   "PLAYER",
+   "Hi, Sofia! Of course I came, and thank you for the ice cream, that's so sweet. A walk by the lake sounds perfect. By the way, did you take any photos with your camera last Sunday on your hike?"
+  ],
+  [
+   "Sofia",
+   "Oh, you remembered my old camera! That makes me so happy. Are you into photos too, Amy?"
+  ],
+  [
+   "PLAYER",
+   "I'm not a pro, but I love taking pictures on my phone, mostly street food and funny signs back in Taichung. What got you into film photography, Sofia? Was it something you started in Milan?"
+  ],
+  [
+   "Sofia",
+   "Street food and funny signs sound fun! I love buildings, so I'm always taking pictures of them, and I just like how film feels. Speaking of Taichung, do you still get bubble tea there as much as you did at home?"
+  ],
+  [
+   "PLAYER",
+   "Honestly, not as much! I miss my favorite bubble tea shop in Taichung, and sometimes I miss home in general. Do you ever miss Milan, Sofia, and what's your dream for the future?"
+  ],
+  [
+   "Sofia",
+   "Yes, sometimes I miss Milan, especially my grandmother and our big family lunch on Sundays. My dream is to design a big public library there one day. What about you, Amy, what do you want to do after school?"
+  ],
+  [
+   "PLAYER",
+   "That's such a beautiful dream, Sofia, I'm sure you'll make it happen! I'd like to study architecture too, or maybe something in design, and live abroad for a while. Would you like to do this again next weekend? I really like spending time with you."
+  ],
+  [
+   "Sofia",
+   "Yes, I would love that! Let's go on a photo walk downtown next weekend, and I'll bring my old film camera. Architecture is a great choice, Amy, so we can look at buildings together."
+  ],
+  [
+   "PLAYER",
+   "A photo walk downtown sounds wonderful, I can't wait! Thank you for today, Sofia, I had a great time. See you next weekend!"
+  ],
+  [
+   "Sofia",
+   "Bye, Amy! Don't forget our photo walk. I'll bring the camera!"
+  ]
+ ]
+}

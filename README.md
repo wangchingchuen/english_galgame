@@ -52,7 +52,8 @@
 | 語音 | 本機 Kokoro TTS：逐句生成、依表情調語速、每個角色各自的聲音、嘴型跟著音量動 |
 | 畫面 | SVG 背景與立繪（6 種表情；通用角色產生器 `renderPerson` 可以換髮型、衣服、配件）、通用 HUD、講義面板、LOG、Trace 面板、結算畫面 |
 | 改用 Claude API | 所有模型呼叫改成官方 `anthropic` SDK，依功能分配模型（NPC Haiku 5.5、評分 Sonnet 5.5、考試和告別信 Opus 5.5）；prompt caching、場景開始時預熱快取、結構化輸出、伺服器端 fallback；畫面顯示每場的花費和快取命中率。實測 20 份重播腳本：每句中位數 1.0 秒、整份約 $0.16 |
-| 開發工具 | 151 個測試（用假的 Claude client，不連網路）、`replay.py` 重播腳本、終端機版、WebSocket 協定文件 |
+| 模擬玩家 Agent | Claude（Sonnet 5.5）扮演四種程度的留學生（初學者 A2、中級 B1、高級 C1、搗蛋鬼），只看得到玩家畫面上的資訊，自動玩完 12 個場景；產生 48 份新的重播劇本和評估報告 `docs/sim_report.md`，找到並修好宿舍漏水的 3 個解析問題 |
+| 開發工具 | 155 個測試（用假的 Claude client，不連網路）、`replay.py` 重播腳本、終端機版、WebSocket 協定文件 |
 
 ### ⬜ 還沒完成
 **場景**：企劃裡的場景都做完了（優化項目見下方）。
@@ -64,7 +65,6 @@
 - 語音輸入改用本機 Whisper（現在的 Web Speech API 只支援 Chrome/Edge，而且要連網）
 - LLM 還在產生文字時就先生成第一句語音，縮短句子間的停頓
 - 把場景工具包成 MCP server
-- 模擬玩家 Agent：自動扮演不同英文程度的留學生，產生新的測試劇本
 
 **已知問題**
 - 下方「實測：Claude API」以外的實測各節，都是 Ollama qwen2.5:7b 時期的紀錄；Claude 版本的每份腳本只跑了一次
@@ -114,6 +114,7 @@ python server.py            # 打開 http://localhost:8000
 其他入口：
 - `python main.py [balanced|quality] [supermarket|classroom|midterm]`：終端機版，除錯用（不讀寫玩家檔案）
 - `python replay.py [balanced|quality] [supermarket|classroom|midterm|midterm_weak|clinic|police]`：用固定的測試劇本自動重播一場，比較改版前後或不同模型組合；最後印出總 tokens、花費和快取命中率（`midterm_weak` 是答得差的考試劇本）
+- `python -m ai.simulator all --levels beginner,intermediate,advanced,troublemaker`：模擬玩家自動玩場景（可以只給場景 id），劇本存到 `scripts/sim/`、報告寫到 `docs/sim_report.md`；`python replay.py balanced dorm_sim_advanced` 可以重播
 - `python -m ai.tts --samples`：每種聲音產生一段試聽檔到 `models/samples/`
 - `python -m pytest`：測試引擎規則、場景流程、玩家檔案和語音流程；用假的 Claude client，不連網路、不花錢
 - 存檔在 `saves/profile.json`，刪掉就是新遊戲（畫面上的「新遊戲」按鈕也可以）
@@ -199,6 +200,22 @@ web/：galgame 畫面（校園選單、各場景的 SVG 背景與立繪、通用
 | `ai/session.py` | 一句話 → 工具、guardrail、台詞、狀態事件；CLI 和網頁共用 |
 | `ai/tts.py` | Kokoro 語音：切句、依表情調語速、快取、下載模型 |
 | `web/` | `index.html`、`style.css`、`app.js`、`art.js`（所有美術都是程式產生的 SVG） |
+
+## 模擬玩家 Agent（2026-12-11）
+`ai/simulator.py`：另一個 Claude（Sonnet 5.5，effort low）扮演台灣交換學生，和遊戲裡的 NPC 對話。
+- **四種程度**：初學者（A2，短句、文法錯、偶爾聽不懂）、中級（B1）、高級（C1，會主動更正對方）、搗蛋鬼（B1，離題、反悔、講錯再改）
+- **只看玩家看得到的東西**：每輪把畫面上的任務清單、面板、錢包、講義轉成文字給它（`screen()`），情境卡藏起來的答案、NPC 的狀態都看不到；測試會檢查這點
+- **結構化輸出**：每一步回 `{say, done}`，結束時跑和真人玩家一樣的評分
+- **產出**：每場存成 `scripts/sim/<場景>_sim_<程度>.json`，`replay.py` 直接讀得到（`replay_profile` 會退回用場景本身的設定，打工、突發事件用固定的情境卡）；`docs/sim_report.md` 列出結果、英文評分、每句延遲、guardrail 次數和花費
+- **實測**（balanced，48 場，共約 $0.98）：12 個場景 × 4 種程度全部完成；英文評分拉得開（超市：初學者 1／0／-1、高級 2／2／2），考試分數也是（期中：初學者 82、中級和高級 100、搗蛋鬼 67）
+
+| 模擬玩家找到的問題 | 修正 |
+| --- | --- |
+| 宿舍高級玩家說 "the bathroom ceiling, **not** the pipe under the kitchen sink … **not** a slow drip"，維修單被改成水槽、慢慢滴（3/5） | 否定的子句不拿來判斷地點、程度和損壞 |
+| "the water is dripping close to a power strip **under** my desk" 被當成漏水地點（水槽下面）和程度（慢慢滴） | 講到插座的子句不拿來判斷漏水 |
+| "It says the sink and a slow drip, **but it's actually** the ceiling…" 兩個地點都出現 → 不確定，句首的 Yes 直接送出錯的維修單 | 更正句以最後一個轉折（but / actually / instead / should be）後面為準；有改到欄位就不會送出 |
+
+修好之後宿舍四種程度都是 5/5。
 
 ## 場景框架與玩家檔案
 - **一天的流程**：校園選單 → 選場景（消耗體力：超市 10、上課 15、期中考 20、突發事件 10）→ 對話 → 結果 → 回到選單。體力不夠時場景會鎖住，按「結束今天」進入下一天、體力回滿
@@ -490,6 +507,7 @@ web/：galgame 畫面（校園選單、各場景的 SVG 背景與立繪、通用
 排序的理由：先做框架，場景才能串成一個學期。上課和突發事件都還是一對一對話，可以沿用超市的架構，各加一個新元件。考試直接用現有的評分 Agent 延伸。派對需要多個 Agent 同時在場。戀愛需要長期記憶，要等玩家檔案和學期系統都完成才有意義。美術沿用超市的風格。
 
 ## 更新日誌
+- **2026-12-11**：模擬玩家 Agent：四種程度 × 12 個場景，產生 48 份重播劇本和評估報告；修正宿舍漏水解析否定句、插座子句、更正句的問題
 - **2026-12-11**：Claude API 實測：20 份重播腳本（每句中位數 1.0 秒、共約 $0.16）、4 封告別信、瀏覽器端到端測試（畫面顯示花費和快取命中率）。修正結構化輸出走非 beta 端點時不接受 `cache_control` 的問題，假 client 改用真的 SDK 簽名檢查參數
 - **2026-12-09**：改用 Claude API。拿掉 OpenAI Agents SDK 和 Ollama，所有模型呼叫改走官方 `anthropic` SDK（`ai/llm.py`），依功能分配模型（NPC、導演、記憶用 Haiku 5.5，評分 Sonnet 5.5，考試和告別信 Opus 5.5；另一組 quality）；工具迴圈自己寫，工具定義由函式簽名產生並驗證參數；遊戲狀態改用 mid-conversation system message，搭配 prompt caching 和場景開始時的快取預熱；評分、考試、記憶、導演改用結構化輸出；Sonnet / Opus 開伺服器端 fallback；畫面顯示每場花費和快取命中率。拿掉 CPU 時期的權宜做法（評分時截短 NPC 台詞、多人場景只看最近 14 句）。測試改用假的 Claude client。舊版留在 `ollama-final` 標籤
 - **2026-12-09**：學期行事曆和結局：每週課表（選單上看得到這一週）、第 14 天晚上依成績、英文、朋友、戀愛、存款決定 7 種結局；最親近的角色用長期記憶寫告別信（`engine/ending.py`，程式驗證「沒發生過的共同回憶」，不合格用固定的信）。新增結局畫面

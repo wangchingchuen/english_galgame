@@ -1,0 +1,66 @@
+{
+ "scene": "groupwork",
+ "level": "advanced",
+ "date": "2026-12-11",
+ "lines": [
+  "I can start. In my opinion, we should paint the rooftops white, because it's cheap and it can help by next summer. But I'd love to hear everyone's ideas too. Kofi, what do you think?",
+  "Thanks, Kofi. I see your point, and trees are great in the long run, but I'm worried that they won't help by next summer. Hana, what's your idea? And Sofia, what do you think?",
+  "Thanks, Hana, that's very similar to my idea, and I like adding the parking lot, because asphalt gets really hot. Sofia, we haven't heard from you yet. What's your idea?",
+  "Thanks, Sofia. A green roof sounds wonderful, but I'm worried that it's too expensive for our small budget. So, let's go with painting the roofs and the parking lot a light color, because it's cheap and it will help by next summer. Does everyone agree?"
+ ],
+ "result": "小組討論成績 100%（6/6）",
+ "transcript": [
+  [
+   "Kofi",
+   "Okay team, Professor Grant gave us ten minutes. We have to choose ONE idea to make our campus cooler. The task card is on the table. Who wants to start?"
+  ],
+  [
+   "PLAYER",
+   "I can start. In my opinion, we should paint the rooftops white, because it's cheap and it can help by next summer. But I'd love to hear everyone's ideas too. Kofi, what do you think?"
+  ],
+  [
+   "Kofi",
+   "White roofs are a great idea, and they're cheap! My idea is to plant more trees around campus, because trees give shade and cool the air. The only problem is that trees take years to grow, so they might not help by next summer."
+  ],
+  [
+   "PLAYER",
+   "Thanks, Kofi. I see your point, and trees are great in the long run, but I'm worried that they won't help by next summer. Hana, what's your idea? And Sofia, what do you think?"
+  ],
+  [
+   "Kofi",
+   "You're right, trees won't help by next summer. That's my weak point. Hana, Sofia, what are your ideas?"
+  ],
+  [
+   "Hana",
+   "Um... my idea is to paint the roofs and the parking lot a light color. Light colors reflect sunlight, so it stays cooler."
+  ],
+  [
+   "PLAYER",
+   "Thanks, Hana, that's very similar to my idea, and I like adding the parking lot, because asphalt gets really hot. Sofia, we haven't heard from you yet. What's your idea?"
+  ],
+  [
+   "Hana",
+   "Thank you! Um, yes, I think it's good too. Light color is cheap, and it works fast."
+  ],
+  [
+   "Sofia",
+   "Thanks! My idea is a green roof on the library, because plants keep the building cool and hold rainwater. It's expensive, though, so it might not be the best choice for our small budget."
+  ],
+  [
+   "PLAYER",
+   "Thanks, Sofia. A green roof sounds wonderful, but I'm worried that it's too expensive for our small budget. So, let's go with painting the roofs and the parking lot a light color, because it's cheap and it will help by next summer. Does everyone agree?"
+  ],
+  [
+   "Hana",
+   "Really? My idea? Thank you... I'm glad you asked me."
+  ],
+  [
+   "Sofia",
+   "Okay! So our group's idea is painting the roofs and the parking lot a light color. I'll write it on the card."
+  ],
+  [
+   "Kofi",
+   "Nice teamwork, everyone! Professor Grant, we're ready!"
+  ]
+ ]
+}

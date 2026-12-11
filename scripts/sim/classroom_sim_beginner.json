@@ -1,0 +1,68 @@
+{
+ "scene": "classroom",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Good morning, Professor Grant. I read the handout. I am ready for first question.",
+  "An urban heat island is city area. It is more hot than countryside. At night, building and road release heat.",
+  "Thank you, Professor. I am ready for second question, please.",
+  "First, city has dark road and black roof. They absorb sun and make heat. Second, city has few tree, so less shade.",
+  "Thank you, Professor. I am ready for third question.",
+  "I will plant more tree on campus. Tree give shade, so students feel more cool. Also, I will paint the roof white, because it reflect sunlight."
+ ],
+ "result": "課堂成績 100%（3/3）",
+ "transcript": [
+  [
+   "Professor Grant",
+   "Good morning, and welcome to ENV 101! Today's topic is urban heat islands. Please take a look at the handout on your desk, and let me know when you're ready for my first question."
+  ],
+  [
+   "PLAYER",
+   "Good morning, Professor Grant. I read the handout. I am ready for first question."
+  ],
+  [
+   "Professor Grant",
+   "Let me ask the first question now.\n\n[happy] Great, let's begin. In your own words, what is an urban heat island?"
+  ],
+  [
+   "PLAYER",
+   "An urban heat island is city area. It is more hot than countryside. At night, building and road release heat."
+  ],
+  [
+   "Professor Grant",
+   "Excellent, that is a clear answer. You explained that the city is hotter than the countryside, and your point about buildings and roads releasing heat at night is a good detail."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Professor. I am ready for second question, please."
+  ],
+  [
+   "Professor Grant",
+   "Good. Here is my question. Can you give me two reasons why cities are hotter than the countryside?"
+  ],
+  [
+   "PLAYER",
+   "First, city has dark road and black roof. They absorb sun and make heat. Second, city has few tree, so less shade."
+  ],
+  [
+   "Professor Grant",
+   "Excellent answer. You gave two clear reasons, dark roads and roofs absorbing sunlight, and fewer trees for shade."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Professor. I am ready for third question."
+  ],
+  [
+   "Professor Grant",
+   "Here is your last question. If you could change one thing on our campus to make it cooler, what would you do, and why?"
+  ],
+  [
+   "PLAYER",
+   "I will plant more tree on campus. Tree give shade, so students feel more cool. Also, I will paint the roof white, because it reflect sunlight."
+  ],
+  [
+   "Professor Grant",
+   "Excellent work. Planting trees for shade and painting roofs white are both sensible ideas, and you explained why they help. Thank you for a great class today. Remember that cities are hotter because of dark surfaces, fewer trees, and heat from human activity, and you can fight that with shade and reflective surfaces. Goodbye!"
+  ]
+ ]
+}

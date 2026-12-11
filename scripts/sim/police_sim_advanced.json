@@ -1,0 +1,59 @@
+{
+ "scene": "police",
+ "level": "advanced",
+ "date": "2026-12-11",
+ "lines": [
+  "Hi, Officer Reyes. I'm afraid I lost my wallet, and I'd like to file a report. It's a brown leather wallet.",
+  "I think I last had it in the study area on the third floor of the library. I was using it around 9 o'clock last night.",
+  "There's about forty-five dollars in cash and my student ID card inside.",
+  "Sure, my phone number is 555-0142. That's five-five-five, zero-one-four-two.",
+  "Yes, that's all correct. Thank you so much for your help, Officer Reyes. Please call me if anyone turns it in. Goodbye!"
+ ],
+ "result": "報案單寫對 5/5 欄（5/5）",
+ "transcript": [
+  [
+   "Officer Reyes",
+   "Hi there, I'm Officer Reyes. How can I help you today?"
+  ],
+  [
+   "PLAYER",
+   "Hi, Officer Reyes. I'm afraid I lost my wallet, and I'd like to file a report. It's a brown leather wallet."
+  ],
+  [
+   "Officer Reyes",
+   "Thank you. I wrote down a brown leather wallet. Where did you last have your wallet?"
+  ],
+  [
+   "PLAYER",
+   "I think I last had it in the study area on the third floor of the library. I was using it around 9 o'clock last night."
+  ],
+  [
+   "Officer Reyes",
+   "Thank you. I wrote the library third floor study area, around 9 pm last night. What was inside the wallet? For example, cards or money."
+  ],
+  [
+   "PLAYER",
+   "There's about forty-five dollars in cash and my student ID card inside."
+  ],
+  [
+   "Officer Reyes",
+   "So that's about 45 dollars in cash and your student ID card. Last question: what is your phone number?"
+  ],
+  [
+   "PLAYER",
+   "Sure, my phone number is 555-0142. That's five-five-five, zero-one-four-two."
+  ],
+  [
+   "Officer Reyes",
+   "Let me read it back. Brown leather wallet, last seen in the third floor study area of the library, around 9 pm last night. Inside, about 45 dollars in cash and your student ID card. Your phone is 555-0142. Is that correct?"
+  ],
+  [
+   "PLAYER",
+   "Yes, that's all correct. Thank you so much for your help, Officer Reyes. Please call me if anyone turns it in. Goodbye!"
+  ],
+  [
+   "Officer Reyes",
+   "Your report is filed. Your case number is LP-2142. I will call you at 555-0142 if someone turns in the wallet. I cannot promise we will find it, but we will do our best. Goodbye, and take care!"
+  ]
+ ]
+}

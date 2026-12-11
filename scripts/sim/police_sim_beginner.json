@@ -1,0 +1,68 @@
+{
+ "scene": "police",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Hello. I lost my wallet. It is brown, leather wallet.",
+  "I think I lost it in library. Third floor, study area.",
+  "Yesterday night, around nine o'clock. I use it at that time.",
+  "Inside have forty-five dollar cash. And my student ID card.",
+  "My phone number is five five five, zero one four two.",
+  "Yes, correct. Everything is right. Thank you, Officer Reyes. Goodbye."
+ ],
+ "result": "報案單寫對 5/5 欄（5/5）",
+ "transcript": [
+  [
+   "Officer Reyes",
+   "Hi there, I'm Officer Reyes. How can I help you today?"
+  ],
+  [
+   "PLAYER",
+   "Hello. I lost my wallet. It is brown, leather wallet."
+  ],
+  [
+   "Officer Reyes",
+   "Thank you. Brown leather wallet, got it. Where did you last have your wallet on campus?"
+  ],
+  [
+   "PLAYER",
+   "I think I lost it in library. Third floor, study area."
+  ],
+  [
+   "Officer Reyes",
+   "Okay, the library, third floor, study area. About what time did you lose it?"
+  ],
+  [
+   "PLAYER",
+   "Yesterday night, around nine o'clock. I use it at that time."
+  ],
+  [
+   "Officer Reyes",
+   "Yesterday night, around 9 pm. Thank you. What was inside the wallet? For example, cards, ID, or money?"
+  ],
+  [
+   "PLAYER",
+   "Inside have forty-five dollar cash. And my student ID card."
+  ],
+  [
+   "Officer Reyes",
+   "So that's 45 dollars in cash and your student ID card. Last question: what is your phone number?"
+  ],
+  [
+   "PLAYER",
+   "My phone number is five five five, zero one four two."
+  ],
+  [
+   "Officer Reyes",
+   "Let me check. So that's 5-5-5, 0-1-4-2, correct? I have a brown leather wallet, lost in the library third floor study area, yesterday around 9 pm, with 45 dollars cash and your student ID card."
+  ],
+  [
+   "PLAYER",
+   "Yes, correct. Everything is right. Thank you, Officer Reyes. Goodbye."
+  ],
+  [
+   "Officer Reyes",
+   "Your report is filed. Your case number is LP-2142. I cannot promise, but we will call you at 555-0142 if someone turns in the wallet. Goodbye, and take care!"
+  ]
+ ]
+}
