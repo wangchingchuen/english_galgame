@@ -1,0 +1,91 @@
+{
+ "policy": "balanced",
+ "level": "beginner",
+ "seed": 1,
+ "total": 54,
+ "cost": 2.89,
+ "minutes": 41.9,
+ "stopped": "",
+ "day": 70,
+ "ending": "popular",
+ "title": "交到一群好朋友",
+ "money": 117.0,
+ "owed": 0,
+ "english": 125,
+ "relationships": {
+  "Professor Grant": 20,
+  "Jordan": 30,
+  "Dr. Patel": 6,
+  "Kofi": 30,
+  "Hana": 30,
+  "Sofia": 30,
+  "Morgan": 5,
+  "Alex": 4,
+  "Officer Reyes": 4,
+  "Professor Novak": 2
+ },
+ "romance": null,
+ "dims": [
+  {
+   "key": "grade",
+   "label": "🎓 ENV 101",
+   "value": "B（85 分）",
+   "good": true,
+   "score": 85,
+   "weight": 30
+  },
+  {
+   "key": "english",
+   "label": "🗣️ 英文",
+   "value": "進步很多 Much better（+125）",
+   "good": true,
+   "score": 21,
+   "weight": 25
+  },
+  {
+   "key": "friends",
+   "label": "🤝 朋友",
+   "value": "Sofia、Kofi、Hana",
+   "good": true,
+   "score": 100,
+   "weight": 20
+  },
+  {
+   "key": "romance",
+   "label": "💕 戀愛",
+   "value": "—",
+   "good": false,
+   "score": 0,
+   "weight": 10
+  },
+  {
+   "key": "money",
+   "label": "💵 存款",
+   "value": "$117.00",
+   "good": false,
+   "score": 20,
+   "weight": 15
+  }
+ ],
+ "scenes": {
+  "classroom": 20,
+  "cafe": 60,
+  "clinic": 6,
+  "groupwork": 20,
+  "party": 10,
+  "date": 10,
+  "dorm": 5,
+  "phone": 5,
+  "police": 4,
+  "loan": 1,
+  "midterm": 1,
+  "final": 1
+ },
+ "letter": {
+  "writer": "Sofia",
+  "text": "Dear Amy,\n\nI can't believe the semester is over, and my heart is a little bit broken! I am so happy that I met you in class and at the dorm party. I remember you told me that you like business because it is very useful, and I know you will be amazing at it. I really hope we can meet again soon, maybe in front of a beautiful building so I can take a photo of us!\n\nLove,\nSofia",
+  "by": "agent"
+ },
+ "log": "scripts/semester/balanced_beginner.jsonl",
+ "count": 143
+}

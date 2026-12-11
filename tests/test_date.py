@@ -65,7 +65,7 @@ def test_scene_uses_the_bound_partner(tmp_path):
 
 # ---------- 約會的流程 ----------
 def test_good_second_date_and_confession_succeeds(tmp_path):
-    p = make_profile(tmp_path, relationships={"Hana": 4}, dates={"Hana": 1}, known={"Hana": ["home", "hobby"]},
+    p = make_profile(tmp_path, relationships={"Hana": CONFESS_AT - 2}, dates={"Hana": 1}, known={"Hana": ["home", "hobby"]},
                      memories={"Hana": ["The student is from Taichung."]})
     d = DATE.for_profile(p)
     c = d.new_context(p)

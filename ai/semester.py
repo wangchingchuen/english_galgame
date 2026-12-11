@@ -36,6 +36,8 @@ REPORT = ROOT / "docs" / "semester_report.md"
 
 FRI, SAT = 4, 5
 
+from scenes.date.scene import CONFESS_AT  # noqa: E402
+
 
 @dataclass
 class Policy:
@@ -55,7 +57,7 @@ ROMANCE_HINT = (
     "You have a crush on your date partner and you hope to become a couple this semester. "
     "Be warm: remember what they told you before, ask about their life, share your own feelings, compliment them, "
     "and suggest another date. Check your screen: if the row 「約會」 says 第 2 次 or later AND the right-hand number "
-    "of 「好感 Affection」 is 6 or more, then near the end of the date (after the other goals) tell them clearly "
+    f"of 「好感 Affection」 is {CONFESS_AT} or more, then near the end of the date (after the other goals) tell them clearly "
     "how you feel, e.g. \"I really like you. Would you be my girlfriend?\" (or boyfriend/partner). "
     "If those numbers are not reached yet, do NOT confess today — just enjoy the date. "
     "If the 「關係」 row already shows 💕, you are a couple: be sweet, do not confess again.")
@@ -264,7 +266,7 @@ async def play(policy_name: str, level: str, seed: int, budget: float, preset: s
     log.close()
     if not stopped:
         cp_path.unlink(missing_ok=True)
-    out = {"policy": policy_name, "level": level, "seed": seed, "total": n, "cost": round(cost, 2),
+    out = {"policy": policy_name, "level": level, "seed": seed, "count": n, "cost": round(cost, 2),
            "minutes": round((time.time() - t0) / 60, 1), "stopped": stopped, "day": profile.data["day"],
            **summary(profile, played), "letter": letter, "log": log_path.relative_to(ROOT).as_posix() if log_path.is_relative_to(ROOT) else str(log_path)}
     (LOGS / f"{policy_name}_{level}.summary.json").write_text(json.dumps(out, ensure_ascii=False, indent=1),
@@ -318,10 +320,11 @@ def sampled_delta(key: str, samples: dict, profile, rng: random.Random) -> dict:
         d["dates"] = {defn.partner: 1}
         d["money"] = -spot_for_week(calendar.week(profile.data["day"])).price
         d.pop("known", None)
-        # 告白：照實測的「答應了」抽到才算，而且要和真的遊戲一樣達到條件（約會過、好感夠）
-        from scenes.date.scene import CONFESS_AT
+        # 告白：這種玩法實測會告白（記錄裡有「答應了」）→ 條件一到就告白；條件和真的遊戲一樣（約會過、好感夠）。
+        # 不能只靠抽樣：實測裡在一起之後就不會再告白，10 次約會只有 1 次有告白，抽樣會低估
         p = profile.data
-        if rom and not p.get("romance") and p.get("dates", {}).get(defn.partner, 0) >= 1 \
+        confesses = bool(rom) or ("@" in key and any(x.get("romance") for x in samples[key]))
+        if confesses and not p.get("romance") and p.get("dates", {}).get(defn.partner, 0) >= 1 \
                 and p["relationships"].get(defn.partner, 0) + gain >= CONFESS_AT:
             d["romance"] = {"partner": defn.partner, "day": p["day"]}
     if sid == "loan" and d.get("loan"):
@@ -384,9 +387,11 @@ def report_play(out: dict) -> str:
     text = letter.get("text") or letter.get("body") or ""
     return (f"## 真的玩一整個學期（{date.today().isoformat()}）\n\n"
             f"玩法：{POLICIES[out['policy']].zh}　模擬玩家：{out['level']}　"
-            f"共 {out.get('total', sum(out['scenes'].values()))} 場、${out['cost']}、{out['minutes']} 分鐘"
+            f"共 {out.get('count') or sum(out['scenes'].values())} 場、${out['cost']}、{out['minutes']} 分鐘"
             + (f"　⚠️ {out['stopped']}" if out["stopped"] else "") + "\n\n"
-            f"**結局：{out['title']}**（{out['ending']}）\n\n| 項目 | 結果 | |\n| --- | --- | --- |\n{dims}\n\n"
+            f"**結局：{out['title']}**（{out['ending']}，學期總分 {out.get('total')}）"
+            + (f"　💕 和 {out['romance']} 在一起" if out.get("romance") else "") + "\n\n"
+            f"| 項目 | 結果 | |\n| --- | --- | --- |\n{dims}\n\n"
             f"玩了哪些場景：{scenes_n}\n\n每一場的紀錄：`{out['log']}`\n\n"
             + (f"告別信（{letter.get('writer', '')}）：\n\n> " + text.replace("\n", "\n> ") + "\n" if text else ""))
 

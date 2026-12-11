@@ -10,6 +10,7 @@ import pytest
 
 from ai import llm, semester
 from ai.semester import POLICIES, load_samples, model_run
+from scenes.date.scene import CONFESS_AT
 from engine.profile import Profile
 from tests.test_semester_sim import SAMPLES
 
@@ -30,7 +31,7 @@ def test_outage_classification():
 
 def test_romantic_policy_gives_the_date_hint():
     pol = POLICIES["romantic"]
-    assert "date" in pol.hints and "6" in pol.hints["date"] and "第 2 次" in pol.hints["date"]
+    assert "date" in pol.hints and str(CONFESS_AT) in pol.hints["date"] and "第 2 次" in pol.hints["date"]
     assert not POLICIES["balanced"].hints
 
 
@@ -119,3 +120,15 @@ def test_logs_for_level(tmp_path, monkeypatch):
         (tmp_path / f"{n}.jsonl").write_text("", encoding="utf-8")
     assert [p.stem for p in semester.logs_for("intermediate")] == ["balanced_intermediate", "romantic_intermediate"]
     assert len(semester.logs_for(None)) == 3
+
+
+def test_model_confesses_only_when_eligible(tmp_path):
+    yes = {**SAMPLES["date"][0], "romance": {"partner": "Sofia", "day": 20}}
+    samples = {"date@romantic": [SAMPLES["date"][0], yes]}
+    p = Profile(tmp_path / "p.json")
+    p.data.update(day=6, relationships={"Sofia": CONFESS_AT - 5}, dates={"Sofia": 1})
+    rng = random.Random(0)
+    assert not any("romance" in semester.sampled_delta("date@romantic", samples, p, rng) for _ in range(20))
+    p.data["relationships"]["Sofia"] = CONFESS_AT - 2      # 今天 +2 就到了 → 一定告白（不靠抽樣）
+    assert all(semester.sampled_delta("date@romantic", samples, p, rng)["romance"]["partner"] == "Sofia"
+               for _ in range(5))

@@ -9,7 +9,7 @@
 - 約會地點每週換（scenes/date/spots.py）：湖邊、農夫市集、美術館、水族館輪流，季節（天氣）照週數；花費看地點
   玩家提起以前聊過的近況（news1…news10），也算「記得的事」
 - 程式從玩家的話判斷：提起記得的事、問問題、分享自己、回應或稱讚、約下次、道別、告白
-- 告白由程式決定：好感（這次約會前的關係 + 這次約會加的分）≥ 6，而且之前約會過至少一次 → 成功；
+- 告白由程式決定：好感（這次約會前的關係 + 這次約會加的分）≥ CONFESS_AT（20），而且之前約會過至少一次 → 成功；
   不然他溫柔地說「再多認識一下」。答覆都是固定台詞，不交給模型
 - 沒有工具：NPC 只負責當約會對象
 """
@@ -29,7 +29,7 @@ from scenes.date.spots import bought, invite, setting, spot_for_week, strip_spot
 from scenes.party.weeks import NEWS, clamp_week, news_week
 
 MIN_REL = 2        # 關係到 2 才約得出來
-CONFESS_AT = 6     # 告白成功需要的好感
+CONFESS_AT = 20    # 告白成功需要的好感（和朋友門檻一樣；10 週的學期大約第 6 週才到。原本的 6 在學期模擬裡第 2 週就在一起了）
 PRICE = 8.0        # 第 1 週（湖邊）的花費；每週的地點不一樣，花費見 spots.SPOTS
 
 PARTNERS = {

@@ -2,73 +2,90 @@
  "policy": "balanced",
  "level": "intermediate",
  "seed": 1,
- "scenes": {
-  "classroom": 20,
-  "cafe": 60,
-  "clinic": 9,
-  "groupwork": 20,
-  "party": 10,
-  "date": 10,
-  "police": 9,
-  "dorm": 6,
-  "phone": 3,
-  "midterm": 1,
-  "final": 1
- },
- "cost": 2.93,
- "minutes": 42.6,
+ "total": 74,
+ "cost": 2.73,
+ "minutes": 39.8,
  "stopped": "",
  "day": 70,
- "ending": "scholar",
- "title": "學霸交換生",
- "money": 428.0,
- "owed": 0,
- "english": 60,
+ "ending": "popular",
+ "title": "交到一群好朋友",
+ "money": 77.0,
+ "owed": 10,
+ "english": 577,
  "relationships": {
   "Professor Grant": 20,
-  "Jordan": 59,
-  "Dr. Patel": 9,
-  "Kofi": 33,
-  "Hana": 34,
-  "Sofia": 53,
-  "Officer Reyes": 9,
+  "Jordan": 30,
+  "Dr. Patel": 6,
+  "Kofi": 30,
+  "Hana": 30,
+  "Sofia": 29,
   "Morgan": 5,
-  "Professor Novak": 2,
-  "Alex": 2
+  "Alex": 4,
+  "Officer Reyes": 4,
+  "Professor Novak": 2
  },
  "romance": null,
  "dims": [
   {
+   "key": "grade",
    "label": "🎓 ENV 101",
-   "value": "A（98 分）",
-   "good": true
+   "value": "A（95 分）",
+   "good": true,
+   "score": 95,
+   "weight": 30
   },
   {
+   "key": "english",
    "label": "🗣️ 英文",
-   "value": "流利 Fluent（+60）",
-   "good": true
+   "value": "流利 Fluent（+577）",
+   "good": true,
+   "score": 96,
+   "weight": 25
   },
   {
+   "key": "friends",
    "label": "🤝 朋友",
    "value": "Sofia、Kofi、Hana",
-   "good": true
+   "good": true,
+   "score": 99,
+   "weight": 20
   },
   {
+   "key": "romance",
    "label": "💕 戀愛",
    "value": "—",
-   "good": false
+   "good": false,
+   "score": 0,
+   "weight": 10
   },
   {
+   "key": "money",
    "label": "💵 存款",
-   "value": "$428.00",
-   "good": true
+   "value": "$67.00（還欠 $10）",
+   "good": false,
+   "score": 11,
+   "weight": 15
   }
  ],
+ "scenes": {
+  "classroom": 20,
+  "cafe": 60,
+  "clinic": 6,
+  "groupwork": 20,
+  "party": 10,
+  "date": 10,
+  "dorm": 5,
+  "phone": 5,
+  "police": 4,
+  "midterm": 1,
+  "loan": 1,
+  "final": 1
+ },
  "letter": {
-  "writer": "Sofia",
-  "text": "Dear Amy,\n\nThis semester went by so fast.\nI still remember that you miss your family and the night markets in Taiwan.\nThank you for all the talks. Your English got so much better!\n\nYour friend,\nSofia",
-  "by": "fallback"
+  "writer": "Kofi",
+  "text": "Dear Amy,\nI can't believe the exchange semester is over, and I'm a little nervous because I'm really bad at goodbyes! I remember you told me that you love the ocean, so I hope you get to see many beautiful waves and eat lots of good seafood. You were a great friend this semester, and you made my days so much brighter. I hope we can meet again one day, and maybe you can tell me about your next adventure over a big plate of food!\nYour friend,\nKofi",
+  "by": "agent"
  },
  "log": "scripts/semester/balanced_intermediate.jsonl",
- "total": 149
+ "count": 143
 }
