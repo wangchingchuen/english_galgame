@@ -306,15 +306,15 @@ function pendantLamp(cx) {
 }
 
 // ---------- background ----------
-export function renderBackground(sceneId = 'supermarket') {
-  if (sceneId === 'classroom') return classroomBackground();
+export function renderBackground(sceneId = 'supermarket', opts = {}) {
+  if (sceneId === 'classroom') return classroomBackground(opts.board);
   if (sceneId === 'clinic') return clinicBackground();
   if (sceneId === 'police') return policeBackground();
   if (sceneId === 'cafe') return cafeBackground();
   if (sceneId === 'phone') return repairBackground();
   if (sceneId === 'dorm') return dormBackground();
   if (sceneId === 'party') return partyBackground();
-  if (sceneId === 'groupwork') return classroomBackground();
+  if (sceneId === 'groupwork') return classroomBackground(opts.board);
   if (sceneId === 'date') return lakeBackground();
   if (sceneId === 'midterm') return examRoomBackground('MIDTERM');
   if (sceneId === 'final') return examRoomBackground('FINAL');
@@ -675,7 +675,7 @@ function thermo(cx, top, level, color, label, anchorLeft = false) {
   </g>`;
 }
 
-function slide(x, y, w, h) {
+function slide(x, y, w, h, title = BOARD_WEEK1.slide, sub = BOARD_WEEK1.sub) {
   // projector screen with the lecture slide
   const gy = y + h - 34; // ground line of the diagram
   const mid = x + w * 0.5;
@@ -700,8 +700,8 @@ function slide(x, y, w, h) {
     <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fffdf8" stroke="#d8cdbd" stroke-width="3"/>
     <rect x="${x}" y="${y}" width="${w}" height="46" fill="#2c5c39"/>
     ${mapleLeaf(x + 24, y + 23, 13, '#e8b04b')}
-    <text x="${x + 44}" y="${y + 31}" font-family="Nunito, sans-serif" font-size="21" font-weight="900" fill="#fff8ee">ENV 101 · Urban Heat Islands</text>
-    <text x="${x + 18}" y="${y + 70}" font-family="Nunito, sans-serif" font-size="14" font-weight="800" fill="#6d5545">Why are cities warmer than the countryside?</text>
+    <text x="${x + 44}" y="${y + 31}" font-family="Nunito, sans-serif" font-size="21" font-weight="900" fill="#fff8ee">${xmlEsc(title)}</text>
+    <text x="${x + 18}" y="${y + 70}" font-family="Nunito, sans-serif" font-size="14" font-weight="800" fill="#6d5545">${xmlEsc(sub)}</text>
     <rect x="${x + 12}" y="${y + 82}" width="${w * 0.5 - 16}" height="${h - 92}" rx="10" fill="#fdebe2"/>
     <rect x="${mid + 4}" y="${y + 82}" width="${w * 0.5 - 16}" height="${h - 92}" rx="10" fill="#e6f3ea"/>
     ${city}
@@ -714,7 +714,7 @@ function slide(x, y, w, h) {
   </g>`;
 }
 
-function whiteboard(x, y, w, h) {
+function whiteboard(x, y, w, h, board = BOARD_WEEK1) {
   const hand = 'font-family="Nunito, sans-serif" font-weight="800"';
   const sx = x + w - 110, sy = y + 66;
   return `<g>
@@ -722,19 +722,16 @@ function whiteboard(x, y, w, h) {
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#b9c2c9"/>
     <rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="${h - 20}" rx="3" fill="url(#cBoard)"/>
     <polygon points="${x + 40},${y + 10} ${x + 150},${y + 10} ${x + 60},${y + h - 10} ${x + 10},${y + h - 10} ${x + 10},${y + 120}" fill="#fff" opacity=".35"/>
-    <text x="${x + 34}" y="${y + 62}" ${hand} font-size="30" fill="#2f6b9a">Urban Heat</text>
-    <text x="${x + 34}" y="${y + 98}" ${hand} font-size="30" fill="#2f6b9a">Island (UHI)</text>
+    <text x="${x + 34}" y="${y + 62}" ${hand} font-size="30" fill="#2f6b9a">${xmlEsc(board.title[0])}</text>
+    <text x="${x + 34}" y="${y + 98}" ${hand} font-size="30" fill="#2f6b9a">${xmlEsc(board.title[1])}</text>
     <path d="M${x + 34} ${y + 108} q90 8 170 -2" stroke="#d4553a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-    <text x="${x + 34}" y="${y + 150}" ${hand} font-size="21" fill="#3b2a20">• city &gt; countryside</text>
-    <text x="${x + 34}" y="${y + 184}" ${hand} font-size="21" fill="#3b2a20">• asphalt ↑ heat</text>
-    <text x="${x + 34}" y="${y + 218}" ${hand} font-size="21" fill="#3b2a20">• trees ↓ heat</text>
-    <text x="${x + 34}" y="${y + 252}" ${hand} font-size="21" fill="#2c5c39">→ green roofs!</text>
+    ${board.lines.map((t, i) => `<text x="${x + 34}" y="${y + 150 + i * 34}" ${hand} font-size="21" fill="${i === 3 ? '#2c5c39' : '#3b2a20'}">${i === 3 ? '' : '• '}${xmlEsc(t)}</text>`).join('')}
     <circle cx="${sx}" cy="${sy}" r="22" fill="none" stroke="#e8a33a" stroke-width="4"/>
     ${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const r = Math.PI * a / 180; return `<line x1="${f(sx + Math.cos(r) * 30)}" y1="${f(sy + Math.sin(r) * 30)}" x2="${f(sx + Math.cos(r) * 40)}" y2="${f(sy + Math.sin(r) * 40)}" stroke="#e8a33a" stroke-width="4" stroke-linecap="round"/>`; }).join('')}
     <path d="M${sx - 8} ${sy + 50} l-4 60 M${sx - 12} ${sy + 110} l-10 -14 M${sx - 12} ${sy + 110} l12 -12" stroke="#d4553a" stroke-width="4" fill="none" stroke-linecap="round"/>
     <rect x="${sx - 70}" y="${sy + 124}" width="120" height="50" fill="none" stroke="#3b2a20" stroke-width="3.5"/>
     <path d="M${sx - 70} ${sy + 124} l60 -30 l60 30" fill="none" stroke="#3b2a20" stroke-width="3.5" stroke-linejoin="round"/>
-    <text x="${sx - 10}" y="${sy + 158}" ${hand} font-size="20" fill="#d4553a" text-anchor="middle">+3°C</text>
+    <text x="${sx - 10}" y="${sy + 158}" ${hand} font-size="20" fill="#d4553a" text-anchor="middle">${xmlEsc(board.tag)}</text>
     <rect x="${x + 20}" y="${y + h - 4}" width="${w - 40}" height="14" rx="4" fill="#9aa3aa"/>
     <rect x="${x + 70}" y="${y + h - 10}" width="34" height="9" rx="3" fill="#2f6b9a"/>
     <rect x="${x + 112}" y="${y + h - 10}" width="34" height="9" rx="3" fill="#d4553a"/>
@@ -839,7 +836,12 @@ function deskRow(x, w, top, depth, seats, colors, rng) {
   return s;
 }
 
-function classroomBackground() {
+// 白板和投影片的內容：每週的單元（server 在 scene 訊息的 board 送來；沒有就是第 1 週）
+const BOARD_WEEK1 = { title: ['Urban Heat', 'Island (UHI)'], lines: ['city > countryside', 'asphalt ↑ heat', 'trees ↓ heat', '→ green roofs!'],
+  tag: '+3°C', slide: 'ENV 101 · Urban Heat Islands', sub: 'Why are cities warmer than the countryside?' };
+const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function classroomBackground(board = BOARD_WEEK1) {
   const rng = rngFrom(8);
   let planks = '';
   for (let y = 650; y < 900; y += 34) planks += `<line x1="0" y1="${y}" x2="1600" y2="${y}" stroke="#8f5f3e" stroke-width="1.5" opacity=".35"/>`;
@@ -880,9 +882,9 @@ function classroomBackground() {
   <rect y="56" width="1600" height="6" fill="#b98a5e"/>
   ${[200, 600, 1000, 1400].map((x) => `<rect x="${x - 12}" y="0" width="24" height="60" fill="#a87447"/>`).join('')}
 
-  ${slide(60, 116, 400, 296)}
+  ${slide(60, 116, 400, 296, board.slide, board.sub)}
   ${bookshelf(50, 446, 400, 150)}
-  ${whiteboard(500, 120, 600, 320)}
+  ${whiteboard(500, 120, 600, 320, board)}
   ${wallClock(1052, 88, 22)}
   ${classroomWindow(1210, 140, 300, 270)}
   <polygon points="1210,140 1510,140 1300,620 780,620" fill="url(#cBeam2)" opacity=".5"/>

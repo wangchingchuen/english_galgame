@@ -49,6 +49,7 @@ const game = {
   scene: null,        // last `scene` message
   npcName: 'Maya',
   artScene: null,     // scene currently drawn
+  artBoard: '',       // classroom whiteboard currently drawn (weekly unit)
   awaitingScene: false,
   inGame: false,
   waiting: false,     // waiting for the NPC's reply
@@ -76,10 +77,12 @@ $('#titleLeaf').innerHTML = leafIcon(64);
 $('#menuLeaf').innerHTML = leafIcon(52);
 setScene('supermarket');
 
-function setScene(id) {
-  if (id === game.artScene) return;
-  game.artScene = id;
-  el.bg.innerHTML = renderBackground(id);
+function setScene(id, board = null) {
+  const boardKey = board ? board.slide : '';   // 上課：每週的白板不一樣
+  if (id === game.artScene && boardKey === game.artBoard) return;
+  game.artScene = id;   // 立繪也用這個當場景 id，不能加別的東西
+  game.artBoard = boardKey;
+  el.bg.innerHTML = renderBackground(id, { board: board || undefined });
   el.counter.innerHTML = renderCounter(id);
   el.maya.dataset.scene = id;
   game.emotion = null;
@@ -585,7 +588,7 @@ function onScene(msg) {
   game.sceneId = msg.id || game.sceneId;
   game.npcName = msg.npc || game.npcName;
   if (msg.person) { setScenePerson(game.sceneId, msg.person); game.artScene = null; } // date: who comes depends on the save
-  setScene(game.sceneId);
+  setScene(game.sceneId, msg.board || null);
   document.title = `Study Abroad: ${msg.title || ''}`;
   el.hudGoal.hidden = !msg.goal;
   el.hudGoal.textContent = msg.goal ? `🎯 ${msg.goal}` : '';

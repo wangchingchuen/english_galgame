@@ -1,6 +1,7 @@
 """學期行事曆：第幾週星期幾、每週的課表、期中考和期末考在哪一天、ENV 101 的總成績、學期最後一天。
 
-第 1 天是第 1 週的星期一，學期有兩週（第 14 天星期日結束，那天晚上看結局，engine/ending.py）。
+第 1 天是第 1 週的星期一，學期有 10 週（第 70 天星期日結束，那天晚上看結局，engine/ending.py）。
+每週上一個單元（scenes/classroom/units.py）；第 5 週星期五期中考、第 10 週星期五期末考，那兩週上課是複習。
 課表（SCHEDULE）：上課一、三，小組討論二、四，打工週一到週六，派對五、六，約會六、日；不在表上的場景每天都行。考試日存在玩家檔案（exam_day、final_day）；錯過考試，那一天結束時記 0 分。
 用法（測試用）：python -m engine.calendar exam|final   → 把今天設成考試日
 """
@@ -9,9 +10,10 @@ import sys
 
 WEEKDAYS = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
 WEEKDAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-MIDTERM_DAY = int(os.getenv("MIDTERM_DAY", "5"))   # 第 1 週星期五
-FINAL_DAY = int(os.getenv("FINAL_DAY", "12"))      # 第 2 週星期五
-SEMESTER_DAYS = int(os.getenv("SEMESTER_DAYS", "14"))  # 學期最後一天（第 2 週星期日）
+WEEKS = 10
+MIDTERM_DAY = int(os.getenv("MIDTERM_DAY", "33"))  # 第 5 週星期五
+FINAL_DAY = int(os.getenv("FINAL_DAY", "68"))      # 第 10 週星期五
+SEMESTER_DAYS = int(os.getenv("SEMESTER_DAYS", str(WEEKS * 7)))  # 學期最後一天（第 10 週星期日）
 SCHEDULE_ON = os.getenv("SCHEDULE", "on") != "off"     # 測試或想自由玩：SCHEDULE=off 不限制星期幾
 SCHEDULE = {"classroom": (0, 2), "groupwork": (1, 3), "cafe": (0, 1, 2, 3, 4, 5), "party": (4, 5), "date": (5, 6)}
 WEEKDAYS_SHORT = ["一", "二", "三", "四", "五", "六", "日"]
@@ -94,15 +96,25 @@ def close_day(data: dict) -> list[str]:
     return news
 
 
+def class_score(data: dict) -> int | None:
+    """上課成績：每週取最好的一次（上課或小組討論），再平均有上課的那幾週。
+    舊存檔沒有 class_weeks：取所有紀錄裡最好的一次。"""
+    weeks = data.get("class_weeks") or {}
+    if weeks:
+        return round(sum(weeks.values()) / len(weeks))
+    classes = data.get("grades", {}).get(COURSE, [])
+    return max(classes) if classes else None
+
+
 def report(data: dict) -> dict:
-    """成績單：上課取最好的一次。總成績：考完期末 = 上課 30% + 期中 30% + 期末 40%；
+    """成績單：上課 = 每週最好的一次的平均。總成績：考完期末 = 上課 30% + 期中 30% + 期末 40%；
     只考了期中 = 上課 40% + 期中 60%；還沒考期中就不算總成績。"""
     out = {}
     classes = data.get("grades", {}).get(COURSE, [])
     mid = data.get("exams", {}).get(COURSE)
     fin = data.get("finals", {}).get(COURSE)
     if classes or mid is not None or fin is not None:
-        cls = max(classes) if classes else 0
+        cls = class_score(data) or 0
         if fin is not None:
             a, b, c = FINAL_WEIGHTS
             total = round(cls * a + (mid or 0) * b + fin * c)
@@ -110,7 +122,7 @@ def report(data: dict) -> dict:
             total = round(cls * CLASS_WEIGHT + mid * EXAM_WEIGHT)
         else:
             total = None
-        out[COURSE] = {"class": cls if classes else None, "midterm": mid, "final": fin, "total": total,
+        out[COURSE] = {"class": cls if classes else None, "weeks": len(data.get("class_weeks") or {}), "midterm": mid, "final": fin, "total": total,
                        "letter": letter(total) if total is not None else None}
     return out
 

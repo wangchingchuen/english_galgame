@@ -6,9 +6,9 @@
 - 答得對不對由教授（LLM）依照講義的重點判斷，因為要看意思而不是字面；但最多兩次機會、不能跳題，由程式控管
 - 講義是唯一的知識來源：教授回答學生的問題前要用 lookup_handout 查
 """
+import copy
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Literal
 
 from ai.npc import RunContextWrapper
@@ -16,70 +16,43 @@ from ai.npc import RunContextWrapper
 from ai.npc import tool
 from engine.context import SceneContext
 from engine.profile import english_delta
+from ai.skills import SceneSkill
+from engine import calendar
 from scenes.base import SceneDef, run_tool
+from scenes.classroom.units import LAST_WEEK, UNITS, Unit, board, unit_for_week
 
 COURSE = "ENV 101"
-HANDOUT_FILE = Path(__file__).with_name("handout.md")
 MAX_ATTEMPTS = 2
 VERDICT_POINTS = {"correct": 1.0, "partial": 0.5, "incorrect": 0.0}
 VERDICT_LABEL = {"correct": "✅ correct", "partial": "🟡 partial", "incorrect": "❌ incorrect"}
 
-
-@dataclass
-class Question:
-    text: str
-    key_points: str
-    hint: str
-    section: int
-
-
-QUESTIONS = [
-    Question("In your own words, what is an urban heat island?",
-             "A city (urban area) is warmer / hotter than the countryside (rural area) around it. "
-             "That alone is a CORRECT answer. (The night-time difference is extra, never required.)",
-             "Compare the temperature in the city with the area around the city. Section 1 can help.", 1),
-    Question("Can you give me two reasons why cities are hotter?",
-             "Any TWO of: dark surfaces like roads/asphalt/roofs absorb sunlight; fewer trees or less vegetation "
-             "(less shade, less evaporation); tall buildings trap warm air and block wind; waste heat from cars, "
-             "air conditioners, factories. One reason only = partial.",
-             "Look at section 2. Think about the color of roads, and about trees.", 2),
-    Question("If you could change one thing on our campus to make it cooler, what would you do, and why?",
-             "One solution (trees/parks, green roofs, cool or light-colored roofs or pavement, less car traffic, "
-             "or another sensible idea) AND a reason that explains how it cools (shade, reflects sunlight, "
-             "less waste heat...). A solution without any reason = partial.",
-             "Pick one idea from section 4 and say how it helps to cool the campus.", 4),
-]
-
-
-def load_handout() -> tuple[str, list[dict]]:
-    text = HANDOUT_FILE.read_text(encoding="utf-8")
-    title = text.splitlines()[0].lstrip("# ").strip()
-    sections = []
-    for block in re.split(r"^## ", text, flags=re.M)[1:]:
-        heading, _, body = block.partition("\n")
-        sections.append({"heading": heading.strip(), "text": body.strip()})
-    return title, sections
-
-
-HANDOUT_TITLE, HANDOUT = load_handout()
+# 第 1 週（重播劇本、測試和沒有玩家檔案時用）
+WEEK1 = UNITS[1]
+QUESTIONS = WEEK1.questions
+HANDOUT_TITLE, HANDOUT = WEEK1.handout_title, WEEK1.sections
 
 
 @dataclass
 class ClassContext(SceneContext):
+    unit: Unit = WEEK1               # 這週的單元（講義和題目）
     current: int = 0                 # 目前開放作答的題目 index；等於題數時代表全部結束
-    attempts: list = field(default_factory=lambda: [0] * len(QUESTIONS))
-    verdicts: list = field(default_factory=lambda: [None] * len(QUESTIONS))
+    attempts: list = field(default_factory=lambda: [0] * 3)
+    verdicts: list = field(default_factory=lambda: [None] * 3)
     hints: int = 0
 
     @property
+    def questions(self) -> list:
+        return self.unit.questions
+
+    @property
     def finished(self) -> bool:
-        return self.current >= len(QUESTIONS)
+        return self.current >= len(self.questions)
 
 
 # ---------- 純邏輯 ----------
-def question_brief(i: int) -> str:
-    q = QUESTIONS[i]
-    return (f"Q{i + 1} of {len(QUESTIONS)}: \"{q.text}\"\n"
+def question_brief(i: int, unit: Unit = WEEK1) -> str:
+    q = unit.questions[i]
+    return (f"Q{i + 1} of {len(unit.questions)}: \"{q.text}\"\n"
             f"Key points (for you only, never read them out): {q.key_points}")
 
 
@@ -99,7 +72,7 @@ def record_answer_logic(ctx: ClassContext, verdict: str, note: str = "") -> str:
         else:
             # 只給下一題的題目，不給評分重點：實測模型拿到重點就先把下一題的答案講出來了
             nxt = (f"In the SAME reply, after the feedback, ask the next question in your own words: "
-                   f"\"{QUESTIONS[ctx.current].text}\" Do NOT explain or hint at its answer.")
+                   f"\"{ctx.questions[ctx.current].text}\" Do NOT explain or hint at its answer.")
         return f"Q{n} closed as {verdict}. Give one or two sentences of feedback on THIS answer only. {nxt}"
     left = MAX_ATTEMPTS - ctx.attempts[i]
     return (f"Recorded Q{n} attempt {ctx.attempts[i]} as {verdict}. The question stays open "
@@ -110,13 +83,13 @@ def give_hint_logic(ctx: ClassContext) -> str:
     if ctx.finished:
         return "No question is open, so there is nothing to hint."
     ctx.hints += 1
-    return f"Hint for Q{ctx.current + 1} (say it in your own words): {QUESTIONS[ctx.current].hint}"
+    return f"Hint for Q{ctx.current + 1} (say it in your own words): {ctx.questions[ctx.current].hint}"
 
 
-def lookup_handout_logic(query: str) -> str:
+def lookup_handout_logic(query: str, unit: Unit = WEEK1) -> str:
     words = {w for w in re.findall(r"[a-z]+", query.lower()) if len(w) > 2}
     scored = []
-    for s in HANDOUT:
+    for s in unit.sections:
         text = f"{s['heading']} {s['text']}".lower()
         scored.append((sum(text.count(w) for w in words), s))
     best = max(scored, key=lambda x: x[0])
@@ -129,7 +102,7 @@ def lookup_handout_logic(query: str) -> str:
 LOGIC = {
     "record_answer": lambda ctx, a: record_answer_logic(ctx, str(a.get("verdict", "")).lower(), a.get("note", "")),
     "give_hint": lambda ctx, a: give_hint_logic(ctx),
-    "lookup_handout": lambda ctx, a: lookup_handout_logic(a.get("query", "")),
+    "lookup_handout": lambda ctx, a: lookup_handout_logic(a.get("query", ""), ctx.unit),
 }
 
 
@@ -162,6 +135,18 @@ def lookup_handout(ctx: RunContextWrapper[ClassContext], query: str) -> str:
     return run_tool(ctx.context, SCENE, "lookup_handout", {"query": query})
 
 
+def greeting(unit: Unit) -> str:
+    if unit.week == 1:
+        return WEEK1_GREETING
+    if unit.review:
+        first, last = unit.review_of[0], unit.review_of[-1]
+        exam = "final exam" if unit.week == LAST_WEEK else "midterm"
+        return (f"Good morning, everyone! This week we review weeks {first} to {last} before the {exam}. "
+                "The review sheet is on your desk. Let me know when you're ready for my first question.")
+    return (f"Good morning, everyone! Welcome to week {unit.week}. Today's topic is {unit.topic}. Please take a look "
+            "at the handout on your desk, and let me know when you're ready for my first question.")
+
+
 class Classroom(SceneDef):
     id = "classroom"
     icon = "🎓"
@@ -185,27 +170,49 @@ class Classroom(SceneDef):
     def logic(self):
         return LOGIC
 
+    unit = WEEK1
+
+    def for_profile(self, profile) -> "Classroom":
+        """依玩家檔案的週數換成這週的單元：講義、題目、開場白、選單上的副標題。"""
+        week = calendar.week(profile.data["day"]) if profile is not None else 1
+        unit = unit_for_week(week)
+        if unit is self.unit:
+            return self
+        d = copy.copy(self)
+        d.unit = unit
+        d.subtitle = f"上課 · 第 {unit.week} 週：{unit.zh}"
+        d.skill = SceneSkill(self.skill.name, {**self.skill.meta, "greeting": greeting(unit)}, self.skill.body)
+        return d
+
+    def card(self, profile) -> dict:
+        return SceneDef.card(self.for_profile(profile), profile)
+
+    def intro(self) -> dict:
+        return {**super().intro(), "board": board(self.unit.week)}
+
     def new_context(self, profile=None) -> ClassContext:
-        return ClassContext()
+        return ClassContext(unit=self.unit)
 
     def brief(self, ctx: ClassContext) -> str:
-        lines = [f"Q{i + 1}: closed ({ctx.verdicts[i]})." for i in range(min(ctx.current, len(QUESTIONS)))]
+        qs = ctx.questions
+        lines = [f"Today's topic: {ctx.unit.title} (week {ctx.unit.week})."]
+        lines += [f"Q{i + 1}: closed ({ctx.verdicts[i]})." for i in range(min(ctx.current, len(qs)))]
         if ctx.finished:
             lines.append("All questions are done: thank the student and end the class.")
             return "\n".join(lines)
         i = ctx.current
-        lines += [f"OPEN QUESTION (ask exactly this one, never invent other questions): {question_brief(i)}",
+        lines += [f"OPEN QUESTION (ask exactly this one, never invent other questions): {question_brief(i, ctx.unit)}",
                   f"Attempts so far: {ctx.attempts[i]} of {MAX_ATTEMPTS}.",
                   "- If you have not asked it yet (or the student says they are ready), ask it now in your own words.",
                   "- If the student's message answers it, call record_answer FIRST. Judge everything the student "
                   "has said about this question together.",
                   "- If the student asks for help, call give_hint."]
-        lines += [f"Q{j + 1}: comes later (do not mention it)." for j in range(i + 1, len(QUESTIONS))]
+        lines += [f"Q{j + 1}: comes later (do not mention it)." for j in range(i + 1, len(qs))]
         return "\n".join(lines)
 
     def snapshot(self, ctx: ClassContext) -> dict:
         items = []
-        for i, q in enumerate(QUESTIONS):
+        for i, q in enumerate(ctx.questions):
             shown = i <= ctx.current
             closed = i < ctx.current
             active = i == ctx.current
@@ -216,23 +223,23 @@ class Classroom(SceneDef):
         return {"objectives": {"title": "課堂問題 Questions", "items": items},
                 "wallet": None,
                 "panel": {"title": "課堂表現 Participation", "empty": "", "total": None,
-                          "rows": [{"label": "已回答 Answered", "value": f"{answered}/{len(QUESTIONS)}"},
+                          "rows": [{"label": "已回答 Answered", "value": f"{answered}/{len(ctx.questions)}"},
                                    {"label": "提示 Hints", "value": str(ctx.hints)}]},
-                "handout": {"title": HANDOUT_TITLE, "sections": HANDOUT},
+                "handout": {"title": ctx.unit.handout_title, "sections": ctx.unit.sections},
                 "finished": ctx.finished}
 
     def grade(self, ctx: ClassContext) -> int:
         pts = sum(VERDICT_POINTS[v] for i, v in enumerate(ctx.verdicts) if v and i < ctx.current)
-        return round(pts / len(QUESTIONS) * 100)
+        return round(pts / len(ctx.questions) * 100)
 
     def judge(self, ctx: ClassContext) -> dict:
         items = []
-        for i, q in enumerate(QUESTIONS):
+        for i, q in enumerate(ctx.questions):
             v = ctx.verdicts[i] if i < ctx.current else None
             items.append({"label": f"Q{i + 1} {q.text}", "ok": v in ("correct", "partial"),
                           "note": v or "未作答 not answered"})
         grade = self.grade(ctx)
-        return {"items": items, "completed": sum(i["ok"] for i in items), "total_items": len(QUESTIONS),
+        return {"items": items, "completed": sum(i["ok"] for i in items), "total_items": len(ctx.questions), "week": ctx.unit.week,
                 "grade": grade, "hints": ctx.hints,
                 "summary_line": f"課堂成績 {grade}%" + (f"（用了 {ctx.hints} 次提示）" if ctx.hints else "")}
 
@@ -241,9 +248,12 @@ class Classroom(SceneDef):
                  "vocab_new": (score or {}).get("vocab", [])}
         if any(ctx.verdicts):
             delta["grade"] = {COURSE: outcome["grade"]}
+            delta["class_week"] = ctx.unit.week
         if outcome["grade"] >= 67:
             delta["relationships"] = {self.npc: 1}
         return delta
 
 
 SCENE = Classroom()
+SCENE.subtitle = f"上課 · 第 1 週：{WEEK1.zh}"
+WEEK1_GREETING = SCENE.skill.meta["greeting"]

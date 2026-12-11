@@ -23,11 +23,12 @@ def test_schedule_and_timetable(tmp_path):
     assert calendar.on_schedule("groupwork", 2) and calendar.on_schedule("date", 7)
     assert calendar.on_schedule("supermarket", 7) and not calendar.on_schedule("cafe", 7)       # 打工週日休息
     assert calendar.days_label("party") == "五、六" and calendar.days_label("supermarket") == ""
-    p = fresh(tmp_path, day=9)                                                                  # 第 2 週星期二
+    p = fresh(tmp_path, day=65)                                                                 # 第 10 週星期二
     t = p.view()["timetable"]
-    assert [d["day"] for d in t] == list(range(8, 15)) and t[1]["today"] and t[0]["past"]
+    assert [d["day"] for d in t] == list(range(64, 71)) and t[1]["today"] and t[0]["past"]
     assert t[4]["exam"] == "期末口說考" and t[6]["last"] and "date" in t[6]["scenes"]
-    assert p.view()["days_left"] == 5
+    assert p.view()["days_left"] == 5 and calendar.SEMESTER_DAYS == 70
+    assert fresh(tmp_path, day=30).view()["timetable"][4]["exam"] == "期中口說考"              # 第 5 週星期五
 
 
 def test_scene_locked_off_schedule(tmp_path):
@@ -45,8 +46,8 @@ def test_schedule_can_be_turned_off(tmp_path, monkeypatch):
 # ---------- 結局 ----------
 def test_last_day_ends_the_semester(tmp_path):
     p = fresh(tmp_path, day=calendar.SEMESTER_DAYS, grades={"ENV 101": [90]}, exams={"ENV 101": 85},
-              finals={"ENV 101": 88}, english={"fluency": 5, "politeness": 6, "accuracy": 3},
-              relationships={"Hana": 6, "Kofi": 3}, romance={"partner": "Hana", "day": 13})
+              finals={"ENV 101": 88}, english={"fluency": 15, "politeness": 16, "accuracy": 13},
+              relationships={"Hana": 12, "Kofi": 8}, romance={"partner": "Hana", "day": 60}, money=300)
     p.end_day(chance=0)
     e = p.data["ending"]
     assert p.data["day"] == calendar.SEMESTER_DAYS and e["id"] == "perfect" and e["writer"] == "Hana"
@@ -63,10 +64,12 @@ def test_last_day_ends_the_semester(tmp_path):
     ({"romance": {"partner": "Kofi"}, "finals": {"ENV 101": 0}}, "romance"),
     ({"finals": {"ENV 101": 0}, "exams": {"ENV 101": 0}, "relationships": {"Sofia": 5, "Kofi": 5}}, "struggle"),
     ({"grades": {"ENV 101": [95]}, "exams": {"ENV 101": 90}, "finals": {"ENV 101": 92},
-      "english": {"fluency": 4, "politeness": 2, "accuracy": 0}}, "scholar"),
+      "english": {"fluency": 8, "politeness": 6, "accuracy": 2}}, "scholar"),
     ({"grades": {"ENV 101": [70]}, "exams": {"ENV 101": 70}, "finals": {"ENV 101": 70},
-      "relationships": {"Sofia": 3, "Hana": 4}}, "popular"),
-    ({"grades": {"ENV 101": [70]}, "exams": {"ENV 101": 70}, "finals": {"ENV 101": 70}, "money": 150}, "saver"),
+      "relationships": {"Sofia": 8, "Hana": 9, "Kofi": 7}}, "popular"),
+    ({"grades": {"ENV 101": [70]}, "exams": {"ENV 101": 70}, "finals": {"ENV 101": 70}, "money": 520}, "saver"),
+    ({"grades": {"ENV 101": [70]}, "exams": {"ENV 101": 70}, "finals": {"ENV 101": 70}, "money": 150,
+      "relationships": {"Sofia": 3, "Hana": 4}}, "ordinary"),   # 兩週學期的門檻在 10 週不夠
     ({"grades": {"ENV 101": [70]}, "exams": {"ENV 101": 70}, "finals": {"ENV 101": 70}, "money": 20}, "ordinary"),
 ])
 def test_ending_choice(tmp_path, data, expect):

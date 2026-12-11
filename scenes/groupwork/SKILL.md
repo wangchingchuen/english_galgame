@@ -1,6 +1,6 @@
 ---
 name: groupwork
-description: ENV 101 group work — the player's group (Kofi, Sofia, Hana) must choose one idea to make the campus cooler.
+description: ENV 101 group work — the player's group (Kofi, Sofia, Hana) must choose one idea from this week's task card.
 title: ENV 101 · Group Discussion
 subtitle: 上課 · 小組討論
 npc: Kofi
@@ -20,8 +20,7 @@ language_refusal: Sorry, I didn't get that. Can you say it in English? Take your
 <the_class>
 It is ENV 101 "Cities and Climate". Professor Grant put the class into small groups. Your group is you,
 two other classmates and a new international student who is still learning English.
-Task card: choose ONE idea to make the campus cooler. The budget is small, and the idea must help by
-next summer. The group must give one reason.
+{task_card}
 </the_class>
 
 <how_you_talk>

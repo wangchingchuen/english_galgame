@@ -29,14 +29,17 @@ def answered(lines):
 def test_calendar_labels_and_report():
     assert calendar.date_label(1) == "第 1 週 星期一" and calendar.date_label(9) == "第 2 週 星期二"
     data = {"grades": {"ENV 101": [33, 67]}, "exams": {"ENV 101": 80}}
-    assert calendar.report(data)["ENV 101"] == {"class": 67, "midterm": 80, "final": None, "total": 75, "letter": "C"}
+    assert calendar.report(data)["ENV 101"] == {"class": 67, "weeks": 0, "midterm": 80, "final": None, "total": 75,
+                                                "letter": "C"}
+    weekly = {**data, "class_weeks": {"1": 100, "2": 50}}     # 10 週：每週最好的一次，再平均
+    assert calendar.report(weekly)["ENV 101"]["class"] == 75 and calendar.report(weekly)["ENV 101"]["weeks"] == 2
     assert calendar.report({"grades": {"ENV 101": [67]}, "exams": {}})["ENV 101"]["total"] is None
 
 
 def test_exam_only_on_exam_day_and_once(tmp_path):
     p = Profile(tmp_path / "p.json")
     ok, reason = EXAM.available(p)
-    assert EXAM.visible(p) and not ok and "還有 4 天" in reason
+    assert EXAM.visible(p) and not ok and f"還有 {calendar.MIDTERM_DAY - 1} 天" in reason
     p.data["day"] = p.data["exam_day"]
     assert EXAM.available(p)[0]
     p.apply({"exam": {"ENV 101": 72}}, {"scene": "midterm", "title": "x", "completed": 4, "total": 4})
@@ -54,8 +57,8 @@ def test_missing_the_exam_gives_zero(tmp_path):
 
 def test_old_save_gets_exam_in_the_future(tmp_path):
     f = tmp_path / "p.json"
-    f.write_text('{"day": 9}', encoding="utf-8")
-    assert Profile(f).data["exam_day"] == 11
+    f.write_text('{"day": 40}', encoding="utf-8")
+    assert Profile(f).data["exam_day"] == 42
 
 
 # ---------- 流程 ----------
@@ -151,7 +154,7 @@ def test_ws_exam_day(client):
         ws.send_json({"type": "menu"})
         m = ws.receive_json()
         card = next(s for s in m["scenes"] if s["id"] == "midterm")
-        assert not card["available"] and m["profile"]["exam"]["in_days"] == 4 and m["profile"]["date"]
+        assert not card["available"] and m["profile"]["exam"]["in_days"] == calendar.MIDTERM_DAY - 1 and m["profile"]["date"]
         server.profile.data["day"] = server.profile.data["exam_day"]
         ws.send_json({"type": "start", "scene": "midterm", "voice_on": False})
         intro, st, greet = ws.receive_json(), ws.receive_json(), ws.receive_json()
