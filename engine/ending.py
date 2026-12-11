@@ -9,7 +9,11 @@ import re
 from engine import calendar
 
 CLASSMATES = ("Sofia", "Kofi", "Hana")
-FRIEND_AT = 3
+# 10 週的門檻（兩週學期時是：朋友 3、英文 12 / 5、存款 100 / 50）。
+# 一週大約有兩次派對、兩次小組討論，英文每場 -2～+2（每項最多 ±20），打工一週最多賺約 $90
+FRIEND_AT = 8
+FLUENT_AT, BETTER_AT = 36, 15
+SAVER_AT, MONEY_GOOD = 500, 250
 
 ENDINGS = {  # id → (圖示, 中文標題, 英文標題, 結語)
     "perfect": ("🌟", "完美的交換學期", "The Perfect Semester",
@@ -30,9 +34,9 @@ ENDINGS = {  # id → (圖示, 中文標題, 英文標題, 結語)
 
 
 def english_level(total: int) -> tuple[str, bool]:
-    if total >= 12:
+    if total >= FLUENT_AT:
         return "流利 Fluent", True
-    if total >= 5:
+    if total >= BETTER_AT:
         return "進步很多 Much better", True
     if total >= 0:
         return "還在努力 Getting there", False
@@ -71,7 +75,7 @@ def compute(data: dict) -> dict:
         eid = "scholar"
     elif len(friends) >= 2:
         eid = "popular"
-    elif money >= 100:
+    elif money >= SAVER_AT:
         eid = "saver"
     else:
         eid = "ordinary"
@@ -81,7 +85,7 @@ def compute(data: dict) -> dict:
         {"label": "🗣️ 英文", "value": f"{level}（{eng:+d}）", "good": eng_ok},
         {"label": "🤝 朋友", "value": "、".join(friends) or "還不熟", "good": bool(friends)},
         {"label": "💕 戀愛", "value": partner or "—", "good": bool(partner)},
-        {"label": "💵 存款", "value": f"${money:.2f}", "good": money >= 50},
+        {"label": "💵 存款", "value": f"${money:.2f}", "good": money >= MONEY_GOOD},
     ]
     return {"id": eid, "icon": icon, "title": title, "title_en": title_en, "text": text, "dims": dims,
             "writer": closest(data), "letter": None, "day": data["day"]}

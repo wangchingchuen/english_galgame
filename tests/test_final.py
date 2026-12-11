@@ -9,8 +9,8 @@ from scenes.exam import caps, record_turn
 
 FINAL, MIDTERM = scenes.get("final"), scenes.get("midterm")
 GOOD = ["I enjoyed learning about urban heat islands, because my hometown is very hot in summer.",
-        "An urban heat island is a city that is warmer than the countryside around it. One cause is that dark "
-        "roads absorb sunlight. One problem is that people use more electricity for air conditioning.",
+        "Cities burn a lot of coal and gas, and that releases carbon dioxide, which causes climate change. One "
+        "way is to put solar panels on roofs, and another way is to save energy with LED bulbs.",
         "Green roofs are more expensive than trees, but trees give shade on the street. Overall, I think trees "
         "are better because they cool the city and they are cheaper.",
         "For example, we could plant trees next to bus stops."]
@@ -26,8 +26,8 @@ def answered(lines):
 def test_final_uses_its_own_questions_and_keywords():
     ctx = answered(GOOD)
     assert ctx.finished and [caps(ctx, i)[0] for i in range(4)] == [4, 4, 4, 4]
-    one = answered([GOOD[0], "It is a hot city. Dark roads absorb sunlight."])
-    assert caps(one, 1)[0] == 2                                   # 少了「問題」那一組
+    one = answered([GOOD[0], "We burn a lot of coal, and it makes CO2."])
+    assert caps(one, 1)[0] == 2                                   # 少了「辦法」那一組
     assert "Compare two solutions" in FINAL.scripted_reply(answered(GOOD[:2])).line
 
 
@@ -66,5 +66,8 @@ def test_missing_the_final_gives_zero(tmp_path):
 
 def test_old_save_gets_final_after_midterm(tmp_path):
     f = tmp_path / "p.json"
-    f.write_text('{"day": 9, "exam_day": 11}', encoding="utf-8")
-    assert Profile(f).data["final_day"] == 18
+    f.write_text('{"day": 64, "exam_day": 66}', encoding="utf-8")
+    assert Profile(f).data["final_day"] == 73
+    f.write_text('{"day": 9, "exam_day": 5, "final_day": 12, "exams": {"ENV 101": 80}}', encoding="utf-8")
+    p = Profile(f).data                                       # 兩週學期的舊存檔：考過的期中不動，期末改到第 10 週
+    assert p["exam_day"] == 5 and p["final_day"] == calendar.FINAL_DAY

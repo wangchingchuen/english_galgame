@@ -21,6 +21,7 @@ DEFAULT = {
     "day": 1, "money": START_MONEY, "energy": MAX_ENERGY, "max_energy": MAX_ENERGY,
     "english": {"fluency": 0, "politeness": 0, "accuracy": 0},
     "vocab": [], "relationships": {}, "grades": {}, "history": [],
+    "class_weeks": {},  # 第幾週（字串）→ 那週上課最好的成績（engine/calendar.class_score）
     "event": None,      # 今天的突發事件（engine/events.py）
     "tomorrow": [],     # 明天早上要套用的效果：退回的錢、體力上限降低
     "news": [],         # 今天早上的消息，顯示在選單上
@@ -51,10 +52,11 @@ class Profile:
             return deepcopy(DEFAULT)
         data = deepcopy(DEFAULT)
         data.update(saved)  # 舊存檔缺的欄位用預設值補上
-        if "exam_day" not in saved:  # 舊存檔可能已經過了第 5 天：考試排在兩天後，不要一載入就錯過
-            data["exam_day"] = max(calendar.MIDTERM_DAY, data["day"] + 2)
-        if "final_day" not in saved:  # 期末考至少在期中考一週後
-            data["final_day"] = max(calendar.FINAL_DAY, data["exam_day"] + 7)
+        old = "class_weeks" not in saved   # 兩週學期的舊存檔：考試日照 10 週重排（還沒考的才排）
+        if "exam_day" not in saved or (old and not calendar.exam_taken(data, "midterm")):
+            data["exam_day"] = max(calendar.MIDTERM_DAY, data["day"] + 2)   # 不要一載入就錯過
+        if "final_day" not in saved or (old and not calendar.exam_taken(data, "final")):
+            data["final_day"] = max(calendar.FINAL_DAY, data["exam_day"] + 7)   # 期末考至少在期中考一週後
         return data
 
     def save(self):
@@ -131,6 +133,10 @@ class Profile:
                 d["relationships"][name] = d["relationships"].get(name, 0) + v
             for course, pct in delta.get("grade", {}).items():
                 d["grades"].setdefault(course, []).append(pct)
+                if course == calendar.COURSE:   # 這週最好的一次
+                    wk = str(delta.get("class_week") or calendar.week(d["day"]))
+                    weeks = d.setdefault("class_weeks", {})
+                    weeks[wk] = max(weeks.get(wk, 0), pct)
             for course, pct in delta.get("exam", {}).items():
                 d["exams"][course] = pct
             for course, pct in delta.get("final", {}).items():

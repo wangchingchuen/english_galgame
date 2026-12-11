@@ -77,8 +77,8 @@ SCRIPTS = {
         "Good afternoon, Professor Novak.",
         "I enjoyed learning about urban heat islands, because my hometown Taichung is very hot in summer.",
         "Sorry, could you say that again more slowly?",
-        "An urban heat island is a city that is warmer than the countryside around it. One cause is that dark "
-        "roads absorb sunlight. One problem is that people use more electricity for air conditioning.",
+        "Cities burn a lot of coal and gas, and that releases carbon dioxide, which causes climate change. One "
+        "way is to put solar panels on roofs, and another way is to save energy with LED bulbs.",
         "Green roofs are more expensive than trees, but trees also give shade on the street. Overall, I think "
         "trees are better for a big city because they cool the streets and they are cheaper.",
         "For example, we could plant trees next to bus stops, so people can wait in the shade.",

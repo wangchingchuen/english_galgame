@@ -34,7 +34,7 @@
    "english": {"fluency": 0, "politeness": 0, "accuracy": 0},
    "vocab": ["aisle", "receipt"],
    "relationships": {"Maya": 0, "Professor Grant": 0},
-   "grades": {"ENV 101": [83]},
+   "grades": {"ENV 101": [83]}, "class_weeks": {"3": 83},
    "known": {"Kofi": ["home", "hobby"]},
    "memories": {"Sofia": ["The student is from Taichung."]}, "dates": {"Sofia": 1},
    "romance": null, "player_name": "Amy",
@@ -43,7 +43,7 @@
    "news": ["🎉 有人把錢包送到 Campus Safety Office 了！退回 $45"],
    "date": "第 1 週 星期一", "exam_day": 5, "exams": {"ENV 101": 72},
    "exam": {"course": "ENV 101", "day": 5, "label": "第 1 週 星期五", "in_days": 4, "taken": false, "score": null},
-   "report": {"ENV 101": {"class": 83, "midterm": 72, "total": 76, "letter": "C"}}
+   "report": {"ENV 101": {"class": 83, "weeks": 1, "midterm": 72, "total": 76, "letter": "C"}}
  },
  "scenes": [
    {"id": "supermarket", "title": "Maple Corner Market", "subtitle": "超市購物", "npc": "Maya",
@@ -56,7 +56,8 @@
 - `news` 是今天早上發生的事（找回錢包、生病沒看醫生的懲罰……）
 - 突發事件的場景（`emergency: true`）只在事件發生時出現在 `scenes`，而且排在最前面
 - `date` 是第幾週星期幾（第 1 天是第 1 週星期一）；`exam` 是期中考倒數（`in_days` 0 = 今天）；`report` 是成績單：
-  上課取最好的一次，總成績 = 上課 40% + 期中考 60%，還沒考期中考時 `total` 是 `null`
+  上課 = 每週最好的一次（上課或小組討論，存在 `class_weeks`）再平均有上課的週數（`weeks`；舊存檔沒有 `class_weeks` 時取所有紀錄最好的一次），
+  總成績 = 上課 40% + 期中考 60%，還沒考期中考時 `total` 是 `null`。學期 10 週（第 70 天結束）：期中考第 33 天（第 5 週星期五）、期末考第 68 天（第 10 週星期五）
 - 期中考（`midterm`）考完或錯過就不在 `scenes` 裡；考試日之前 `available: false`，`reason` 寫還有幾天
 - 期末考（`final`）一樣；`exam` 會換成下一場考試（多了 `kind`: `midterm` / `final`、`name`），期末考之後 `report` 多了 `final`，總成績 = 上課 30% + 期中 30% + 期末 40%
 - `known`：玩家知道每個角色的哪些事（`home`、`major`、`hobby`、`weekend`，約會多了 `dream`、`feelings`）；`memories`：角色記得玩家的事
@@ -70,6 +71,7 @@
 ### `scene`（`start` 之後第一個送）
 `{"type":"scene","id":"classroom","title":"ENV 101 · Cities and Climate","subtitle":"上課","npc":"Professor Grant","goal":"回答教授的 3 個問題（可以看講義）","end_label":"下課 End class","male":true,"end_icon":"🔔","done_text":"下課了！Class is over."}`
 - `male`：瀏覽器語音備援要用男聲還是女聲；`end_icon`：離開按鈕的圖示；`done_text`：`scene_over` 時寫進 LOG 的文字
+- 上課和小組討論多一個 `board`（2026-12-11，10 週學期）：這週的白板和投影片 `{"title":["Water in","the City"],"lines":["concrete: no soak","drains overflow","sponge city","→ rain gardens!"],"tag":"FLOOD","slide":"ENV 101 · Water in the City","sub":"1. Too much water: floods"}`；`lines` 的最後一行是綠色的解決辦法。選單卡片的 `subtitle` 也會帶週數（「上課 · 第 3 週：城市的水」）
 - 多人場景（派對、小組討論）多一個 `cast: [{"id":"sofia","name":"Sofia","male":false}, …]`：畫面同時畫出這幾個人，`clerk` 的 `speaker` 決定是誰在說話
 
 ### `state`（狀態可能改變時就送，通用格式）

@@ -1,6 +1,6 @@
 ---
 name: classroom
-description: ENV 101 seminar — Professor Grant asks the player three questions about the handout on urban heat islands.
+description: ENV 101 seminar — Professor Grant asks the player three questions about this week's handout.
 title: ENV 101 · Cities and Climate
 subtitle: 上課
 npc: Professor Grant

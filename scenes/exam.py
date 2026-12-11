@@ -252,7 +252,7 @@ class ExamScene(SceneDef):
         if profile is not None:
             ctx.picks = [random.randrange(len(p.questions)) if p.questions else 0 for p in self.spec.parts]
             classes = profile.data.get("grades", {}).get(COURSE, [])
-            ctx.attended, ctx.class_best = bool(classes), (max(classes) if classes else None)
+            ctx.attended, ctx.class_best = bool(classes), calendar.class_score(profile.data)
             ctx.midterm = profile.data.get("exams", {}).get(COURSE)
         return ctx
 
