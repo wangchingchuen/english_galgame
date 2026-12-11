@@ -208,6 +208,7 @@ function handle(msg) {
       if (!(isGroupScene() && game.turnPending)) { game.waiting = false; updateInputState(); }
       const name = msg.speaker || game.npcName;
       logAdd('npc', msg.line, name);
+      game.lastNpcLine = msg.line || '';
       if (msg.id) game.lineId = msg.id;
       enqueue({ kind: 'line', speaker: 'npc', name, text: msg.line || '', emotion: msg.emotion || 'neutral', id: msg.id });
       break;
@@ -277,6 +278,8 @@ function onInfo(msg) {
   el.startBtn.disabled = !want;
   el.connStatus.textContent = want ? '已連線 Connected — 準備好了嗎？' : '沒有可用的模型 No model available';
   onTtsInfo(msg.tts);
+  game.stt = msg.stt || null;
+  updateMicMode();
 
   // Reconnected after leaving the title: the server session is per-connection, so go back to campus.
   if (game.reconnecting && game.started) {
@@ -784,53 +787,115 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- speech recognition (hold to talk) ----------
+// 本機 Whisper（server 有模型時）：MediaRecorder 錄音，放開後上傳 /stt。沒有模型才用瀏覽器的 Web Speech API。
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) {
-  el.micBtn.hidden = true;
-} else {
-  let rec = null, recActive = false, released = false, finalText = '';
-  const startRec = (e) => {
-    e.preventDefault();
-    if (el.micBtn.disabled || recActive) return;
-    try { el.micBtn.setPointerCapture(e.pointerId); } catch {}
-    rec = new SR();
-    rec.lang = 'en-US';
-    rec.interimResults = true;
-    rec.continuous = true;
-    rec.maxAlternatives = 1;
-    finalText = ''; released = false; recActive = true;
-    stopSpeech();
-    rec.onresult = (ev) => {
-      let interim = '';
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const r = ev.results[i];
-        if (r.isFinal) finalText += r[0].transcript;
-        else interim += r[0].transcript;
-      }
-      el.textIn.value = (finalText + interim).trim();
-    };
-    rec.onerror = (ev) => {
-      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('無法使用麥克風 Microphone blocked', 'err');
-      else if (ev.error !== 'no-speech' && ev.error !== 'aborted') toast(`語音辨識錯誤 Speech error: ${ev.error}`, 'err');
-    };
-    rec.onend = () => {
-      recActive = false;
-      el.micBtn.classList.remove('rec');
-      if (released && el.textIn.value.trim()) sendSay();
-    };
-    try { rec.start(); el.micBtn.classList.add('rec'); } catch (err) { recActive = false; toast('語音辨識無法啟動 Speech unavailable', 'err'); }
-  };
-  const stopRec = () => {
-    if (!recActive || released) return;
-    released = true;
-    try { rec.stop(); } catch {}
-  };
-  el.micBtn.addEventListener('pointerdown', startRec);
-  el.micBtn.addEventListener('pointerup', stopRec);
-  el.micBtn.addEventListener('pointercancel', stopRec);
-  el.micBtn.addEventListener('lostpointercapture', stopRec);
-  el.micBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+const canRecord = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const useWhisper = () => !!(game.stt && game.stt.available && canRecord);
+function updateMicMode() {
+  el.micBtn.hidden = !(useWhisper() || SR);
+  el.micBtn.title = useWhisper() ? `按住說話 Hold to talk（${game.stt.engine}，本機）` : '按住說話 Hold to talk';
 }
+updateMicMode();
+
+let micActive = false, micReleased = false, micStop = null;
+
+function micDone() {
+  micActive = false; micStop = null;
+  el.micBtn.classList.remove('rec');
+}
+
+// Whisper：錄音 → 上傳 → 文字放進輸入框 → 送出
+async function startWhisper() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (err) {
+    micDone();
+    toast('無法使用麥克風 Microphone blocked', 'err');
+    return;
+  }
+  if (micReleased) { stream.getTracks().forEach((t) => t.stop()); micDone(); return; }  // 放開得太快
+  const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+  const chunks = [];
+  const t0 = performance.now();
+  rec.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
+  rec.onstop = async () => {
+    stream.getTracks().forEach((t) => t.stop());
+    micDone();
+    if (performance.now() - t0 < 350 || !chunks.length) return;   // 只是點一下
+    const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+    el.micBtn.classList.add('busy');
+    el.textIn.placeholder = '辨識中… Listening…';
+    try {
+      const prompt = encodeURIComponent((game.lastNpcLine || '').slice(-200));
+      const res = await fetch(`/stt?prompt=${prompt}`, { method: 'POST', body: blob, headers: { 'Content-Type': blob.type } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const out = await res.json();
+      traceAdd('stt', { text: out.text, audio: `${out.seconds}s`, took: `${out.took}s` });
+      if (out.text) {
+        el.textIn.value = (el.textIn.value.trim() + ' ' + out.text).trim();
+        sendSay();
+      } else toast('沒聽到聲音，再說一次 Didn\'t catch that', 'err');
+    } catch (err) {
+      toast(`語音辨識失敗 Speech error: ${err.message}`, 'err');
+    } finally {
+      el.micBtn.classList.remove('busy');
+      updateInputState();
+    }
+  };
+  rec.start();
+  el.micBtn.classList.add('rec');
+  micStop = () => { if (rec.state !== 'inactive') rec.stop(); };
+}
+
+// 瀏覽器的 Web Speech API（Chrome / Edge，要連網）：邊說邊顯示
+function startBrowserSR() {
+  const rec = new SR();
+  rec.lang = 'en-US';
+  rec.interimResults = true;
+  rec.continuous = true;
+  rec.maxAlternatives = 1;
+  let finalText = '';
+  rec.onresult = (ev) => {
+    let interim = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const r = ev.results[i];
+      if (r.isFinal) finalText += r[0].transcript;
+      else interim += r[0].transcript;
+    }
+    el.textIn.value = (finalText + interim).trim();
+  };
+  rec.onerror = (ev) => {
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('無法使用麥克風 Microphone blocked', 'err');
+    else if (ev.error !== 'no-speech' && ev.error !== 'aborted') toast(`語音辨識錯誤 Speech error: ${ev.error}`, 'err');
+  };
+  rec.onend = () => {
+    micDone();
+    if (micReleased && el.textIn.value.trim()) sendSay();
+  };
+  try { rec.start(); el.micBtn.classList.add('rec'); } catch (err) { micDone(); toast('語音辨識無法啟動 Speech unavailable', 'err'); return; }
+  micStop = () => { try { rec.stop(); } catch {} };
+}
+
+const startRec = (e) => {
+  e.preventDefault();
+  if (el.micBtn.disabled || micActive || el.micBtn.classList.contains('busy')) return;
+  try { el.micBtn.setPointerCapture(e.pointerId); } catch {}
+  micActive = true; micReleased = false;
+  stopSpeech();
+  if (useWhisper()) startWhisper(); else if (SR) startBrowserSR(); else micDone();
+};
+const stopRec = () => {
+  if (!micActive || micReleased) return;
+  micReleased = true;
+  if (micStop) micStop();
+};
+el.micBtn.addEventListener('pointerdown', startRec);
+el.micBtn.addEventListener('pointerup', stopRec);
+el.micBtn.addEventListener('pointercancel', stopRec);
+el.micBtn.addEventListener('lostpointercapture', stopRec);
+el.micBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ---------- TTS ----------
 const synth = window.speechSynthesis;
@@ -1134,6 +1199,9 @@ function traceAdd(kind, m) {
     d.classList.add('tr-usage');
     d.textContent = `Σ tokens turn ${m.tokens} · total ${m.total}` + (m.cost != null
       ? ` · $${Number(m.cost).toFixed(4)} · cache ${Math.round((Number(m.cache_hit) || 0) * 100)}%` : '');
+  } else if (kind === 'stt') {
+    d.classList.add('tr-stt');
+    d.textContent = `🎤 Whisper ${m.audio} → ${m.took}: “${short(m.text, 60)}”`;
   } else if (kind === 'err') {
     d.classList.add('tr-err');
     d.textContent = `✖ error: ${m.message ?? ''}`;

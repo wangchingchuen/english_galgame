@@ -288,6 +288,7 @@ button:disabled { cursor: not-allowed; }
   touch-action: none; -webkit-user-select: none;
 }
 .mic.rec { background: radial-gradient(circle at 35% 30%, #ff9c86, var(--maple)); animation: recPulse 1s infinite; }
+.mic.busy { opacity: .6; cursor: progress; animation: recPulse 1.6s infinite; }
 @keyframes recPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(212,85,58,0.6); } 50% { box-shadow: 0 0 0 10px rgba(212,85,58,0); } }
 .hint {
   position: absolute; left: 50%; bottom: 11%; transform: translate(-50%, 50%);
