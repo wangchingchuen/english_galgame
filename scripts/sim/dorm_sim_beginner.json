@@ -1,0 +1,59 @@
+{
+ "scene": "dorm",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Hello. I live in Maple Hall, room 315. Water is leaking in my room.",
+  "Yes, room 315. Water come from bathroom ceiling.",
+  "A lot of water. It is not small drip. Water keep coming, and the floor is wet.",
+  "Yes, my textbooks got wet. They are on desk. Also water is near power strip.",
+  "Yes, correct. Please come fast. Thank you very much."
+ ],
+ "result": "維修單寫對 5/5 欄（6/6）",
+ "transcript": [
+  [
+   "Morgan",
+   "Residence Maintenance, this is Morgan speaking. How can I help you?"
+  ],
+  [
+   "PLAYER",
+   "Hello. I live in Maple Hall, room 315. Water is leaking in my room."
+  ],
+  [
+   "Morgan",
+   "Thank you. Room three-one-five in Maple Hall, right? Where is the water coming from: the ceiling, a pipe, or the window?"
+  ],
+  [
+   "PLAYER",
+   "Yes, room 315. Water come from bathroom ceiling."
+  ],
+  [
+   "Morgan",
+   "Thank you, the bathroom ceiling. Is it a small drip, or is a lot of water coming down?"
+  ],
+  [
+   "PLAYER",
+   "A lot of water. It is not small drip. Water keep coming, and the floor is wet."
+  ],
+  [
+   "Morgan",
+   "Oh, that is a lot of water. Is anything damaged, like furniture, a bed, or electronics?"
+  ],
+  [
+   "PLAYER",
+   "Yes, my textbooks got wet. They are on desk. Also water is near power strip."
+  ],
+  [
+   "Morgan",
+   "Please stay away from the water, and do not touch the power strip. Turn off the power strip if you can do it safely. Let me check: Maple Hall, room 315, water from the bathroom ceiling, a lot of water, and your textbooks are wet. Is that correct?"
+  ],
+  [
+   "PLAYER",
+   "Yes, correct. Please come fast. Thank you very much."
+  ],
+  [
+   "Morgan",
+   "Great, your work order number is W-3151. Someone will come in about 20 minutes. Please unplug the power strip if you can do it safely, and don't touch the wet floor. Bye now!"
+  ]
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "scene": "dorm",
+ "level": "intermediate",
+ "date": "2026-12-11",
+ "lines": [
+  "Hello, Morgan. I live in Maple Hall, room 315, and the ceiling in my bathroom is leaking.",
+  "It is a lot of water. The water keeps coming and the floor is already wet.",
+  "Yes, my textbooks on the desk got wet. Also, the water is dripping near my power strip under the desk, and I am worried about it.",
+  "Yes, that is correct. Also, the water is near the outlet, so please write it on the work order as a safety problem. Thank you very much."
+ ],
+ "result": "維修單寫對 5/5 欄（6/6）",
+ "transcript": [
+  [
+   "Morgan",
+   "Residence Maintenance, this is Morgan speaking. How can I help you?"
+  ],
+  [
+   "PLAYER",
+   "Hello, Morgan. I live in Maple Hall, room 315, and the ceiling in my bathroom is leaking."
+  ],
+  [
+   "Morgan",
+   "Thank you. Room three-one-five, Maple Hall, and the bathroom ceiling is leaking. Is it a small drip, or a lot of water?"
+  ],
+  [
+   "PLAYER",
+   "It is a lot of water. The water keeps coming and the floor is already wet."
+  ],
+  [
+   "Morgan",
+   "Oh, that is a lot of water. Is anything damaged, like the floor, a wall, or things inside the room?"
+  ],
+  [
+   "PLAYER",
+   "Yes, my textbooks on the desk got wet. Also, the water is dripping near my power strip under the desk, and I am worried about it."
+  ],
+  [
+   "Morgan",
+   "Please do not touch the power strip, and stay away from the water. Unplug it only if you can do so safely, and keep away from the wet area. Let me check: Maple Hall, room 315, a lot of water from the bathroom ceiling, the floor is wet, and your textbooks got wet. Is that correct?"
+  ],
+  [
+   "PLAYER",
+   "Yes, that is correct. Also, the water is near the outlet, so please write it on the work order as a safety problem. Thank you very much."
+  ],
+  [
+   "Morgan",
+   "Great, your work order number is W-3151. Someone will come in about 20 minutes. Please unplug the power strip if you can do it safely, and don't touch the wet floor. Bye now!"
+  ]
+ ]
+}

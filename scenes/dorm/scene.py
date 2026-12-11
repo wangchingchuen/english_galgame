@@ -49,11 +49,19 @@ def parse(text: str) -> dict:
     rooms = room_numbers(text)
     if len(set(rooms)) == 1:
         found["room"] = rooms[0]
+    # 否定的子句不算："bathroom ceiling, not the pipe under the kitchen sink"、"not a slow drip"
+    said = re.sub(r"\b(not|isn'?t|aren'?t|wasn'?t|no)\b[^.,;!?]*", " ", text.lower())
+    # 講插座的子句不拿來判斷漏水地點／程度："dripping close to a power strip under my desk"
+    leak = " | ".join(c for c in re.split(r"[.,;!?]", said) if not OUTLET.search(c))
+    # 更正句以最後一個轉折後面為準："It says the sink and a slow drip, but it's actually the ceiling"
+    fixed = re.split(r"\b(?:but|actually|instead|should (?:say|be))\b", leak)[-1]
     for key, table in (("place", LEAK_PLACES), ("level", LEAK_LEVELS)):
-        i = which(text, table, 2)
+        i = which(leak, table, 2)
+        if i is None:
+            i = which(fixed, table, 2)
         if i is not None:
             found[key] = i
-    dmg = which(text, LEAK_DAMAGE, 2)
+    dmg = which(said, LEAK_DAMAGE, 2)
     if dmg is not None:
         found["damage"] = dmg
     elif NOTHING.search(text):

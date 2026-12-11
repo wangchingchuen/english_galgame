@@ -1,0 +1,50 @@
+{
+ "scene": "midterm",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Good afternoon, Professor. My name is Mei. I am from Taiwan, and I study environment science here.",
+  "Okay. First reason, city has many building and road. They keep the heat. Second reason, city has few tree, so no shade and less cool air.",
+  "I think green roof is the best idea for my hometown. Many building in my city have flat roof. If we plant grass on roof, the building is not so hot.",
+  "One problem is green roof is very heavy. 屋頂可能撐不住,而且維修很貴。The city can give money to help the owner. Also, new building can make strong roof."
+ ],
+ "result": "期中考 82 分（B）（4/4）",
+ "transcript": [
+  [
+   "Professor Novak",
+   "Good afternoon, and welcome to your ENV 101 midterm speaking exam. I'm Professor Novak. There are four short parts. Let's begin. Could you please introduce yourself? Tell me where you are from and what you are studying here."
+  ],
+  [
+   "PLAYER",
+   "Good afternoon, Professor. My name is Mei. I am from Taiwan, and I study environment science here."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 2. Can you explain why cities are often hotter than the countryside? Please give two reasons."
+  ],
+  [
+   "PLAYER",
+   "Okay. First reason, city has many building and road. They keep the heat. Second reason, city has few tree, so no shade and less cool air."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 3. Which idea from our course would work best to cool down your hometown, and why?"
+  ],
+  [
+   "PLAYER",
+   "I think green roof is the best idea for my hometown. Many building in my city have flat roof. If we plant grass on roof, the building is not so hot."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Part 4 is my last question. Can you name one possible problem with a green roof, and how a city could solve it?"
+  ],
+  [
+   "PLAYER",
+   "One problem is green roof is very heavy. 屋頂可能撐不住,而且維修很貴。The city can give money to help the owner. Also, new building can make strong roof."
+  ],
+  [
+   "Professor Novak",
+   "That's the end of the exam. Thank you, your results will be in your report card. Goodbye!"
+  ]
+ ]
+}

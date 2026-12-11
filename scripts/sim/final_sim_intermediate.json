@@ -1,0 +1,50 @@
+{
+ "scene": "final",
+ "level": "intermediate",
+ "date": "2026-12-11",
+ "lines": [
+  "Good afternoon, Professor Novak. Thank you for the exam. This semester, I learned most about plastic pollution, because I did not know how much plastic goes into the ocean. Now I try to bring my own bag and bottle every day.",
+  "Okay. An urban heat island is a city area that is much hotter than the countryside around it. One cause is that cities have a lot of concrete and buildings, and they keep heat, but they have fewer trees. One problem is that people use more air conditioning, so they use more electricity, and hot weather can also make people sick.",
+  "I will compare green roofs and cool roofs. Green roofs have plants, so they give shade, clean the air, and cool the building, but they cost more and need care. Cool roofs are white or light, so they reflect sunlight and are cheaper and easier to install. For a big city, I think cool roofs are better, because many buildings can use them quickly with a low cost.",
+  "No, I think cool roofs do not work well in every climate. In a cold place, a light roof reflects sunlight in winter too, so the building may need more heating. So a limit of my choice is that it is best for hot cities, and a cold city may need another solution, like green roofs or a mix. Thank you very much, Professor Novak. Goodbye!"
+ ],
+ "result": "期末考 100 分（A）（4/4）",
+ "transcript": [
+  [
+   "Professor Novak",
+   "Good afternoon, and welcome back. This is your ENV 101 final speaking exam. Like last time, there are four parts. Let's start with something easy. What did you enjoy or learn most in ENV 101 this semester?"
+  ],
+  [
+   "PLAYER",
+   "Good afternoon, Professor Novak. Thank you for the exam. This semester, I learned most about plastic pollution, because I did not know how much plastic goes into the ocean. Now I try to bring my own bag and bottle every day."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 2. Imagine a friend has never heard of an urban heat island. Explain what it is, one cause, and one problem it creates."
+  ],
+  [
+   "PLAYER",
+   "Okay. An urban heat island is a city area that is much hotter than the countryside around it. One cause is that cities have a lot of concrete and buildings, and they keep heat, but they have fewer trees. One problem is that people use more air conditioning, so they use more electricity, and hot weather can also make people sick."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 3. Compare two solutions from the course. Which one is better for a big city, and why?"
+  ],
+  [
+   "PLAYER",
+   "I will compare green roofs and cool roofs. Green roofs have plants, so they give shade, clean the air, and cool the building, but they cost more and need care. Cool roofs are white or light, so they reflect sunlight and are cheaper and easier to install. For a big city, I think cool roofs are better, because many buildings can use them quickly with a low cost."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 4. Cool roofs are cheaper, but do they work well in every climate? What might be a limit of your choice?"
+  ],
+  [
+   "PLAYER",
+   "No, I think cool roofs do not work well in every climate. In a cold place, a light roof reflects sunlight in winter too, so the building may need more heating. So a limit of my choice is that it is best for hot cities, and a cold city may need another solution, like green roofs or a mix. Thank you very much, Professor Novak. Goodbye!"
+  ],
+  [
+   "Professor Novak",
+   "That's the end of your final exam, and the end of the course. Thank you, and good luck with everything!"
+  ]
+ ]
+}

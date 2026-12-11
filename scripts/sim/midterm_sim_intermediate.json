@@ -1,0 +1,50 @@
+{
+ "scene": "midterm",
+ "level": "intermediate",
+ "date": "2026-12-11",
+ "lines": [
+  "Good afternoon, Professor Novak. My name is Wei, and I am from Taiwan. I am an exchange student here, and I am studying environmental science because I want to learn how to protect nature.",
+  "Yes, Professor. The first reason is that cities have many buildings, roads, and concrete. These things take in the heat from the sun and keep it. The second reason is that cities have fewer trees and plants, so there is less shade and less cooling from water.",
+  "I think green roofs and more trees would work best in my hometown. My hometown is very hot and has many buildings, so plants on roofs and along the streets can give shade and cool the air. Also, it can make the city look nicer and help people feel better.",
+  "One problem is that green roofs and trees can be expensive, and they need care, like water and cutting the plants. To manage this, the city can start with a few big buildings and public streets first, and ask local people or companies to help pay and take care of them."
+ ],
+ "result": "期中考 100 分（A）（4/4）",
+ "transcript": [
+  [
+   "Professor Novak",
+   "Good afternoon, and welcome to your ENV 101 midterm speaking exam. I'm Professor Novak. There are four short parts. Let's begin. Could you please introduce yourself? Tell me where you are from and what you are studying here."
+  ],
+  [
+   "PLAYER",
+   "Good afternoon, Professor Novak. My name is Wei, and I am from Taiwan. I am an exchange student here, and I am studying environmental science because I want to learn how to protect nature."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 2. Can you explain why cities are often hotter than the countryside? Please give two reasons."
+  ],
+  [
+   "PLAYER",
+   "Yes, Professor. The first reason is that cities have many buildings, roads, and concrete. These things take in the heat from the sun and keep it. The second reason is that cities have fewer trees and plants, so there is less shade and less cooling from water."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 3. Which idea from our course would work best to cool down your hometown, and why?"
+  ],
+  [
+   "PLAYER",
+   "I think green roofs and more trees would work best in my hometown. My hometown is very hot and has many buildings, so plants on roofs and along the streets can give shade and cool the air. Also, it can make the city look nicer and help people feel better."
+  ],
+  [
+   "Professor Novak",
+   "Thank you. Now, part 4. What is one problem or cost of your idea, and how could it be managed?"
+  ],
+  [
+   "PLAYER",
+   "One problem is that green roofs and trees can be expensive, and they need care, like water and cutting the plants. To manage this, the city can start with a few big buildings and public streets first, and ask local people or companies to help pay and take care of them."
+  ],
+  [
+   "Professor Novak",
+   "That's the end of the exam. Thank you, your results will be in your report card. Goodbye!"
+  ]
+ ]
+}

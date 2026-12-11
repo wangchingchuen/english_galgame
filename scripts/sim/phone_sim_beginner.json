@@ -1,0 +1,32 @@
+{
+ "scene": "phone",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Hi. My phone screen is cracked. I drop it on the stairs yesterday.",
+  "Express, please. I need phone today. But my photos are very important. Please don't delete photo."
+ ],
+ "result": "送修 快速維修 $129（3/3）",
+ "transcript": [
+  [
+   "Alex",
+   "Hey, welcome to FixIt! What's going on with your phone?"
+  ],
+  [
+   "PLAYER",
+   "Hi. My phone screen is cracked. I drop it on the stairs yesterday."
+  ],
+  [
+   "Alex",
+   "Okay, I checked your phone. The screen glass is cracked, and the touch part is damaged too, so it needs a new screen. You have two choices: standard for eighty-nine dollars, ready in two days, or express for one hundred twenty-nine dollars, ready today by five p.m. Which one do you want?"
+  ],
+  [
+   "PLAYER",
+   "Express, please. I need phone today. But my photos are very important. Please don't delete photo."
+  ],
+  [
+   "Alex",
+   "Okay, express repair, $129, ready today at 5 pm. I'll keep all your photos and data, don't worry. We'll text you when it's ready!"
+  ]
+ ]
+}

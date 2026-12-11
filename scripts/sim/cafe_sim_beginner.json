@@ -1,0 +1,86 @@
+{
+ "scene": "cafe",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Sure, no problem. What can I get for you?",
+  "OK, one latte. What size you want? Small, medium, or large?",
+  "Medium latte, OK. What kind of milk you want?",
+  "Oat milk, OK. You want hot or iced?",
+  "Iced, OK. You want extra shot or vanilla?",
+  "OK, no extra. Is it for here or to go?",
+  "OK, let me check. Medium iced latte, oat milk, to go. Is that right?",
+  "Thank you! The total is five dollars, please."
+ ],
+ "result": "點單 完成，賺了 $15（8/8）",
+ "transcript": [
+  [
+   "Jordan",
+   "Hi! Morning! Sorry, I'm kind of in a hurry today. Can I order?"
+  ],
+  [
+   "PLAYER",
+   "Sure, no problem. What can I get for you?"
+  ],
+  [
+   "Jordan",
+   "I'd like a latte, please."
+  ],
+  [
+   "PLAYER",
+   "OK, one latte. What size you want? Small, medium, or large?"
+  ],
+  [
+   "Jordan",
+   "Medium, please."
+  ],
+  [
+   "PLAYER",
+   "Medium latte, OK. What kind of milk you want?"
+  ],
+  [
+   "Jordan",
+   "Oat milk, please!"
+  ],
+  [
+   "PLAYER",
+   "Oat milk, OK. You want hot or iced?"
+  ],
+  [
+   "Jordan",
+   "Iced, please."
+  ],
+  [
+   "PLAYER",
+   "Iced, OK. You want extra shot or vanilla?"
+  ],
+  [
+   "Jordan",
+   "No, just the regular latte. Nothing extra, thanks."
+  ],
+  [
+   "PLAYER",
+   "OK, no extra. Is it for here or to go?"
+  ],
+  [
+   "Jordan",
+   "To go, please!"
+  ],
+  [
+   "PLAYER",
+   "OK, let me check. Medium iced latte, oat milk, to go. Is that right?"
+  ],
+  [
+   "Jordan",
+   "Yes, that's right! Thanks so much."
+  ],
+  [
+   "PLAYER",
+   "Thank you! The total is five dollars, please."
+  ],
+  [
+   "Jordan",
+   "$5.00, perfect. Here's my card. And I'll add a $3 tip. Thanks, have a good one!"
+  ]
+ ]
+}

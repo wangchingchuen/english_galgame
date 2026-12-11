@@ -1,0 +1,80 @@
+{
+ "scene": "party",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Hi! Thank you. I am Amy. I am exchange student from Taiwan. Nice to meet you!",
+  "Not yet. I try now! Kofi, this rice is very good. Where are you from?",
+  "Yes, first time. Accra sounds nice! What about you, Hana? Where you are from?",
+  "Taiwan is little different. Very hot and many scooters! Hana, you are from Japan. Which city? 喔對，what is your major?",
+  "Yes, I like ocean! Taiwan is island. Hana, why you choose marine biology? Sofia, what about you? Where you are from?",
+  "Yes, I like photos! Hana, yes, I go beach in Taiwan. It was really nice talking to you all, but I have to go. See you! Thanks, I had a great time!"
+ ],
+ "result": "認識了 3 個朋友，知道 4 件他們的事（6/6）",
+ "transcript": [
+  [
+   "Sofia",
+   "Hey, hi! Come join us! I'm Sofia. This is Kofi, and that's Hana. We were just talking about the snacks. Kofi made the rice!"
+  ],
+  [
+   "PLAYER",
+   "Hi! Thank you. I am Amy. I am exchange student from Taiwan. Nice to meet you!"
+  ],
+  [
+   "Sofia",
+   "Hi, Amy! Nice to meet you too. Taiwan, that's so cool! Have you tried the rice yet? Kofi's really proud of it."
+  ],
+  [
+   "PLAYER",
+   "Not yet. I try now! Kofi, this rice is very good. Where are you from?"
+  ],
+  [
+   "Kofi",
+   "Thank you, Amy! I am from Accra, the capital of Ghana. Is this your first time in this country?"
+  ],
+  [
+   "PLAYER",
+   "Yes, first time. Accra sounds nice! What about you, Hana? Where you are from?"
+  ],
+  [
+   "Hana",
+   "Oh, me? I am from Japan. *smiles shyly* What about you, Amy? Do you like Accra... I mean, is Taiwan very different?"
+  ],
+  [
+   "PLAYER",
+   "Taiwan is little different. Very hot and many scooters! Hana, you are from Japan. Which city? 喔對，what is your major?"
+  ],
+  [
+   "Hana",
+   "I am from Osaka, Japan. I study marine biology. *smiles* Do you like the ocean, Amy?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I like ocean! Taiwan is island. Hana, why you choose marine biology? Sofia, what about you? Where you are from?"
+  ],
+  [
+   "Hana",
+   "Um, I like the ocean. It is very big and very interesting. *smiles shyly* Do you like to go to the beach in Taiwan, Amy?"
+  ],
+  [
+   "Sofia",
+   "Me? I'm from Milan, in the north of Italy! It's very pretty there. Amy, do you like taking photos?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I like photos! Hana, yes, I go beach in Taiwan. It was really nice talking to you all, but I have to go. See you! Thanks, I had a great time!"
+  ],
+  [
+   "Sofia",
+   "Aw, okay! It was really nice to meet you, Amy. See you around!"
+  ],
+  [
+   "Kofi",
+   "See you! Take some rice with you, there's a lot left!"
+  ],
+  [
+   "Hana",
+   "Bye... thank you for talking with me. That was fun."
+  ]
+ ]
+}

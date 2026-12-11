@@ -1,0 +1,66 @@
+{
+ "scene": "groupwork",
+ "level": "intermediate",
+ "date": "2026-12-11",
+ "lines": [
+  "I can start, but first I want to hear your ideas too. I think we should paint the roofs white, because it is cheap and it can help by next summer. Kofi, what do you think?",
+  "Thank you, Kofi. I see your point, trees are good for shade, but I'm worried that they take years to grow. Hana, what's your idea?",
+  "Thank you, Hana. That's a good idea, and I like the parking lot too. Sofia, we haven't heard your idea yet. What's your idea?",
+  "Thank you, Sofia. A green roof is a good idea, but I'm worried that it may be expensive, and our budget is small. So, let's go with light-colored roofs and the parking lot, because it is cheap and it can help by next summer. Does everyone agree?"
+ ],
+ "result": "小組討論成績 100%（6/6）",
+ "transcript": [
+  [
+   "Kofi",
+   "Okay team, Professor Grant gave us ten minutes. We have to choose ONE idea to make our campus cooler. The task card is on the table. Who wants to start?"
+  ],
+  [
+   "PLAYER",
+   "I can start, but first I want to hear your ideas too. I think we should paint the roofs white, because it is cheap and it can help by next summer. Kofi, what do you think?"
+  ],
+  [
+   "Kofi",
+   "White roofs are a smart idea, and they are cheap! My idea is planting more trees, because they give shade and cool the air. The problem is that trees take years to grow, so they may not help by next summer."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Kofi. I see your point, trees are good for shade, but I'm worried that they take years to grow. Hana, what's your idea?"
+  ],
+  [
+   "Kofi",
+   "Yes, you're right, trees need years to grow, so they won't help by next summer. Hana, what do you think about the white roofs?"
+  ],
+  [
+   "Hana",
+   "Um... I like the white roofs too. My idea is the same, but I also want the parking lot light colored. Light colors reflect sunlight, so it is cheap and works fast."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Hana. That's a good idea, and I like the parking lot too. Sofia, we haven't heard your idea yet. What's your idea?"
+  ],
+  [
+   "Hana",
+   "Thank you... I'm glad you like the parking lot idea too."
+  ],
+  [
+   "Sofia",
+   "Sure, my idea is a green roof on the library. Plants keep the building cool and hold rainwater, so it helps the campus right away."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Sofia. A green roof is a good idea, but I'm worried that it may be expensive, and our budget is small. So, let's go with light-colored roofs and the parking lot, because it is cheap and it can help by next summer. Does everyone agree?"
+  ],
+  [
+   "Hana",
+   "Really? My idea? Thank you... I'm glad you asked me."
+  ],
+  [
+   "Sofia",
+   "Okay! So our group's idea is painting the roofs and the parking lot a light color. I'll write it on the card."
+  ],
+  [
+   "Kofi",
+   "Nice teamwork, everyone! Professor Grant, we're ready!"
+  ]
+ ]
+}

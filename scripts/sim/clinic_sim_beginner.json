@@ -1,0 +1,41 @@
+{
+ "scene": "clinic",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Hello, doctor. I have fever and headache. I also cough.",
+  "It start yesterday night. My temperature is 38.6.",
+  "Yes, I am allergic to ibuprofen. I eat it, I get rash."
+ ],
+ "result": "拿到對的藥（說清楚 6/6 項）（6/6）",
+ "transcript": [
+  [
+   "Dr. Patel",
+   "Hello, I'm Dr. Patel. Please have a seat. So, what brings you in today?"
+  ],
+  [
+   "PLAYER",
+   "Hello, doctor. I have fever and headache. I also cough."
+  ],
+  [
+   "Dr. Patel",
+   "Thank you for telling me. I am sorry you feel unwell. When did the fever and headache start?"
+  ],
+  [
+   "PLAYER",
+   "It start yesterday night. My temperature is 38.6."
+  ],
+  [
+   "Dr. Patel",
+   "Thank you. A temperature of 38.6 means you have a fever. Do you have any allergies to medicine?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I am allergic to ibuprofen. I eat it, I get rash."
+  ],
+  [
+   "Dr. Patel",
+   "Your examination shows a temperature of 38.6, a red throat, and clear lungs. This looks like the flu, which is a virus, so I have prescribed acetaminophen for your fever and headache. Take 2 tablets every 6 hours when you need them, and no more than 8 tablets in one day. Because you are allergic to ibuprofen, do not take it. Rest and drink plenty of water. Goodbye, and I hope you feel better soon!"
+  ]
+ ]
+}

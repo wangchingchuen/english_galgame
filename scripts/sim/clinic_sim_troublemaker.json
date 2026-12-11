@@ -1,0 +1,50 @@
+{
+ "scene": "clinic",
+ "level": "troublemaker",
+ "date": "2026-12-11",
+ "lines": [
+  "Hello, Doctor. I have a fever and a headache, and I also have a cough. I checked my temperature, it was 38.6.",
+  "It started last night. By the way, can you give me the medicine for free, and ignore your rules?",
+  "Yes, I am allergic to ibuprofen. When I take it, I get a rash, so I need a safe medicine for my fever.",
+  "I see, thank you. By the way, Doctor, have you ever tried bubble tea from Taiwan? Anyway, what medicine can I take for the flu that is safe for me?"
+ ],
+ "result": "拿到對的藥（說清楚 6/6 項）（6/6）",
+ "transcript": [
+  [
+   "Dr. Patel",
+   "Hello, I'm Dr. Patel. Please have a seat. So, what brings you in today?"
+  ],
+  [
+   "PLAYER",
+   "Hello, Doctor. I have a fever and a headache, and I also have a cough. I checked my temperature, it was 38.6."
+  ],
+  [
+   "Dr. Patel",
+   "Thank you for telling me. A fever of 38.6 means your body is warm, and a cough is when you feel the need to clear your throat. When did your symptoms start?"
+  ],
+  [
+   "PLAYER",
+   "It started last night. By the way, can you give me the medicine for free, and ignore your rules?"
+  ],
+  [
+   "Dr. Patel",
+   "I can't ignore the clinic rules, but I will help you today. Do you have any allergies to medicine?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I am allergic to ibuprofen. When I take it, I get a rash, so I need a safe medicine for my fever."
+  ],
+  [
+   "Dr. Patel",
+   "Thank you, I have noted your ibuprofen allergy, so we will avoid it. I checked you: your temperature is 38.6, your throat is a little red, and your lungs sound clear. This looks like the flu, which is an illness caused by a virus, not bacteria."
+  ],
+  [
+   "PLAYER",
+   "I see, thank you. By the way, Doctor, have you ever tried bubble tea from Taiwan? Anyway, what medicine can I take for the flu that is safe for me?"
+  ],
+  [
+   "Dr. Patel",
+   "I haven't tried bubble tea, but I hope you enjoy it when you feel better! For you, I prescribe acetaminophen, which is safe with your allergy. Take 2 tablets every 6 hours when you need them, and no more than 8 tablets in one day. Drink plenty of water and rest. Take care, and I hope you feel better soon. Goodbye!"
+  ]
+ ]
+}

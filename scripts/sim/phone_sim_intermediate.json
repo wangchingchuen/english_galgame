@@ -1,0 +1,41 @@
+{
+ "scene": "phone",
+ "level": "intermediate",
+ "date": "2026-12-11",
+ "lines": [
+  "Hi! My phone screen is cracked. I dropped it on the stairs yesterday, and the bottom part doesn't work when I touch it.",
+  "Before I choose, I have one important question. I have many photos on my phone, and I don't have a back up. Will my photos stay after the repair?",
+  "I think I will choose the express one, please. I need my phone tomorrow morning for a bank message code, so I must have it today. And I will try to back up my photos before I leave it here."
+ ],
+ "result": "送修 快速維修 $129（3/3）",
+ "transcript": [
+  [
+   "Alex",
+   "Hey, welcome to FixIt! What's going on with your phone?"
+  ],
+  [
+   "PLAYER",
+   "Hi! My phone screen is cracked. I dropped it on the stairs yesterday, and the bottom part doesn't work when I touch it."
+  ],
+  [
+   "Alex",
+   "Oh no, sorry about the stairs! I checked your phone. The screen glass is cracked and the touch part is damaged, so it needs a new screen. We have two options: standard is eighty-nine dollars and ready in two days, or express is one hundred twenty-nine dollars and ready today by five pm. Which one do you want?"
+  ],
+  [
+   "PLAYER",
+   "Before I choose, I have one important question. I have many photos on my phone, and I don't have a back up. Will my photos stay after the repair?"
+  ],
+  [
+   "Alex",
+   "Good question! A screen repair usually does not delete your photos. The phone's storage is not touched. But the phone must still turn on for us to test it, so we can't promise 100 percent. Before the repair, it's best to make a backup if you can. Do you want standard or express?"
+  ],
+  [
+   "PLAYER",
+   "I think I will choose the express one, please. I need my phone tomorrow morning for a bank message code, so I must have it today. And I will try to back up my photos before I leave it here."
+  ],
+  [
+   "Alex",
+   "Okay, express repair, $129, ready today at 5 pm. I'll keep all your photos and data, don't worry. We'll text you when it's ready!"
+  ]
+ ]
+}

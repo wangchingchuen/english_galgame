@@ -1,4 +1,4 @@
-"""照固定的測試劇本自動重播一場：python replay.py [balanced|quality] [supermarket|classroom|midterm|final|cafe|party|groupwork|date|clinic|police|phone|dorm]（加 _messy 是另一份腳本）
+"""照固定的測試劇本自動重播一場：python replay.py [balanced|quality] [supermarket|classroom|midterm|final|cafe|party|groupwork|date|clinic|police|phone|dorm]（加 _messy 是另一份腳本；<場景>_sim_<程度> 是模擬玩家產生的劇本，見 ai/simulator.py）
 
 印出每句的工具呼叫、guardrail、NPC 回答，最後印出場景結果。用來比較改版前後、不同模型。
 超市用的是單元 5 的 15 句實測腳本；上課的腳本涵蓋答對、只答一半、要提示、問講義、講中文、離題提問。
@@ -217,6 +217,9 @@ DATE_SAVES = {  # 約會需要先有關係；用暫存的玩家檔案，不動 s
 
 
 def replay_profile(scene_id: str):
+    """約會需要先有關係：用暫存的玩家檔案。模擬玩家的劇本（date_sim_beginner）用 date 的存檔。"""
+    if scene_id not in DATE_SAVES:
+        scene_id = scene_id.split("_")[0]
     if scene_id not in DATE_SAVES:
         return None
     import tempfile
@@ -227,18 +230,35 @@ def replay_profile(scene_id: str):
     return p
 
 
+def fix_context(scene, scene_id: str) -> None:
+    """咖啡店的訂單平常是隨機的；重播和模擬玩家都用固定訂單，劇本才對得上。"""
+    if scene.defn.id == "cafe":
+        from scenes.cafe.scene import FIXED_ORDER, CafeContext
+        scene.ctx = CafeContext(order=dict(FIXED_ORDER), original=dict(FIXED_ORDER),
+                                change=("size", "large") if scene_id == "cafe" else None)
+
+
+def load_script(scene_id: str) -> list[str]:
+    """寫在這個檔案裡的劇本，或模擬玩家產生的 scripts/sim/<場景>_sim_<程度>.json。"""
+    if scene_id in SCRIPTS:
+        return SCRIPTS[scene_id]
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parent / "scripts" / "sim" / f"{scene_id}.json"
+    if not p.exists():
+        raise SystemExit(f"沒有這份劇本：{scene_id}")
+    return json.loads(p.read_text(encoding="utf-8"))["lines"]
+
+
 async def main():
     provider = sys.argv[1] if len(sys.argv) > 1 else None
     scene_id = sys.argv[2] if len(sys.argv) > 2 else "supermarket"
     profile = replay_profile(scene_id)
     scene = open_scene(provider, scene_id.split("_")[0], profile)   # midterm_weak → midterm 場景、另一份腳本
     npc = scene.defn.npc
-    if scene.defn.id == "cafe":  # 訂單平常是隨機的；重播用固定訂單，劇本才對得上
-        from scenes.cafe.scene import FIXED_ORDER, CafeContext
-        scene.ctx = CafeContext(order=dict(FIXED_ORDER), original=dict(FIXED_ORDER),
-                                change=("size", "large") if scene_id == "cafe" else None)
+    fix_context(scene, scene_id)
     print(f"# 場景：{scene.defn.title}　模型：{scene.label}\n")
-    for i, text in enumerate(SCRIPTS[scene_id], 1):
+    for i, text in enumerate(load_script(scene_id), 1):
         if scene.ctx.finished and scene_id == "supermarket":
             break
         print(f"## {i}. You: {text}")
