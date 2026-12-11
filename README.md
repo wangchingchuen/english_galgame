@@ -66,7 +66,7 @@
 **AI 與效能**：清單上的項目都做完了。「LLM 還在產生文字時就先生成第一句語音」做了實測，沒有效果所以沒採用（見「Maya 的聲音」的實測）
 
 **已知問題**
-- 下方「實測：Claude API」以外的實測各節，都是 Ollama qwen2.5:7b 時期的紀錄；Claude 版本的每份腳本只跑了一次
+- 下方「實測：Claude API」以外的實測各節，都是 Ollama qwen2.5:7b 時期的紀錄。Claude 版本：20 份重播腳本各跑過一次、52 份模擬劇本修正後重跑過一輪、整個學期用三種程度和戀愛玩法各真的玩過一次（見「學期模擬」）；同一份腳本還沒有連續跑很多次看穩定度
 - 遊戲現在一定要連網路才能玩；要回到離線的 Ollama 版本：`git checkout ollama-final`
 - 靜音模式還沒實測；麥克風只用 Edge 的假麥克風（播放合成語音）測過，還沒用真人的聲音和口音測
 - Git 歷史中 `be047eb`～`2282b9f` 三個 commit 漏了框架檔案，單獨 checkout 會跑不起來；`16fa779` 已補齊
@@ -104,6 +104,19 @@
 | 自動化評估 | `replay.py`、`tests/` | 固定腳本重播比較不同版本和模型；測試用假的 Claude client（`tests/fake_claude.py`）；Trace 面板顯示每次工具呼叫、guardrail 事件、tokens、花費和快取命中率 |
 
 ## 執行
+
+### 直接玩：雙擊 exe（2026-12-11）
+`dist/StudyAbroad/StudyAbroad.exe`：雙擊後會開一個黑色視窗（遊戲的 server）並自動打開瀏覽器，玩完關掉黑色視窗就好。
+
+- 第一次開啟：找不到 API 金鑰時，在黑色視窗裡貼上一次，存到 `%APPDATA%\StudyAbroadGalgame\.env`（不會打包進 exe；放在專案的 `dist/` 裡時會直接用專案的 `.env`）
+- 存檔在 `%APPDATA%\StudyAbroadGalgame\saves`，不在程式資料夾裡（更新、搬動程式都不會弄丟進度）
+- 固定用 port 8770（瀏覽器記得的設定才會留著）；被占用就自動換一個
+- 語音合成（Kokoro 完整版）和語音辨識（Whisper base.en）都包在裡面，整個資料夾約 790MB；要整個資料夾一起搬，不能只複製 exe
+- 重新打包：`pip install pyinstaller`，然後 `python build_exe.py`（約 3 分鐘）。用資料夾版不用單一檔案：模型將近 500MB，單一檔案每次開啟都要先解壓縮
+- 打包時碰到的問題：Anaconda 的 DLL 放在 `Library\bin`，PyInstaller 抓到 PATH 上別的程式的 OpenSSL，exe 一開就 `_ssl` 載入失敗 → 打包時先找 Anaconda 的 DLL；sqlite3、ffi 也要自己加。numba、scipy、pandas 這些遊戲用不到的套件排除掉（1.1GB → 790MB）
+- 實測（exe）：超市的工具（SQLite）、Claude 對話、Kokoro 語音、Whisper 辨識（4.8 秒的話 0.85 秒）都正常；存檔寫到使用者資料夾
+
+### 從原始碼執行
 
 ```bash
 pip install -r requirements.txt

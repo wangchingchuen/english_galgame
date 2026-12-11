@@ -105,10 +105,13 @@ class Run:
 class SimPlayer:
     """模擬玩家：對話歷史裡 NPC 的話是 user、自己的話是 assistant；畫面用 system message 接在最後。"""
 
-    def __init__(self, scene, level: str, preset: str | None = None, usage: llm.Usage | None = None):
+    def __init__(self, scene, level: str, preset: str | None = None, usage: llm.Usage | None = None,
+                 hint: str = ""):
         d, intro = scene.defn, scene.defn.intro()
         self.system = SIM_PROMPT.format(role=d.player_role, title=d.title, subtitle=d.subtitle,
                                         goal=intro.get("goal", ""), level=LEVELS[level][1])
+        if hint:   # 玩法給的額外個性（例如戀愛玩法：條件到了就告白）
+            self.system += f"\n\nYour personal plan in this scene:\n{hint}"
         self.messages: list[dict] = []
         self.preset, self.usage = preset, usage
 
@@ -128,7 +131,7 @@ def _profile(scene_id: str):
 
 
 async def simulate(scene_id: str, level: str, preset: str | None = None, max_turns: int = 14,
-                   profile=None) -> Run:
+                   profile=None, hint: str = "") -> Run:
     """玩一場。profile = 用這個玩家檔案（學期模擬，結果會寫進去）；不給 = 重播用的暫存檔，咖啡店用固定訂單。"""
     from ai.group import open_scene
     import replay
@@ -139,7 +142,7 @@ async def simulate(scene_id: str, level: str, preset: str | None = None, max_tur
     g = scene.greeting()
     heard = [f"{g.get('speaker') or scene.defn.npc}: {g['line']}"]
     run.transcript.append((g.get("speaker") or scene.defn.npc, g["line"]))
-    player = SimPlayer(scene, level, preset, run.sim_usage)
+    player = SimPlayer(scene, level, preset, run.sim_usage, hint)
     try:
         for _ in range(max_turns):
             move = await player.next(heard, scene.defn.snapshot(scene.ctx))

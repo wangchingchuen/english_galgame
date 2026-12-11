@@ -10,3 +10,9 @@ __pycache__/
 # local model files
 models/
 saves/
+
+# exe build output
+build/
+dist/
+# semester sim checkpoints (in-progress runs)
+scripts/semester/*.checkpoint.json

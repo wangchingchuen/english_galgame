@@ -135,6 +135,41 @@ class Refused(RuntimeError):
     """模型（和 fallback）拒絕回答。"""
 
 
+# ---------- 額度用完、過載、斷線：長時間的批次（學期模擬）會暫停，等恢復再繼續 ----------
+OUTAGE_WORDS = ("credit balance", "billing", "quota", "overloaded", "rate limit", "rate_limit")
+outages = 0                 # 這個行程碰到過幾次「暫時不能用」的錯誤（很多地方會吞掉錯誤，用計數器才看得到）
+last_outage = ""
+
+
+def is_outage(e: BaseException) -> bool:
+    """額度不足 / 速率限制 / 過載 / 伺服器錯誤 / 連不上：等一下就會好，不是程式的錯。"""
+    if isinstance(e, (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError)):
+        return True
+    status = getattr(e, "status_code", None)
+    if status in (402, 429, 529) or (isinstance(status, int) and status >= 500):
+        return True
+    msg = str(e).lower()
+    return isinstance(e, anthropic.APIError) and any(w in msg for w in OUTAGE_WORDS)
+
+
+def _note_outage(e: BaseException) -> None:
+    global outages, last_outage
+    if is_outage(e):
+        outages += 1
+        last_outage = f"{type(e).__name__}: {str(e)[:160]}"
+
+
+async def probe() -> bool:
+    """最便宜的一次呼叫（Haiku、1 個 token）：額度恢復了沒。"""
+    try:
+        await client().messages.create(model=role("npc").model, max_tokens=1,
+                                       messages=[{"role": "user", "content": "hi"}])
+        return True
+    except Exception as e:
+        _note_outage(e)
+        return False
+
+
 _client: anthropic.AsyncAnthropic | None = None
 
 
@@ -175,7 +210,11 @@ async def call(name: str, *, system: str | list, messages: list, tools: list | N
     api = client().beta.messages if (schema or r.model in FALLBACK_MODELS) else client().messages
     if r.model in FALLBACK_MODELS:
         kw.update(betas=[FALLBACK_BETA], fallbacks="default")
-    resp = await (api.parse(output_format=schema, **kw) if schema else api.create(**kw))
+    try:
+        resp = await (api.parse(output_format=schema, **kw) if schema else api.create(**kw))
+    except Exception as e:
+        _note_outage(e)
+        raise
     if usage is not None:
         usage.add(getattr(resp, "model", r.model) or r.model, resp.usage)
     if resp.stop_reason == "refusal":
