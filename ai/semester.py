@@ -115,7 +115,7 @@ def summary(profile, played: Counter) -> dict:
     d = profile.data
     end = d.get("ending") or {}
     hist = played
-    return {"ending": end.get("id"), "title": end.get("title"), "money": round(d["money"], 2),
+    return {"ending": end.get("id"), "title": end.get("title"), "total": end.get("total"), "money": round(d["money"], 2),
             "owed": (d.get("loan") or {}).get("owed", 0), "english": sum(d["english"].values()),
             "relationships": dict(d["relationships"]), "romance": (d.get("romance") or {}).get("partner"),
             "dims": end.get("dims", []), "scenes": dict(hist)}
@@ -246,8 +246,8 @@ def model_run(policy_name: str, samples: dict, seed: int) -> dict:
 def model(runs: int, paths: list[Path]) -> str:
     samples = load_samples(paths)
     from engine import ending
-    rows = [f"| 玩法 | 結局分布 | 存款（中位數） | 借過錢 | 英文加總（中位數） | 朋友（關係 ≥ {ending.FRIEND_AT}，平均幾個） | ENV 101 |",
-            "| --- | --- | --- | --- | --- | --- | --- |"]
+    rows = [f"| 玩法 | 結局分布 | 學期總分（中位數） | 存款（中位數） | 借過錢 | 英文加總（中位數） | 朋友（關係 ≥ {ending.FRIEND_AT}，平均幾個） | ENV 101 |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     details = {}
     for name, pol in POLICIES.items():
         res = [model_run(name, samples, seed) for seed in range(runs)]
@@ -261,7 +261,8 @@ def model(runs: int, paths: list[Path]) -> str:
         friends = sum(sum(1 for n in ending.CLASSMATES if r["relationships"].get(n, 0) >= ending.FRIEND_AT)
                       for r in res) / runs
         grades = Counter(next((d["value"][0] for d in r["dims"] if "ENV" in d["label"]), "?") for r in res)
-        rows.append(f"| {pol.zh} | {dist} | ${money:.0f} | {loans}% | {eng:+d} | {friends:.1f} | "
+        total = med([r["total"] or 0 for r in res])
+        rows.append(f"| {pol.zh} | {dist} | {total} | ${money:.0f} | {loans}% | {eng:+d} | {friends:.1f} | "
                     f"{'、'.join(f'{g} {v * 100 // runs}%' for g, v in grades.most_common())} |")
     return "\n".join(rows), details
 

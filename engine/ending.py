@@ -1,6 +1,10 @@
 """學期結局：最後一天晚上，由程式從玩家檔案決定結局；最親近的角色寫一封告別信。
 
-- 結局（compute）全部由程式判斷：ENV 101 總成績、英文能力、朋友（關係 ≥ 3 的同學）、戀愛、存款
+- 結局（compute）全部由程式判斷，用「配分」：五個面向（學業、英文、朋友、戀愛、存款）各自在自己的數字範圍裡
+  換算成 0～100%（SCALES），再照權重（WEIGHTS）加成學期總分。結局看哪個面向最突出（比例最高）：
+  - ENV 101 被當（F）→ 差一點就被當（有交往對象 → 湖邊的約定）；有交往對象而且總分 ≥ 75 → 完美的交換學期
+  - 學業（成績和英文的平均，成績要 A 或 B）、朋友、存款、戀愛裡比例最高的那個 → 學霸、交到一群好朋友、精打細算、湖邊的約定
+  - 最高的也不到 50% → 平凡但充實的學期
 - 告別信（write_letter）交給 Claude Opus 5.5 扮演那個角色，用他記得玩家的事（profile["memories"]）寫。
   程式驗證：要是英文、長度合理、真的提到一件記得的事（或玩家的名字）；不合格或逾時就用固定的信
 """
@@ -56,44 +60,81 @@ def closest(data: dict) -> str | None:
     return best if rel.get(best, 0) >= 1 else None
 
 
-def compute(data: dict) -> dict:
+# 每個面向的數字範圍：(最低, 最高)。超過最高算 100%，低於最低算 0%（學期模擬 ai/semester.py 的實測範圍）
+SCALES = {
+    "grade": (0, 100),      # ENV 101 總成績
+    "english": (0, 600),    # 英文三項加總（每項 ±200；中級平均玩法約 +570、偷懶約 +300、初學者約 +130）
+    "friends": (0, 30),     # 三個同學的平均關係（每人每週最多 +3 → 10 週最多 30）
+    "money": (0, 600),      # 存款（錢 − 還欠的；天天打工約 $450）
+}
+WEIGHTS = {"grade": 30, "english": 25, "friends": 20, "romance": 10, "money": 15}   # 加起來 100
+PERFECT_AT = 75     # 有交往對象、總分到這裡 → 完美的交換學期
+STANDOUT_AT = 50    # 最突出的面向也不到這個比例 → 平凡但充實
+ZH = {"grade": "學業", "english": "英文", "friends": "朋友", "romance": "戀愛", "money": "存款"}
+
+
+def ratio(kind: str, value: float) -> float:
+    lo, hi = SCALES[kind]
+    return max(0.0, min(1.0, (value - lo) / (hi - lo)))
+
+
+def scores(data: dict) -> dict:
+    """五個面向各自的比例（0～1）和原始數字。"""
     rep = calendar.report(data).get(calendar.COURSE) or {}
-    total = rep.get("total")
-    grade = rep.get("letter") or "F"
-    eng = sum(data.get("english", {}).values())
+    rel = data.get("relationships", {})
+    owed = (data.get("loan") or {}).get("owed", 0)
+    raw = {"grade": rep.get("total") or 0, "english": sum(data.get("english", {}).values()),
+           "friends": sum(max(0, rel.get(n, 0)) for n in CLASSMATES) / len(CLASSMATES),
+           "money": round(data.get("money", 0) - owed, 2)}
+    out = {k: ratio(k, v) for k, v in raw.items()}
+    out["romance"] = 1.0 if (data.get("romance") or {}).get("partner") else 0.0
+    return {"ratio": out, "raw": raw, "letter": rep.get("letter") or "F", "owed": round(owed, 2)}
+
+
+def compute(data: dict) -> dict:
+    sc = scores(data)
+    r, raw, grade = sc["ratio"], sc["raw"], sc["letter"]
+    total = round(sum(WEIGHTS[k] * r[k] for k in WEIGHTS))
+    eng = raw["english"]
     level, eng_ok = english_level(eng)
     rel = data.get("relationships", {})
     friends = [n for n in CLASSMATES if rel.get(n, 0) >= FRIEND_AT]
     partner = (data.get("romance") or {}).get("partner")
-    owed = round((data.get("loan") or {}).get("owed", 0), 2)
-    money = round(data.get("money", 0) - owed, 2)     # 存款 = 錢 − 還欠學生事務處的
-    good_grade = grade in ("A", "B")
+    money, owed = raw["money"], sc["owed"]
 
-    if partner and good_grade and eng_ok:
+    # 結局看哪個面向最突出（學業 = 成績和英文的平均）
+    standout = {"popular": r["friends"], "saver": r["money"]}
+    if grade in ("A", "B"):   # 學霸要成績好（學期模擬：偷懶的人 D 也拿到學霸）
+        standout["scholar"] = (r["grade"] + r["english"]) / 2
+    if partner:
+        standout["romance"] = r["romance"]
+    if grade == "F":
+        eid = "romance" if partner else "struggle"   # 被當了，但遇見了一個人
+    elif partner and total >= PERFECT_AT:
         eid = "perfect"
-    elif partner:
-        eid = "romance"
-    elif grade == "F":
-        eid = "struggle"
-    elif good_grade and eng_ok:
-        eid = "scholar"
-    elif len(friends) >= 2:
-        eid = "popular"
-    elif money >= SAVER_AT:
-        eid = "saver"
     else:
-        eid = "ordinary"
+        order = ["romance", "scholar", "popular", "saver"]   # 一樣高時照這個順序
+        eid = max(standout, key=lambda k: (round(standout[k], 3), -order.index(k)))
+        if standout[eid] * 100 < STANDOUT_AT:
+            eid = "ordinary"
     icon, title, title_en, text = ENDINGS[eid]
+    pct = {k: round(v * 100) for k, v in r.items()}
     dims = [
-        {"label": "🎓 ENV 101", "value": f"{grade}（{total if total is not None else 0} 分）", "good": good_grade},
-        {"label": "🗣️ 英文", "value": f"{level}（{eng:+d}）", "good": eng_ok},
-        {"label": "🤝 朋友", "value": "、".join(friends) or "還不熟", "good": bool(friends)},
-        {"label": "💕 戀愛", "value": partner or "—", "good": bool(partner)},
-        {"label": "💵 存款", "value": f"${money:.2f}" + (f"（還欠 ${owed:.0f}）" if owed else ""),
+        {"key": "grade", "label": "🎓 ENV 101", "value": f"{grade}（{raw['grade']} 分）", "good": grade in ("A", "B")},
+        {"key": "english", "label": "🗣️ 英文", "value": f"{level}（{eng:+d}）", "good": eng_ok},
+        {"key": "friends", "label": "🤝 朋友", "value": "、".join(friends) or "還不熟", "good": bool(friends)},
+        {"key": "romance", "label": "💕 戀愛", "value": partner or "—", "good": bool(partner)},
+        {"key": "money", "label": "💵 存款", "value": f"${money:.2f}" + (f"（還欠 ${owed:.0f}）" if owed else ""),
          "good": money >= MONEY_GOOD},
     ]
+    for d in dims:
+        d["score"], d["weight"] = pct[d["key"]], WEIGHTS[d["key"]]
+    top = max((k for k in WEIGHTS if k != "romance" or partner), key=lambda k: r[k])
+    low = min((k for k in WEIGHTS if k != "romance"), key=lambda k: r[k])
+    summary = (f"學期總分 {total} / 100。最突出的是{ZH[top]}（{pct[top]}%）"
+               + (f"，{ZH[low]}還有進步的空間（{pct[low]}%）" if pct[low] < 60 and low != top else "") + "。")
     return {"id": eid, "icon": icon, "title": title, "title_en": title_en, "text": text, "dims": dims,
-            "writer": closest(data), "letter": None, "day": data["day"]}
+            "total": total, "summary": summary, "writer": closest(data), "letter": None, "day": data["day"]}
 
 
 # ---------- 告別信 ----------

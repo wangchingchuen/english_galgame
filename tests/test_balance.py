@@ -54,3 +54,55 @@ def test_date_deep_talk_counts_after_facts_are_known():
     assert ctx.topics == ["dream"]
     DATE.after_reply(ctx, "I still want to design a big library in Milan one day!")
     assert ctx.deep and not ctx.learned and "米蘭" in DATE._items(ctx)[4][2]
+
+
+# ---------- 結局配分 ----------
+def semester_data(**kw):
+    d = {"day": 70, "money": 0.0, "english": {}, "relationships": {}, "grades": {"ENV 101": [90]},
+         "class_weeks": {"1": 90}, "exams": {"ENV 101": 90}, "finals": {"ENV 101": 90}}
+    d.update(kw)
+    return d
+
+
+def test_weights_add_up_and_ratio_is_clamped():
+    assert sum(ending.WEIGHTS.values()) == 100
+    assert ending.ratio("money", -50) == 0 and ending.ratio("money", 300) == 0.5 and ending.ratio("money", 900) == 1
+
+
+def test_total_score_is_weighted_ratios():
+    e = ending.compute(semester_data(english={"fluency": 100, "politeness": 100, "accuracy": 100},
+                                     relationships={"Sofia": 15, "Kofi": 15, "Hana": 15}, money=300.0))
+    # 學業 90% × 30 + 英文 50% × 25 + 朋友 50% × 20 + 戀愛 0 + 存款 50% × 15 = 27 + 12.5 + 10 + 7.5
+    assert e["total"] == 57 and e["id"] == "scholar"                       # 學業 (90+50)/2 = 70% 最突出
+    dims = {d["key"]: d for d in e["dims"]}
+    assert dims["grade"]["score"] == 90 and dims["money"]["score"] == 50 and dims["romance"]["weight"] == 10
+    assert e["summary"].startswith("學期總分 57 / 100。最突出的是學業（90%）")
+
+
+def test_standout_dimension_picks_the_ending():
+    friends = semester_data(relationships={"Sofia": 30, "Kofi": 28, "Hana": 29}, money=100.0)
+    assert ending.compute(friends)["id"] == "popular"                      # 朋友 97% > 學業 45%
+    saver = semester_data(money=560.0, grades={"ENV 101": [70]}, class_weeks={"1": 70},
+                          exams={"ENV 101": 70}, finals={"ENV 101": 70})
+    assert ending.compute(saver)["id"] == "saver"                          # 存款 93% > 學業 35%
+    dull = semester_data(money=50.0, grades={"ENV 101": [70]}, class_weeks={"1": 70},
+                         exams={"ENV 101": 70}, finals={"ENV 101": 70})
+    assert ending.compute(dull)["id"] == "ordinary"                        # 最突出的也不到 50%
+
+
+def test_romance_and_perfect():
+    base = dict(romance={"partner": "Hana", "day": 60})
+    assert ending.compute(semester_data(**base))["id"] == "romance"
+    strong = semester_data(english={"fluency": 180, "politeness": 180, "accuracy": 180},
+                           relationships={"Sofia": 30, "Kofi": 30, "Hana": 30}, money=450.0, **base)
+    e = ending.compute(strong)
+    assert e["total"] >= ending.PERFECT_AT and e["id"] == "perfect"
+    failed = semester_data(grades={"ENV 101": [0]}, class_weeks={"1": 0}, exams={"ENV 101": 0},
+                           finals={"ENV 101": 0}, **base)
+    assert ending.compute(failed)["id"] == "romance"                       # 被當了，但遇見了一個人
+
+
+def test_no_scholar_with_a_low_grade():
+    d = semester_data(english={"fluency": 150, "politeness": 150, "accuracy": 150}, money=100.0,
+                      grades={"ENV 101": [65]}, class_weeks={"1": 65}, exams={"ENV 101": 65}, finals={"ENV 101": 65})
+    assert ending.compute(d)["id"] == "ordinary"          # 學業 (65+75)/2 = 70% 最高，但成績 D 不算學霸
