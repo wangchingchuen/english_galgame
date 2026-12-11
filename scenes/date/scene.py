@@ -5,6 +5,8 @@
   - 玩家記得他：profile["known"]（派對、上次約會聊到的事）。玩家主動提起 → 他很感動
   - 他記得玩家：profile["memories"]（ai/memory.py 從玩家說過的話抽出、驗證過的事）。開頭他會主動問起
 - 每個人除了派對的 4 件事，還有兩件只在約會時聊得到的事：夢想（dream）和心事（feelings）
+- 每週不一樣（scenes/party/weeks.py）：他這週的近況（問 How was your week?）、湖邊的季節（SCENERY）。
+  玩家提起以前聊過的近況（news1…news10），也算「記得的事」
 - 程式從玩家的話判斷：提起記得的事、問問題、分享自己、回應或稱讚、約下次、道別、告白
 - 告白由程式決定：好感（這次約會前的關係 + 這次約會加的分）≥ 6，而且之前約會過至少一次 → 成功；
   不然他溫柔地說「再多認識一下」。答覆都是固定台詞，不交給模型
@@ -16,11 +18,13 @@ from dataclasses import dataclass, field
 
 from ai.npc import NpcReply
 from ai.skills import SceneSkill
+from engine import calendar
 from engine.context import SceneContext
 from engine.profile import english_delta
 from scenes.base import SceneDef
 from scenes.group import done_today, is_question
-from scenes.party.scene import FACTS, LEAVE, TOPIC_RE, TOPICS, WARM, first_person, player_name
+from scenes.party.scene import FACTS, LEAVE, TOPIC_RE, TOPICS, WARM, fact, fact_re, first_person, player_name, week_topics
+from scenes.party.weeks import NEWS, clamp_week, news_week
 
 MIN_REL = 2        # 關係到 2 才約得出來
 CONFESS_AT = 6     # 告白成功需要的好感
@@ -92,6 +96,21 @@ DEEP_TOPICS = {
                          r"\bhow are you (really|doing)\b|\bdifferent from\b"),
 }
 DEEP_TOPIC_RE = {k: re.compile(p, re.I) for k, (_, p) in DEEP_TOPICS.items()}
+
+# 湖邊的季節：第幾週以前 → 景色（換掉 SKILL.md 第一句，也告訴他今天的天氣）
+SCENERY = [
+    (3, "It is a sunny, warm Saturday afternoon at Silver Lake Park. People are swimming and having picnics."),
+    (6, "It is a cool, bright Saturday afternoon at Silver Lake Park. The trees are red and yellow, and leaves "
+        "are falling on the path."),
+    (8, "It is a cold, windy Saturday afternoon at Silver Lake Park. You both wear scarves, and the ice cream "
+        "shop also sells hot chocolate."),
+    (10, "It is a cold Saturday afternoon at Silver Lake Park, and the first snow of the year is falling softly "
+         "on the lake. You both have hot chocolate."),
+]
+
+
+def scenery(week: int) -> str:
+    return next(text for last, text in SCENERY if clamp_week(week) <= last)
 DEEP_RE = {n: {c: re.compile(f[2], re.I) for c, f in cats.items()} for n, cats in DEEP.items()}
 CAT_ZH = {**{k: v[0] for k, v in TOPICS.items()}, **{k: v[0] for k, v in DEEP_TOPICS.items()}}
 
@@ -105,6 +124,16 @@ REMEMBER = {
              "weekend": r"aquarium", "dream": r"turtle", "feelings": r"scared|lonely"},
 }
 REMEMBER_RE = {n: {c: re.compile(p, re.I) for c, p in cats.items()} for n, cats in REMEMBER.items()}
+
+
+def remember_re(partner: str, cat: str):
+    """玩家提起這件事的關鍵字；近況（news3）用那件事本身的關鍵字。"""
+    return REMEMBER_RE[partner].get(cat) or fact_re(partner, cat)
+
+
+def cat_zh(cat: str) -> str:
+    w = news_week(cat)
+    return f"第 {w} 週的近況" if w else CAT_ZH.get(cat, "")
 
 GREET = re.compile(r"^\W*(hi|hello|hey|good (afternoon|morning|evening))\b|\bnice to see you\b", re.I)
 REACT = re.compile(r"\bthat sounds\b|\bsounds (so |really )?(fun|great|nice|amazing|hard|cool|good|lovely|beautiful)\b|"
@@ -138,7 +167,7 @@ def choose_partner(data: dict) -> str | None:
 
 
 def fact_of(partner: str, cat: str) -> tuple[str, str, str]:
-    return FACTS[partner][cat] if cat in FACTS[partner] else DEEP[partner][cat]
+    return DEEP[partner][cat] if cat in DEEP[partner] else fact(partner, cat)
 
 
 def sentences(text: str) -> list[str]:
@@ -149,6 +178,7 @@ def sentences(text: str) -> list[str]:
 class DateContext(SceneContext):
     partner: str = "Sofia"
     day: int = 1
+    week: int = 1
     rel_before: int = 0
     dates_before: int = 0
     dating: bool = False
@@ -216,12 +246,14 @@ class Date(SceneDef):
         p = PARTNERS[name]
         d = copy.copy(self)
         d.partner, d.npc, d.voice = name, name, p["voice"]
+        week = calendar.week(data.get("day", 1))
         d.subtitle = f"約會 · 和 {name} 去湖邊散步"
+        body = re.sub(r"It is a sunny Saturday afternoon at Silver Lake Park\.", lambda _: scenery(week), self.skill.body)
         you = f", {data['player_name']}" if data.get("player_name") else ""
         dating = (data.get("romance") or {}).get("partner") == name
         greeting = (p["couple"] if dating else p["greet"]).format(name=you)
         d.skill = SceneSkill(self.skill.name, {**self.skill.meta, "npc": name, "voice": p["voice"], "greeting": greeting,
-                                               "male": "true" if p["male"] else "false"}, self.skill.body)
+                                               "male": "true" if p["male"] else "false"}, body)
         return d
 
     def card(self, profile) -> dict:
@@ -246,7 +278,8 @@ class Date(SceneDef):
     def new_context(self, profile=None) -> DateContext:
         data = profile.data if profile is not None else {}
         n = self.partner
-        return DateContext(partner=n, day=data.get("day", 1), rel_before=data.get("relationships", {}).get(n, 0),
+        return DateContext(partner=n, day=data.get("day", 1), week=clamp_week(calendar.week(data.get("day", 1))),
+                           rel_before=data.get("relationships", {}).get(n, 0),
                            dates_before=data.get("dates", {}).get(n, 0),
                            dating=(data.get("romance") or {}).get("partner") == n,
                            known=list(data.get("known", {}).get(n, [])),
@@ -262,7 +295,7 @@ class Date(SceneDef):
             ctx.name = nm
         q = is_question(text)
         ctx.topics = [c for c, rx in {**TOPIC_RE, **DEEP_TOPIC_RE}.items() if rx.search(text)] if q else []
-        ctx.topics = [c for c in ctx.topics if c not in ctx.learned][:2]
+        ctx.topics = [c for c in week_topics(ctx.topics, ctx.week) if c not in ctx.learned][:2]
         if q:
             ctx.questions += 1
         for s in sentences(text):
@@ -270,7 +303,7 @@ class Date(SceneDef):
                 ctx.shared += 1
                 ctx.share_note = ctx.share_note or s[:40]
         for c in ctx.known:
-            if REMEMBER_RE[ctx.partner][c].search(text):
+            if (rx := remember_re(ctx.partner, c)) and rx.search(text):
                 if not ctx.remembered:
                     ctx.remembered = c
                     ctx.events.append(f"The student remembered something about you: \"{fact_of(ctx.partner, c)[0]}\" "
@@ -304,8 +337,8 @@ class Date(SceneDef):
     def after_reply(self, ctx: DateContext, line: str) -> None:
         for c in ctx.topics:
             if c not in ctx.learned and c not in ctx.known:
-                rx = FACT_RE_ALL[ctx.partner][c]
-                if rx.search(line):
+                rx = DEEP_RE[ctx.partner].get(c) or fact_re(ctx.partner, c)
+                if rx and rx.search(line):
                     ctx.learned.append(c)
         if not ctx.mem_used:
             for m in ctx.memories:
@@ -335,11 +368,15 @@ class Date(SceneDef):
         n = ctx.partner
         lines = [PARTNERS[n]["persona"], "", "About you (say these only when they fit; never invent other facts):"]
         lines += [f"- {c}: {f[0]}" for c, f in FACTS[n].items()]
+        lines.append(f"- news (what happened to you this week): {NEWS[n][ctx.week][0]}")
         lines.append("Private things you only share if the student asks about your dreams or your feelings:")
         lines += [f"- {c}: {f[0]}" for c, f in DEEP[n].items()]
         knows = ctx.known + [c for c in ctx.learned if c not in ctx.known]
-        lines.append("What the student already knows about you: "
-                     + (" ".join(fact_of(n, c)[0] for c in knows) or "almost nothing yet"))
+        def said(c):
+            w = news_week(c)
+            return f"(Earlier this semester) {fact_of(n, c)[0]}" if w and w != ctx.week else fact_of(n, c)[0]
+        lines.append("What the student already knows about you: " + (" ".join(said(c) for c in knows) or "almost nothing yet"))
+        lines.append(f"Today: {scenery(ctx.week)}")
         lines.append(f"The student's name: {ctx.name or 'you do not know it'}.")
         if ctx.memories:
             lines.append("Things the student told you before (true; you remember them):")
@@ -355,7 +392,8 @@ class Date(SceneDef):
             lines.append("Earlier the student said they like you, and you said you need more time. Be kind and normal.")
         if ctx.topics:
             say = " ".join(first_person(fact_of(n, c)[0]) for c in ctx.topics)
-            lines.append(f"The student just asked about your {' and '.join(ctx.topics)}. Answer in 1 or 2 short "
+            asked = " and ".join("week" if c.startswith("news") else c for c in ctx.topics)
+            lines.append(f"The student just asked about your {asked}. Answer in 1 or 2 short "
                          f"sentences, for example: \"{say}\"")
         lines += [f"Now: {e}" for e in ctx.events]
         if not ctx.topics and not ctx.events:
@@ -367,8 +405,8 @@ class Date(SceneDef):
         return {"title": "約會聊天的句子 Date talk", "button": "句子 Phrases", "icon": "💬", "sections": [
             {"heading": "提起記得的事", "text": "How was your hike last Sunday? · You said you love cooking, right? · "
                                            "Did you take any photos with your camera?"},
-            {"heading": "問夢想和心事", "text": "What's your dream for the future? · Do you miss home sometimes? · "
-                                           "How do you feel about life here?"},
+            {"heading": "問近況、夢想和心事", "text": "How was your week? · What's your dream for the future? · "
+                                              "Do you miss home sometimes? · How do you feel about life here?"},
             {"heading": "回應、分享、稱讚", "text": "That sounds amazing! · I know how you feel. · Me too, I … · "
                                              "You're really kind. · I like spending time with you."},
             {"heading": "約下次、告白、道別", "text": "Would you like to do this again next weekend? · I really like you. · "
@@ -381,8 +419,8 @@ class Date(SceneDef):
 
     def _items(self, ctx: DateContext) -> list[tuple[str, bool, str]]:
         n = ctx.partner
-        remember = (("提起上次聊過的事", bool(ctx.remembered), CAT_ZH.get(ctx.remembered, "")) if ctx.known
-                    else ("認識他的一件事", bool(ctx.learned), "、".join(CAT_ZH[c] for c in ctx.learned)))
+        remember = (("提起上次聊過的事", bool(ctx.remembered), cat_zh(ctx.remembered)) if ctx.known
+                    else ("認識他的一件事", bool(ctx.learned), "、".join(cat_zh(c) for c in ctx.learned)))
         return [("打招呼 Say hi", ctx.greeted, ""),
                 remember,
                 (f"問 {n} 的事（2 個問題）", ctx.questions >= 2, f"{min(ctx.questions, 2)}/2"),
@@ -446,6 +484,5 @@ class Date(SceneDef):
         return [ctx.partner]
 
 
-FACT_RE_ALL = {n: {**{c: re.compile(f[2], re.I) for c, f in FACTS[n].items()}, **DEEP_RE[n]} for n in PARTNERS}
 
 SCENE = Date()

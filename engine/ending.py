@@ -10,10 +10,11 @@ from engine import calendar
 
 CLASSMATES = ("Sofia", "Kofi", "Hana")
 # 10 週的門檻（兩週學期時是：朋友 3、英文 12 / 5、存款 100 / 50）。
-# 一週大約有兩次派對、兩次小組討論，英文每場 -2～+2（每項最多 ±20），打工一週最多賺約 $90
+# 一週大約有兩次派對、兩次小組討論，英文每場 -2～+2（每項最多 ±20），打工一週最多賺約 $90，
+# 每週一扣生活費 $35（engine/events.py，第 2～10 週共 9 次）：天天打工、少花錢大概剩 $500，一週打工 3 次大概剩 $200
 FRIEND_AT = 8
 FLUENT_AT, BETTER_AT = 36, 15
-SAVER_AT, MONEY_GOOD = 500, 250
+SAVER_AT, MONEY_GOOD = 300, 150
 
 ENDINGS = {  # id → (圖示, 中文標題, 英文標題, 結語)
     "perfect": ("🌟", "完美的交換學期", "The Perfect Semester",

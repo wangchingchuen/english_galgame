@@ -14,6 +14,30 @@ EVENT_CHANCE = float(os.getenv("EVENT_CHANCE", "0.3"))
 KINDS = ("clinic", "police", "phone", "dorm")
 SICK_PENALTY = 40  # 生病沒看醫生：隔天體力上限少這麼多
 DORM_PENALTY = 20  # 漏水沒報修 / 插座附近漏水沒講：隔天體力少這麼多
+LIVING_COST = float(os.getenv("LIVING_COST", "35"))  # 每週一早上扣的生活費（餐費和手機月租）
+HUNGRY_PENALTY = 15  # 生活費不夠：這週吃泡麵，那天體力少這麼多
+
+
+def living_cost(data: dict) -> tuple[list[str], int]:
+    """星期一早上（第 2 週起）扣生活費。錢不夠：扣到 0，那天體力少一點。回傳（消息, 體力懲罰）。"""
+    from engine import calendar
+    day = data["day"]
+    if day <= 1 or calendar.weekday(day) != 0 or LIVING_COST <= 0:
+        return [], 0
+    have = data["money"]
+    if have >= LIVING_COST:
+        data["money"] = round(have - LIVING_COST, 2)
+        return [f"🏠 扣了這週的生活費（餐費、手機）${LIVING_COST:.0f}"], 0
+    data["money"] = 0.0
+    return [f"🍜 生活費不夠（要 ${LIVING_COST:.0f}，只有 ${have:.2f}），這週只能吃泡麵（體力 -{HUNGRY_PENALTY}）"], \
+        HUNGRY_PENALTY
+
+
+def next_bill(data: dict) -> dict:
+    """給選單：下一次扣生活費是幾天後。"""
+    from engine import calendar
+    wd = calendar.weekday(data["day"])
+    return {"amount": LIVING_COST, "in_days": 7 - wd, "short": data["money"] < LIVING_COST}
 
 # ---------- 看醫生 ----------
 # 症狀 id → (中文, 玩家可能用的英文關鍵字)。醫生記下的症狀用關鍵字比對，判斷玩家有沒有講清楚
@@ -181,6 +205,9 @@ def new_day(data: dict, rng: random.Random, chance: float = EVENT_CHANCE) -> lis
         if t.get("note"):
             news.append(t["note"])
     data["tomorrow"] = []
+    bill, hungry = living_cost(data)
+    news += bill
+    penalty += hungry
 
     missed = data.get("event")
     if missed:  # 昨天的事件沒去處理

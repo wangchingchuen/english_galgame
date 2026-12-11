@@ -1,19 +1,24 @@
 """社交派對：宿舍交誼廳的國際學生聚會。Sofia、Kofi、Hana 三個人在聊天，玩家加入。
 
 - 多人場景（scenes/group.py + ai/group.py）：每個人是一個 Agent，導演決定誰回話
-- 每個人有 4 件關於自己的事（家鄉、主修、興趣、週末計畫）。玩家問到哪一類，程式在那個人的 <current_state>
+- 每週主題不一樣（scenes/party/weeks.py）：電影之夜、百樂餐、卡拉 OK……換場地描述、開場白、布條
+- 每個人有 4 件關於自己的事（家鄉、主修、興趣、週末計畫），加上每週一件新鮮事（近況，問 How was your week?）。玩家問到哪一類，程式在那個人的 <current_state>
   告訴他要回答什麼；他回答裡真的有那件事（關鍵字），才算玩家「知道了」
 - Hana 很害羞：導演不會派她接沒叫她的話，玩家要叫她的名字、主動問她
 - 追問：剛剛有人回答了自己的事，玩家接著問同一個人（why、what kind、really?、再問另一類）
 - 玩家說要走了（bye、I have to go……）→ 每個人用固定台詞道別，場景結束
 - 認識的事存進玩家檔案（known），之後的場景（戀愛）會用到
 """
+import copy
 import re
 from dataclasses import dataclass, field
 
 from ai.npc import NpcReply
+from ai.skills import SceneSkill
+from engine import calendar
 from engine.profile import english_delta
 from scenes.group import GroupContext, GroupSceneDef, Member, done_today, is_question, named
+from scenes.party.weeks import _JOIN, NEWS, NEWS_TOPIC, clamp_week, news_fact, news_key, news_re, theme_for_week
 
 TOPICS = {  # 類別 → (中文, 問這一類的說法)
     "home": ("家鄉", r"\bwhere\b.*\b(from|grow up|grew up)\b|\bhome ?town\b|\b(which|what) (country|city)\b|"
@@ -23,6 +28,7 @@ TOPICS = {  # 類別 → (中文, 問這一類的說法)
     "hobby": ("興趣", r"\bhobb(y|ies)\b|\bfree time\b|\bfor fun\b|\blike to do\b|\binterest(s|ed)?\b|"
                       r"\bspare time\b|\bwhat do you (like|enjoy)\b|\bdo you like\b"),
     "weekend": ("週末", r"\bweekends?\b|\bsaturday\b|\bsunday\b|\bplans?\b|\bwhat are you doing\b"),
+    "news": NEWS_TOPIC,   # 這週的近況：存成 news1 … news10（weeks.news_key）
 }
 TOPIC_RE = {k: re.compile(p, re.I) for k, (_, p) in TOPICS.items()}
 
@@ -49,6 +55,21 @@ FACTS = {
     },
 }
 FACT_RE = {n: {c: re.compile(f[2], re.I) for c, f in cats.items()} for n, cats in FACTS.items()}
+BASE_FACTS = len(next(iter(FACTS.values())))  # 每個人固定的事（4 件）
+
+
+def fact(name: str, cat: str) -> tuple[str, str, str]:
+    """類別 → (事實, 中文, 關鍵字)。news3 這種是第 3 週的近況。"""
+    return FACTS[name][cat] if cat in FACTS[name] else news_fact(name, cat)
+
+
+def fact_re(name: str, cat: str):
+    return FACT_RE[name][cat] if cat in FACT_RE[name] else news_re(name, cat)
+
+
+def week_topics(topics: list[str], week: int) -> list[str]:
+    """把問到的「news」換成這週的類別 news{week}。"""
+    return [news_key(week) if c == "news" else c for c in topics]
 
 CAST = [
     Member("sofia", "Sofia", "bf_isabella", False,
@@ -112,6 +133,7 @@ class PartyContext(GroupContext):
     left: bool = False
     polite_leave: bool = False
     turns: int = 0
+    week: int = 1
 
     @property
     def finished(self) -> bool:
@@ -124,9 +146,30 @@ class Party(GroupSceneDef):
     energy_cost = 15
     player_role = "the new student"
     cast = CAST
+    week = 1
+
+    def for_profile(self, profile) -> "Party":
+        """依週數換主題：場地描述（<the_party>）、開場白、選單副標題、布條。"""
+        week = clamp_week(calendar.week(profile.data["day"])) if profile is not None else 1
+        if week == self.week:
+            return self
+        t = theme_for_week(week)
+        d = copy.copy(self)
+        d.week = week
+        d.subtitle = f"社交派對 · {t.zh}"
+        body = re.sub(r"<the_party>.*?</the_party>", lambda _: f"<the_party>\n{t.setting}\n{_JOIN}\n</the_party>",
+                      self.skill.body, flags=re.S)
+        d.skill = SceneSkill(self.skill.name, {**self.skill.meta, "greeting": t.greeting, "subtitle": d.subtitle}, body)
+        return d
+
+    def card(self, profile) -> dict:
+        return GroupSceneDef.card(self.for_profile(profile), profile)
+
+    def intro(self) -> dict:
+        return {**super().intro(), "banner": theme_for_week(self.week).banner}
 
     def new_context(self, profile=None) -> PartyContext:
-        return PartyContext()
+        return PartyContext(week=self.week)
 
     def available(self, profile) -> tuple[bool, str]:
         if done_today(profile, self.id):
@@ -140,7 +183,7 @@ class Party(GroupSceneDef):
         if INTRO.search(text) or player_name(text):
             ctx.introduced = True
             ctx.name = player_name(text) or ctx.name
-        ctx.topics = asked_topics(text)
+        ctx.topics = week_topics(asked_topics(text), ctx.week)
         targets = named(text, self.cast)
         for n in targets:
             ctx.talked[n] += 1
@@ -157,7 +200,7 @@ class Party(GroupSceneDef):
 
     def after_line(self, ctx: PartyContext, name: str, line: str) -> None:
         for c in ctx.topics:
-            if c not in ctx.learned[name] and FACT_RE[name][c].search(line):
+            if c not in ctx.learned[name] and fact_re(name, c).search(line):
                 ctx.learned[name].append(c)
                 ctx.answered_now = name
 
@@ -170,20 +213,20 @@ class Party(GroupSceneDef):
             lines.append(("Kofi", NpcReply(line="Bye! Don't forget, soccer on Saturday. You're always welcome!",
                                            emotion="happy")))
         else:
-            lines.append(("Kofi", NpcReply(line="See you! Take some rice with you, there's a lot left!", emotion="happy")))
+            lines.append(("Kofi", NpcReply(line="See you! Take some food with you, there's a lot left!", emotion="happy")))
         if ctx.learned["Hana"]:
             lines.append(("Hana", NpcReply(line="Bye... thank you for talking with me. That was fun.", emotion="happy")))
         return lines
 
     # ---------- 每個人看到的狀態 ----------
     def brief_for(self, ctx: PartyContext, name: str) -> str:
-        facts = FACTS[name]
         lines = ["About you (say these only when someone asks; never invent other facts):"]
-        lines += [f"- {c}: {f[0]}" for c, f in facts.items()]
+        lines += [f"- {c}: {f[0]}" for c, f in FACTS[name].items()]
+        lines.append(f"- news (what happened to you this week): {NEWS[name][ctx.week][0]}")
         lines.append(f"The new student's name: {ctx.name or 'you do not know it yet'}.")
         if ctx.topics:
-            asked = ", ".join(f"your {c}" for c in ctx.topics)
-            say = " ".join(first_person(facts[c][0]) for c in ctx.topics)
+            asked = ", ".join("your week" if c.startswith("news") else f"your {c}" for c in ctx.topics)
+            say = " ".join(first_person(fact(name, c)[0]) for c in ctx.topics)
             lines.append(f"The new student just asked about {asked}. Answer about yourself in 1 or 2 short "
                          f"sentences, for example: \"{say}\"")
         else:
@@ -204,7 +247,7 @@ class Party(GroupSceneDef):
             {"heading": "加入、自我介紹", "text": "Hi, can I join you? · I'm Amy, I'm an exchange student from Taiwan. · "
                                            "Nice to meet you!"},
             {"heading": "問問題", "text": "Where are you from? · What's your major? · What do you do for fun? · "
-                                       "Any plans for the weekend? · What about you, Hana?"},
+                                       "Any plans for the weekend? · How was your week? · What about you, Hana?"},
             {"heading": "追問", "text": "Oh really? Why did you choose that? · What kind of …? · "
                                       "That sounds fun! How often do you …? · Tell me more!"},
             {"heading": "離開", "text": "It was really nice talking to you, but I have to go. See you! · "
@@ -213,18 +256,18 @@ class Party(GroupSceneDef):
 
     def snapshot(self, ctx: PartyContext) -> dict:
         def known(n):
-            return "、".join(FACTS[n][c][1] for c in ctx.learned[n])
+            return "、".join(fact(n, c)[1] for c in ctx.learned[n])
         items = [{"label": "自我介紹 Introduce yourself", "done": ctx.introduced, "active": not ctx.introduced,
                   "note": ctx.name}]
         for m in self.cast:
             hint = "（叫她的名字）" if m.quiet and not ctx.learned[m.name] else ""
             items.append({"label": f"認識 {m.name}{hint}", "done": bool(ctx.learned[m.name]),
-                          "active": not ctx.learned[m.name], "note": f"{len(ctx.learned[m.name])}/4"})
+                          "active": not ctx.learned[m.name], "note": f"{len(ctx.learned[m.name])}/{BASE_FACTS + 1}"})
         items.append({"label": "追問 Ask a follow-up", "done": ctx.follow_up, "active": not ctx.follow_up,
                       "note": ctx.follow_note})
         items.append({"label": "有禮貌地離開 Say goodbye", "done": ctx.polite_leave, "active": False, "note": ""})
         rows = [{"label": m.name, "value": known(m.name) or "—"} for m in self.cast]
-        return {"objectives": {"title": "派對 Mixer", "items": items}, "wallet": None,
+        return {"objectives": {"title": f"派對 · {theme_for_week(ctx.week).zh}", "items": items}, "wallet": None,
                 "panel": {"title": "你知道的事 What you learned", "empty": "", "total": None, "rows": rows},
                 "handout": self.handout(), "finished": ctx.finished}
 
@@ -233,7 +276,7 @@ class Party(GroupSceneDef):
         items = [{"label": "自我介紹", "ok": ctx.introduced, "note": ctx.name}]
         for m in self.cast:
             items.append({"label": f"認識 {m.name}", "ok": bool(ctx.learned[m.name]),
-                          "note": "、".join(FACTS[m.name][c][1] for c in ctx.learned[m.name]) or "沒聊到"})
+                          "note": "、".join(fact(m.name, c)[1] for c in ctx.learned[m.name]) or "沒聊到"})
         items.append({"label": "追問", "ok": ctx.follow_up, "note": ctx.follow_note})
         items.append({"label": "有禮貌地離開", "ok": ctx.polite_leave,
                       "note": "" if ctx.polite_leave else ("只說了再見" if ctx.left else "沒有道別就走了")})
@@ -244,6 +287,8 @@ class Party(GroupSceneDef):
             notes.append("🤫 Hana 很害羞，沒被叫到名字就不會說話。下次試試「What about you, Hana?」")
         if ctx.learned["Hana"] and len(ctx.learned["Hana"]) >= 2:
             notes.append("😊 Hana 跟你聊開了")
+        if not any(c.startswith("news") for v in ctx.learned.values() for c in v):
+            notes.append("💡 每週大家都有新鮮事，試試問「How was your week?」")
         return {"items": items, "completed": sum(i["ok"] for i in items), "total_items": len(items),
                 "summary_line": f"認識了 {friends} 個朋友，知道 {facts} 件他們的事", "notes": notes}
 
