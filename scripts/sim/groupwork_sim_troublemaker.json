@@ -3,10 +3,10 @@
  "level": "troublemaker",
  "date": "2026-12-11",
  "lines": [
-  "I can start. I think we should put white paint on the roofs, because it is cheap and it can help by next summer. What do you think, Kofi?",
-  "I see your point, Kofi, but I'm worried that trees take years to grow, and our budget is small. Hana, what's your idea?",
-  "Thanks, Hana. Sofia, we haven't heard from you yet. What's your idea?",
-  "Thank you, Sofia. A green roof sounds nice, but I'm worried that it costs a lot and takes time to build. So, let's go with white paint on the roofs and the parking lot, because it is cheap and it can help by next summer. Does everyone agree?"
+  "I can start. I think we should paint the roofs white because it is cheap and it can help by next summer. What do you think, Kofi?",
+  "I see your point, Kofi, but I'm worried that trees take years to grow, and the task card says it must help by next summer. Hana, what's your idea?",
+  "Thanks, Hana, that's a good point. Sofia, we haven't heard your idea yet. What do you think?",
+  "Thanks for being honest, Sofia. I see your point, but I'm worried that a green roof is too expensive for our small budget. So, let's go with light-colored roofs and parking lots, because they are cheap and can help by next summer. Does everyone agree?"
  ],
  "result": "小組討論成績 100%（6/6）",
  "transcript": [
@@ -16,39 +16,39 @@
   ],
   [
    "PLAYER",
-   "I can start. I think we should put white paint on the roofs, because it is cheap and it can help by next summer. What do you think, Kofi?"
+   "I can start. I think we should paint the roofs white because it is cheap and it can help by next summer. What do you think, Kofi?"
   ],
   [
    "Kofi",
-   "White roofs are a smart idea, and they are cheap! But I think planting trees is better for the campus. Trees give shade and make the air cooler. What do you think?"
+   "White roofs are a good idea, and they are cheap! But I think planting trees is better, because trees give shade and cool the air. What do you think about that?"
   ],
   [
    "PLAYER",
-   "I see your point, Kofi, but I'm worried that trees take years to grow, and our budget is small. Hana, what's your idea?"
+   "I see your point, Kofi, but I'm worried that trees take years to grow, and the task card says it must help by next summer. Hana, what's your idea?"
   ],
   [
    "Kofi",
-   "You're right, that's my weak point. Trees take years to grow, so they won't help by next summer. Hana, what do you think about the roofs?"
+   "You're right, trees take years to grow, so they won't help by next summer. That's a real weakness of my idea. Hana, what do you think about the white roofs?"
   ],
   [
    "Hana",
-   "Um... I like the roofs too. Light colors reflect sunlight, so the building stays cooler, and it's cheap."
+   "Um, I like the white roofs too. My idea is light-colored roofs and parking lots, because they reflect sunlight. It is cheap and works fast."
   ],
   [
    "PLAYER",
-   "Thanks, Hana. Sofia, we haven't heard from you yet. What's your idea?"
+   "Thanks, Hana, that's a good point. Sofia, we haven't heard your idea yet. What do you think?"
   ],
   [
    "Hana",
-   "Um, I think the parking lot is a good idea too. Light colors help there as well."
+   "Thank you. Um, I think Sofia's idea is good too. Light-colored roofs are cheap and fast."
   ],
   [
    "Sofia",
-   "Hi! My idea is a green roof on the library. Plants keep the building cool and they hold rainwater."
+   "Thanks! My idea is a green roof on the library, because plants keep the building cool and hold rainwater. But I have to be honest, green roofs are expensive."
   ],
   [
    "PLAYER",
-   "Thank you, Sofia. A green roof sounds nice, but I'm worried that it costs a lot and takes time to build. So, let's go with white paint on the roofs and the parking lot, because it is cheap and it can help by next summer. Does everyone agree?"
+   "Thanks for being honest, Sofia. I see your point, but I'm worried that a green roof is too expensive for our small budget. So, let's go with light-colored roofs and parking lots, because they are cheap and can help by next summer. Does everyone agree?"
   ],
   [
    "Hana",

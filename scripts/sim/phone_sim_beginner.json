@@ -3,8 +3,9 @@
  "level": "beginner",
  "date": "2026-12-11",
  "lines": [
-  "Hi. My phone screen is cracked. I drop it on the stairs yesterday.",
-  "Express, please. I need phone today. But my photos are very important. Please don't delete photo."
+  "Hi. My phone screen is cracked. I drop it yesterday on the stairs.",
+  "Express, please. I need phone today. Tomorrow morning I need bank message.",
+  "No, I not back up. My photos are very important. Please don't delete photos."
  ],
  "result": "送修 快速維修 $129（3/3）",
  "transcript": [
@@ -14,15 +15,23 @@
   ],
   [
    "PLAYER",
-   "Hi. My phone screen is cracked. I drop it on the stairs yesterday."
+   "Hi. My phone screen is cracked. I drop it yesterday on the stairs."
   ],
   [
    "Alex",
-   "Okay, I checked your phone. The screen glass is cracked, and the touch part is damaged too, so it needs a new screen. You have two choices: standard for eighty-nine dollars, ready in two days, or express for one hundred twenty-nine dollars, ready today by five p.m. Which one do you want?"
+   "Oh no, sorry about the stairs! I checked your phone. The screen glass is cracked and the touch is damaged, so it needs a new screen. We have two options: standard is eighty-nine dollars and ready in two days, or express is one hundred twenty-nine dollars and ready today by five p.m. Which one do you want?"
   ],
   [
    "PLAYER",
-   "Express, please. I need phone today. But my photos are very important. Please don't delete photo."
+   "Express, please. I need phone today. Tomorrow morning I need bank message."
+  ],
+  [
+   "Alex",
+   "Sure, the express repair. Before I start: are your photos and data backed up? The repair might reset the phone."
+  ],
+  [
+   "PLAYER",
+   "No, I not back up. My photos are very important. Please don't delete photos."
   ],
   [
    "Alex",

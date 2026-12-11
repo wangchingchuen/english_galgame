@@ -4,10 +4,10 @@
  "date": "2026-12-11",
  "lines": [
   "Hello. I live in Maple Hall, room 315. Water is leaking in my room.",
-  "Yes, room 315. Water come from bathroom ceiling.",
-  "A lot of water. It is not small drip. Water keep coming, and the floor is wet.",
-  "Yes, my textbooks got wet. They are on desk. Also water is near power strip.",
-  "Yes, correct. Please come fast. Thank you very much."
+  "Yes, room 315. Water come from the bathroom ceiling. It is dripping a lot.",
+  "A lot of water. The floor is wet now. Water is near my power strip under the desk!",
+  "OK, I not touch it. My textbooks on the desk got wet.",
+  "Yes, that is correct. Thank you very much. Twenty minutes, OK. Goodbye!"
  ],
  "result": "維修單寫對 5/5 欄（6/6）",
  "transcript": [
@@ -21,35 +21,35 @@
   ],
   [
    "Morgan",
-   "Thank you. Room three-one-five in Maple Hall, right? Where is the water coming from: the ceiling, a pipe, or the window?"
+   "Thank you. Room three-one-five in Maple Hall, right? Where is the water coming from? Is it the ceiling, a pipe, or the window?"
   ],
   [
    "PLAYER",
-   "Yes, room 315. Water come from bathroom ceiling."
+   "Yes, room 315. Water come from the bathroom ceiling. It is dripping a lot."
   ],
   [
    "Morgan",
-   "Thank you, the bathroom ceiling. Is it a small drip, or is a lot of water coming down?"
+   "Thank you, the bathroom ceiling in room three-one-five. Is the water dripping slowly, or is there a lot of water on the floor?"
   ],
   [
    "PLAYER",
-   "A lot of water. It is not small drip. Water keep coming, and the floor is wet."
+   "A lot of water. The floor is wet now. Water is near my power strip under the desk!"
   ],
   [
    "Morgan",
-   "Oh, that is a lot of water. Is anything damaged, like furniture, a bed, or electronics?"
+   "Please be careful! Do not touch the power strip, and stay away from the water. If you can, unplug it only if it is safe to do so. Is anything else in the room getting wet?"
   ],
   [
    "PLAYER",
-   "Yes, my textbooks got wet. They are on desk. Also water is near power strip."
+   "OK, I not touch it. My textbooks on the desk got wet."
   ],
   [
    "Morgan",
-   "Please stay away from the water, and do not touch the power strip. Turn off the power strip if you can do it safely. Let me check: Maple Hall, room 315, water from the bathroom ceiling, a lot of water, and your textbooks are wet. Is that correct?"
+   "Thank you. So that is Maple Hall, room three-one-five, water from the bathroom ceiling, a lot of water on the floor, and your textbooks are wet. Is that correct? Please stay away from the water and the power strip. Someone can come in about 20 minutes."
   ],
   [
    "PLAYER",
-   "Yes, correct. Please come fast. Thank you very much."
+   "Yes, that is correct. Thank you very much. Twenty minutes, OK. Goodbye!"
   ],
   [
    "Morgan",

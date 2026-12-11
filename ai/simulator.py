@@ -99,6 +99,7 @@ class Run:
     result: dict | None = None
     sim_usage: llm.Usage = field(default_factory=llm.Usage)
     error: str = ""
+    reminded: bool = False
 
 
 class SimPlayer:
@@ -126,12 +127,15 @@ def _profile(scene_id: str):
     return replay.replay_profile(scene_id)
 
 
-async def simulate(scene_id: str, level: str, preset: str | None = None, max_turns: int = 14) -> Run:
+async def simulate(scene_id: str, level: str, preset: str | None = None, max_turns: int = 14,
+                   profile=None) -> Run:
+    """玩一場。profile = 用這個玩家檔案（學期模擬，結果會寫進去）；不給 = 重播用的暫存檔，咖啡店用固定訂單。"""
     from ai.group import open_scene
     import replay
     run = Run(scene_id, level)
-    scene = open_scene(preset, scene_id, _profile(scene_id))
-    replay.fix_context(scene, f"{scene_id}_sim")
+    scene = open_scene(preset, scene_id, profile if profile is not None else _profile(scene_id))
+    if profile is None:
+        replay.fix_context(scene, f"{scene_id}_sim")
     g = scene.greeting()
     heard = [f"{g.get('speaker') or scene.defn.npc}: {g['line']}"]
     run.transcript.append((g.get("speaker") or scene.defn.npc, g["line"]))
@@ -153,8 +157,13 @@ async def simulate(scene_id: str, level: str, preset: str | None = None, max_tur
                         run.guardrails[ev["name"]] = run.guardrails.get(ev["name"], 0) + 1
                     elif ev["type"] == "usage" and ev.get("tokens"):
                         run.latencies.append(round(time.perf_counter() - t0, 2))
-            if scene.ctx.finished or move.done:
+            if scene.ctx.finished:
                 break
+            if move.done:   # 自己覺得做完了，可是畫面上的目標還沒完成：真人會看到，再看一次畫面（只提醒一次）
+                if run.reminded:
+                    break
+                run.reminded = True
+                heard.append("(Your screen: the goal is not finished yet. Look at the unchecked items.)")
     except Exception as e:  # 一個場景出錯不影響其他場景
         run.error = f"{type(e).__name__}: {e}"
     run.result = await scene.finish()

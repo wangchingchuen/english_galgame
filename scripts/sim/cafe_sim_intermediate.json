@@ -3,13 +3,14 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "Yes, of course! Good morning. What can I get for you?",
-  "Okay, one latte. What size would you like: small, medium or large?",
-  "Medium, okay. What kind of milk would you like?",
-  "Oat milk, okay. Would you like it hot or iced?",
-  "Iced, okay. Would you like any extras, like an extra shot or vanilla syrup?",
-  "No extras, okay. Is it for here or to go?",
-  "So that's a medium iced latte with oat milk, to go. Is that right? That'll be $5.00, please."
+  "Good morning! Sure, no problem. What can I get for you?",
+  "OK, one latte. What size would you like: small, medium or large?",
+  "Medium, OK. What kind of milk would you like? We have whole, oat or soy milk.",
+  "Oat milk, OK. Do you want it hot or iced?",
+  "Iced, OK. Do you want any extras, like an extra shot or vanilla syrup?",
+  "No extras, OK. Is it for here or to go?",
+  "OK, to go. So that's a medium iced latte with oat milk, to go. Is that right?",
+  "Great! That'll be five dollars, please. Thank you, have a nice day, Jordan!"
  ],
  "result": "點單 完成，賺了 $15（8/8）",
  "transcript": [
@@ -19,31 +20,31 @@
   ],
   [
    "PLAYER",
-   "Yes, of course! Good morning. What can I get for you?"
+   "Good morning! Sure, no problem. What can I get for you?"
   ],
   [
    "Jordan",
-   "Hi! I'd like a latte, please."
+   "Hi, I'd like a latte, please."
   ],
   [
    "PLAYER",
-   "Okay, one latte. What size would you like: small, medium or large?"
+   "OK, one latte. What size would you like: small, medium or large?"
   ],
   [
    "Jordan",
-   "Medium, please!"
+   "Medium, please."
   ],
   [
    "PLAYER",
-   "Medium, okay. What kind of milk would you like?"
+   "Medium, OK. What kind of milk would you like? We have whole, oat or soy milk."
   ],
   [
    "Jordan",
-   "Oat milk, please!"
+   "Oat milk, please."
   ],
   [
    "PLAYER",
-   "Oat milk, okay. Would you like it hot or iced?"
+   "Oat milk, OK. Do you want it hot or iced?"
   ],
   [
    "Jordan",
@@ -51,7 +52,7 @@
   ],
   [
    "PLAYER",
-   "Iced, okay. Would you like any extras, like an extra shot or vanilla syrup?"
+   "Iced, OK. Do you want any extras, like an extra shot or vanilla syrup?"
   ],
   [
    "Jordan",
@@ -59,7 +60,7 @@
   ],
   [
    "PLAYER",
-   "No extras, okay. Is it for here or to go?"
+   "No extras, OK. Is it for here or to go?"
   ],
   [
    "Jordan",
@@ -67,7 +68,15 @@
   ],
   [
    "PLAYER",
-   "So that's a medium iced latte with oat milk, to go. Is that right? That'll be $5.00, please."
+   "OK, to go. So that's a medium iced latte with oat milk, to go. Is that right?"
+  ],
+  [
+   "Jordan",
+   "Yes, that's right! Thank you so much."
+  ],
+  [
+   "PLAYER",
+   "Great! That'll be five dollars, please. Thank you, have a nice day, Jordan!"
   ],
   [
    "Jordan",

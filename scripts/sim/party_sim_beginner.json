@@ -3,12 +3,14 @@
  "level": "beginner",
  "date": "2026-12-11",
  "lines": [
-  "Hi! Thank you. I am Amy. I am exchange student from Taiwan. Nice to meet you!",
-  "Not yet. I try now! Kofi, this rice is very good. Where are you from?",
-  "Yes, first time. Accra sounds nice! What about you, Hana? Where you are from?",
-  "Taiwan is little different. Very hot and many scooters! Hana, you are from Japan. Which city? 喔對，what is your major?",
-  "Yes, I like ocean! Taiwan is island. Hana, why you choose marine biology? Sofia, what about you? Where you are from?",
-  "Yes, I like photos! Hana, yes, I go beach in Taiwan. It was really nice talking to you all, but I have to go. See you! Thanks, I had a great time!"
+  "Hi, Sofia! I am Amy. I am exchange student from Taiwan. Nice to meet you all!",
+  "Not yet. Kofi, I try now! Where you are from, Sofia?",
+  "Milan is nice! I like the rice, Kofi. Very good! Kofi, where you are from?",
+  "Yes, I cook a little at home. Accra sounds nice! Hana, what about you? Where you are from?",
+  "Nice to meet you, Hana! Osaka is big city. How was your week?",
+  "Yes, I like draw a little. What kind of thing you draw, Hana?",
+  "I like draw flowers and cat. Marine biology is so cool, Hana! Sea animal very cute.",
+  "No, I don't have cat at home. My mom has a dog. 我想不到怎麼說，但我該走了。 It was nice talking to you all. Thanks, I had a great time. Goodbye!"
  ],
  "result": "認識了 3 個朋友，知道 4 件他們的事（6/6）",
  "transcript": [
@@ -18,51 +20,67 @@
   ],
   [
    "PLAYER",
-   "Hi! Thank you. I am Amy. I am exchange student from Taiwan. Nice to meet you!"
+   "Hi, Sofia! I am Amy. I am exchange student from Taiwan. Nice to meet you all!"
   ],
   [
    "Sofia",
-   "Hi, Amy! Nice to meet you too. Taiwan, that's so cool! Have you tried the rice yet? Kofi's really proud of it."
+   "Hi, Amy! Welcome! Taiwan, that's so cool. Have you tried the rice Kofi made yet?"
   ],
   [
    "PLAYER",
-   "Not yet. I try now! Kofi, this rice is very good. Where are you from?"
+   "Not yet. Kofi, I try now! Where you are from, Sofia?"
   ],
   [
    "Kofi",
-   "Thank you, Amy! I am from Accra, the capital of Ghana. Is this your first time in this country?"
-  ],
-  [
-   "PLAYER",
-   "Yes, first time. Accra sounds nice! What about you, Hana? Where you are from?"
-  ],
-  [
-   "Hana",
-   "Oh, me? I am from Japan. *smiles shyly* What about you, Amy? Do you like Accra... I mean, is Taiwan very different?"
-  ],
-  [
-   "PLAYER",
-   "Taiwan is little different. Very hot and many scooters! Hana, you are from Japan. Which city? 喔對，what is your major?"
-  ],
-  [
-   "Hana",
-   "I am from Osaka, Japan. I study marine biology. *smiles* Do you like the ocean, Amy?"
-  ],
-  [
-   "PLAYER",
-   "Yes, I like ocean! Taiwan is island. Hana, why you choose marine biology? Sofia, what about you? Where you are from?"
-  ],
-  [
-   "Hana",
-   "Um, I like the ocean. It is very big and very interesting. *smiles shyly* Do you like to go to the beach in Taiwan, Amy?"
+   "Ha, Sofia is the one to ask about that! I am more interested in whether you like my rice. Go on, try it, and tell me honestly."
   ],
   [
    "Sofia",
-   "Me? I'm from Milan, in the north of Italy! It's very pretty there. Amy, do you like taking photos?"
+   "I'm from Milan, in the north of Italy! Kofi, don't worry, your rice smells amazing. Amy, what's your favorite snack here so far?"
   ],
   [
    "PLAYER",
-   "Yes, I like photos! Hana, yes, I go beach in Taiwan. It was really nice talking to you all, but I have to go. See you! Thanks, I had a great time!"
+   "Milan is nice! I like the rice, Kofi. Very good! Kofi, where you are from?"
+  ],
+  [
+   "Kofi",
+   "I am from Accra, the capital of Ghana! Sofia, don't worry, Amy likes my rice, so I am happy. Amy, do you cook at home in Taiwan?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I cook a little at home. Accra sounds nice! Hana, what about you? Where you are from?"
+  ],
+  [
+   "Hana",
+   "I... I am from Osaka, Japan. Nice to meet you, Amy."
+  ],
+  [
+   "PLAYER",
+   "Nice to meet you, Hana! Osaka is big city. How was your week?"
+  ],
+  [
+   "Hana",
+   "It was good, thanks! I bought a new sketchbook at the art store. Do you like to draw, Amy?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I like draw a little. What kind of thing you draw, Hana?"
+  ],
+  [
+   "Hana",
+   "Mostly cute animals and little stories. Sometimes I draw sea creatures, because I study marine biology. Do you have a favorite thing to draw, Amy?"
+  ],
+  [
+   "PLAYER",
+   "I like draw flowers and cat. Marine biology is so cool, Hana! Sea animal very cute."
+  ],
+  [
+   "Hana",
+   "Thank you, Amy! I like sea animals a lot. Flowers and cats are lovely too. Do you have a cat at home in Taiwan?"
+  ],
+  [
+   "PLAYER",
+   "No, I don't have cat at home. My mom has a dog. 我想不到怎麼說，但我該走了。 It was nice talking to you all. Thanks, I had a great time. Goodbye!"
   ],
   [
    "Sofia",
@@ -70,7 +88,7 @@
   ],
   [
    "Kofi",
-   "See you! Take some rice with you, there's a lot left!"
+   "See you! Take some food with you, there's a lot left!"
   ],
   [
    "Hana",

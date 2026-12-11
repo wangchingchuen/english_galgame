@@ -3,10 +3,10 @@
  "level": "advanced",
  "date": "2026-12-11",
  "lines": [
-  "Good afternoon, Professor Novak, and thank you for having me. My name is Wei, and I'm an exchange student from Taiwan, where I study at a university in Taipei. Here I'm taking environmental studies courses, including ENV 101, because I'm really interested in sustainability and how it can be applied to cities.",
-  "Certainly. First, cities have lots of concrete, asphalt, and dark surfaces that absorb heat during the day and release it slowly at night, whereas the countryside has soil and plants that stay cooler. Second, cities have fewer trees and less vegetation, so there's less shade and less cooling from evaporation, and on top of that, heat from cars, air conditioners, and factories adds to the warming. This whole effect is called the urban heat island effect.",
-  "I think green roofs and more urban trees would work best in Taipei. Taipei is very dense and summers are hot and humid, so adding trees and plants on rooftops and along streets would provide shade and cool the air through evaporation. It would also improve air quality and help absorb heavy rain, which is useful during typhoon season, and it's relatively affordable compared to redesigning whole neighborhoods.",
-  "One limitation is that green roofs and street trees can be expensive to install and maintain, and in a dense city like Taipei there's often limited space and weight capacity on older buildings. A city could deal with this by offering subsidies or tax incentives to building owners, starting with new buildings and public sites, and requiring green roofs in new construction. It could also choose drought-tolerant plants and use rainwater for irrigation to keep maintenance costs low. Thank you very much, Professor Novak, for the exam. Have a good afternoon!"
+  "Good afternoon, Professor Novak. Thank you for having me. My name is Wei, and I'm an exchange student from Taiwan, from a city called Taichung. Here I'm taking environmental studies courses, including ENV 101, because I'm really interested in sustainability and how it connects to everyday life.",
+  "Certainly. The first reason is the urban heat island effect: cities have lots of concrete, asphalt, and dark rooftops that absorb heat during the day and release it slowly at night. The second reason is that cities have fewer trees and green spaces, so there is less shade and less cooling from evaporation, and on top of that, heat from cars, air conditioners, and buildings adds even more warmth.",
+  "I think the best idea would be expanding urban green spaces, especially planting more trees along streets and creating green roofs. Taichung gets very hot and humid in summer, so shade and evaporative cooling would make a real difference, and trees also improve air quality and give people comfortable places to walk instead of relying on scooters and cars. It's also fairly affordable and can be done gradually, neighborhood by neighborhood.",
+  "One possible problem is cost and upkeep: trees and green roofs need water, regular maintenance, and space, and in a dense city like Taichung that can be hard to manage. To deal with it, the city could choose drought-tolerant native plants, partner with local residents and businesses to share the care, and offer subsidies or tax benefits for green roofs, so the burden isn't only on the government."
  ],
  "result": "期中考 100 分（A）（4/4）",
  "transcript": [
@@ -16,7 +16,7 @@
   ],
   [
    "PLAYER",
-   "Good afternoon, Professor Novak, and thank you for having me. My name is Wei, and I'm an exchange student from Taiwan, where I study at a university in Taipei. Here I'm taking environmental studies courses, including ENV 101, because I'm really interested in sustainability and how it can be applied to cities."
+   "Good afternoon, Professor Novak. Thank you for having me. My name is Wei, and I'm an exchange student from Taiwan, from a city called Taichung. Here I'm taking environmental studies courses, including ENV 101, because I'm really interested in sustainability and how it connects to everyday life."
   ],
   [
    "Professor Novak",
@@ -24,7 +24,7 @@
   ],
   [
    "PLAYER",
-   "Certainly. First, cities have lots of concrete, asphalt, and dark surfaces that absorb heat during the day and release it slowly at night, whereas the countryside has soil and plants that stay cooler. Second, cities have fewer trees and less vegetation, so there's less shade and less cooling from evaporation, and on top of that, heat from cars, air conditioners, and factories adds to the warming. This whole effect is called the urban heat island effect."
+   "Certainly. The first reason is the urban heat island effect: cities have lots of concrete, asphalt, and dark rooftops that absorb heat during the day and release it slowly at night. The second reason is that cities have fewer trees and green spaces, so there is less shade and less cooling from evaporation, and on top of that, heat from cars, air conditioners, and buildings adds even more warmth."
   ],
   [
    "Professor Novak",
@@ -32,15 +32,15 @@
   ],
   [
    "PLAYER",
-   "I think green roofs and more urban trees would work best in Taipei. Taipei is very dense and summers are hot and humid, so adding trees and plants on rooftops and along streets would provide shade and cool the air through evaporation. It would also improve air quality and help absorb heavy rain, which is useful during typhoon season, and it's relatively affordable compared to redesigning whole neighborhoods."
+   "I think the best idea would be expanding urban green spaces, especially planting more trees along streets and creating green roofs. Taichung gets very hot and humid in summer, so shade and evaporative cooling would make a real difference, and trees also improve air quality and give people comfortable places to walk instead of relying on scooters and cars. It's also fairly affordable and can be done gradually, neighborhood by neighborhood."
   ],
   [
    "Professor Novak",
-   "Thank you. For part 4, what is one possible problem or limitation of your idea, and how could a city deal with it?"
+   "Thank you. For part 4, what is one possible problem with your idea, and how could a city deal with it?"
   ],
   [
    "PLAYER",
-   "One limitation is that green roofs and street trees can be expensive to install and maintain, and in a dense city like Taipei there's often limited space and weight capacity on older buildings. A city could deal with this by offering subsidies or tax incentives to building owners, starting with new buildings and public sites, and requiring green roofs in new construction. It could also choose drought-tolerant plants and use rainwater for irrigation to keep maintenance costs low. Thank you very much, Professor Novak, for the exam. Have a good afternoon!"
+   "One possible problem is cost and upkeep: trees and green roofs need water, regular maintenance, and space, and in a dense city like Taichung that can be hard to manage. To deal with it, the city could choose drought-tolerant native plants, partner with local residents and businesses to share the care, and offer subsidies or tax benefits for green roofs, so the burden isn't only on the government."
   ],
   [
    "Professor Novak",

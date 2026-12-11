@@ -18,7 +18,8 @@ def test_screen_shows_only_what_the_player_sees():
 def test_simulate_saves_a_replayable_script(claude, tmp_path, monkeypatch):
     monkeypatch.setattr(simulator, "SCRIPTS", tmp_path)
     moves = iter([{"say": "Hi! Where is the milk?", "done": False},
-                  {"say": "Thanks, bye!", "done": True}])
+                  {"say": "Thanks, bye!", "done": True},
+                  {"say": "", "done": True}])                      # 目標沒完成：提醒一次，還是說做完了 → 停
 
     def handler(kw):
         if who(kw) == "player":
@@ -35,6 +36,7 @@ def test_simulate_saves_a_replayable_script(claude, tmp_path, monkeypatch):
     seen = player[0]["messages"][-1]
     assert seen["role"] == "system" and "milk" in seen["content"] and "HIDDEN" not in seen["content"]
     assert "A2" in str(player[0]["system"])                      # 程度寫在 system 裡
+    assert run.reminded and "not finished" in player[2]["messages"][-2]["content"]
     path = simulator.save_script(run)
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["lines"] == run.lines and path.name == "supermarket_sim_beginner.json"

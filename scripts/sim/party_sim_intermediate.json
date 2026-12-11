@@ -3,12 +3,12 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "Hi, thank you! I'm Amy, I'm an exchange student from Taiwan. Nice to meet you all! Kofi, the rice smells good. Where are you from, Sofia?",
-  "I'm from Taipei, in Taiwan. Oh, I want to try the jollof now! Kofi, what kind of food do you cook often? And Hana, what about you? Where are you from?",
-  "No, I have not been to Osaka, but I want to go. Hana, what kind of food is famous in Osaka? Tell me more!",
-  "Yes, I like seafood! In Taiwan we have many seafood dishes too. Thank you for telling me, Hana. It was really nice talking to you all, but I have to go now. See you!"
+  "Hi, thank you! I'm Amy, I'm an exchange student from Taiwan. Nice to meet you, Sofia, Kofi, and Hana! Kofi, the rice looks good. Where are you from?",
+  "No, I haven't tried jollof before. I want to try it now! Sofia, my favorite snack in Taiwan is bubble tea, but it is a drink. What about you, Hana? How was your week?",
+  "Yes, I like taking photos, Sofia, but I'm not good at it. Hana, I like to draw a little too! That sounds fun. What kind of things do you draw in your sketchbook?",
+  "I like to draw animals and food, but my drawings are not very good. Hana, comics sound really cool! Maybe you can show me your comic one day. It was really nice talking to you all, but I have to go now. See you!"
  ],
- "result": "認識了 3 個朋友，知道 3 件他們的事（6/6）",
+ "result": "認識了 3 個朋友，知道 4 件他們的事（6/6）",
  "transcript": [
   [
    "Sofia",
@@ -16,39 +16,43 @@
   ],
   [
    "PLAYER",
-   "Hi, thank you! I'm Amy, I'm an exchange student from Taiwan. Nice to meet you all! Kofi, the rice smells good. Where are you from, Sofia?"
-  ],
-  [
-   "Kofi",
-   "Thank you, Amy! The rice is my jollof, so it's a little spicy. Oh, and I'm from Accra, the capital of Ghana. Where in Taiwan are you from?"
+   "Hi, thank you! I'm Amy, I'm an exchange student from Taiwan. Nice to meet you, Sofia, Kofi, and Hana! Kofi, the rice looks good. Where are you from?"
   ],
   [
    "Sofia",
-   "I'm from Milan, in the north of Italy! It's a beautiful city. Amy, have you tried the snacks yet? Kofi's jollof is really good!"
-  ],
-  [
-   "PLAYER",
-   "I'm from Taipei, in Taiwan. Oh, I want to try the jollof now! Kofi, what kind of food do you cook often? And Hana, what about you? Where are you from?"
+   "Nice to meet you, Amy! I'm from Milan, in the north of Italy. Taiwan is really far away, right? What's your favorite snack here?"
   ],
   [
    "Kofi",
-   "Ha, thank you, Amy! I cook a lot of jollof, and also some fried plantain. Hana, I'm curious too, where are you from?"
-  ],
-  [
-   "Hana",
-   "I'm from Osaka, in Japan. Taipei is nice too, right? Have you been to Osaka before?"
+   "Thanks, Amy! I'm from Accra, the capital of Ghana. That rice is my jollof, so you have good taste. Have you tried it before?"
   ],
   [
    "PLAYER",
-   "No, I have not been to Osaka, but I want to go. Hana, what kind of food is famous in Osaka? Tell me more!"
+   "No, I haven't tried jollof before. I want to try it now! Sofia, my favorite snack in Taiwan is bubble tea, but it is a drink. What about you, Hana? How was your week?"
+  ],
+  [
+   "Sofia",
+   "Ha, Amy, bubble tea is so good! My week was busy, but good. I joined the university photography club. Do you like taking photos, Amy?"
   ],
   [
    "Hana",
-   "Osaka is famous for takoyaki. They are little balls with octopus inside. Do you like seafood, Amy?"
+   "Um, my week was good. I bought a new sketchbook at the art store. Do you like to draw, Amy?"
   ],
   [
    "PLAYER",
-   "Yes, I like seafood! In Taiwan we have many seafood dishes too. Thank you for telling me, Hana. It was really nice talking to you all, but I have to go now. See you!"
+   "Yes, I like taking photos, Sofia, but I'm not good at it. Hana, I like to draw a little too! That sounds fun. What kind of things do you draw in your sketchbook?"
+  ],
+  [
+   "Sofia",
+   "Oh, Amy, that's nice! I'm a bit of a photo lover too, so we can take pictures together sometime. Hana, I'm curious about your sketches too!"
+  ],
+  [
+   "Hana",
+   "Um, I draw comics, mostly. Little stories, you know? Amy, what do you like to draw?"
+  ],
+  [
+   "PLAYER",
+   "I like to draw animals and food, but my drawings are not very good. Hana, comics sound really cool! Maybe you can show me your comic one day. It was really nice talking to you all, but I have to go now. See you!"
   ],
   [
    "Sofia",
@@ -56,7 +60,7 @@
   ],
   [
    "Kofi",
-   "See you! Take some rice with you, there's a lot left!"
+   "See you! Take some food with you, there's a lot left!"
   ],
   [
    "Hana",

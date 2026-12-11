@@ -3,11 +3,12 @@
  "level": "advanced",
  "date": "2026-12-11",
  "lines": [
-  "Hi, Officer Reyes. I'm afraid I lost my wallet, and I'd like to file a report. It's a brown leather wallet.",
-  "I think I last had it in the study area on the third floor of the library. I was using it around 9 o'clock last night.",
-  "There's about forty-five dollars in cash and my student ID card inside.",
-  "Sure, my phone number is 555-0142. That's five-five-five, zero-one-four-two.",
-  "Yes, that's all correct. Thank you so much for your help, Officer Reyes. Please call me if anyone turns it in. Goodbye!"
+  "Hi, Officer Reyes. I'm afraid I lost my wallet. I noticed it was missing this morning when I went to buy breakfast, and I'd like to file a report. It's a brown leather wallet.",
+  "I think I left it in the study area on the third floor of the library. That's the last place I remember using it, so I probably lost it there.",
+  "It was last night at around nine o'clock. That's the last time I remember using it before I left the library.",
+  "There was about forty-five dollars in cash and my student ID card. That's everything that was inside.",
+  "Sure, my phone number is five-five-five, zero-one-four-two. Thank you so much for your help, Officer Reyes. I really hope someone turns it in.",
+  "Yes, everything is correct. Thank you so much for your help, Officer Reyes. Goodbye!"
  ],
  "result": "報案單寫對 5/5 欄（5/5）",
  "transcript": [
@@ -17,43 +18,51 @@
   ],
   [
    "PLAYER",
-   "Hi, Officer Reyes. I'm afraid I lost my wallet, and I'd like to file a report. It's a brown leather wallet."
+   "Hi, Officer Reyes. I'm afraid I lost my wallet. I noticed it was missing this morning when I went to buy breakfast, and I'd like to file a report. It's a brown leather wallet."
   ],
   [
    "Officer Reyes",
-   "Thank you. I wrote down a brown leather wallet. Where did you last have your wallet?"
+   "Thank you. A brown leather wallet, got it. Where were you when you noticed it was missing?"
   ],
   [
    "PLAYER",
-   "I think I last had it in the study area on the third floor of the library. I was using it around 9 o'clock last night."
+   "I think I left it in the study area on the third floor of the library. That's the last place I remember using it, so I probably lost it there."
   ],
   [
    "Officer Reyes",
-   "Thank you. I wrote the library third floor study area, around 9 pm last night. What was inside the wallet? For example, cards or money."
+   "Thank you. The study area on the third floor of the library. Do you know about what time you were there?"
   ],
   [
    "PLAYER",
-   "There's about forty-five dollars in cash and my student ID card inside."
+   "It was last night at around nine o'clock. That's the last time I remember using it before I left the library."
   ],
   [
    "Officer Reyes",
-   "So that's about 45 dollars in cash and your student ID card. Last question: what is your phone number?"
+   "Around 9 pm last night, I have that. Now, what was inside the wallet? Please tell me about any cards, IDs, or money."
   ],
   [
    "PLAYER",
-   "Sure, my phone number is 555-0142. That's five-five-five, zero-one-four-two."
+   "There was about forty-five dollars in cash and my student ID card. That's everything that was inside."
   ],
   [
    "Officer Reyes",
-   "Let me read it back. Brown leather wallet, last seen in the third floor study area of the library, around 9 pm last night. Inside, about 45 dollars in cash and your student ID card. Your phone is 555-0142. Is that correct?"
+   "Thank you. About 45 dollars in cash and your student ID card. Last question: what is your phone number?"
   ],
   [
    "PLAYER",
-   "Yes, that's all correct. Thank you so much for your help, Officer Reyes. Please call me if anyone turns it in. Goodbye!"
+   "Sure, my phone number is five-five-five, zero-one-four-two. Thank you so much for your help, Officer Reyes. I really hope someone turns it in."
   ],
   [
    "Officer Reyes",
-   "Your report is filed. Your case number is LP-2142. I will call you at 555-0142 if someone turns in the wallet. I cannot promise we will find it, but we will do our best. Goodbye, and take care!"
+   "Let me check the report. Brown leather wallet, last seen in the third-floor study area of the library around 9 pm last night, with about 45 dollars in cash and your student ID card. Your phone number is 5-5-5, 0-1-4-2. Is that all correct?"
+  ],
+  [
+   "PLAYER",
+   "Yes, everything is correct. Thank you so much for your help, Officer Reyes. Goodbye!"
+  ],
+  [
+   "Officer Reyes",
+   "Your report is filed. Your case number is LP-2142. If someone turns in the wallet, we will call you at 555-0142. I can't promise we will find it, but I hope you get it back soon. Goodbye, and take care!"
   ]
  ]
 }

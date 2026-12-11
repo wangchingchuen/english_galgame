@@ -3,8 +3,9 @@
  "level": "advanced",
  "date": "2026-12-11",
  "lines": [
-  "Hi! I dropped my Pixel 7 down the stairs yesterday, and the screen is cracked. The bottom half doesn't respond to touch at all.",
-  "I'd better go with the express option, since I need the phone working by tomorrow morning for a bank verification code. Also, one important thing: I have a whole semester's worth of photos on it that aren't backed up, so I really need to keep all of them. Can you guarantee the repair won't erase anything?"
+  "Hi! I dropped my Pixel 7 down the stairs yesterday, and now the screen is cracked. The bottom half doesn't respond to touch at all.",
+  "Before I decide, one important thing: I have a whole semester of photos on it that I haven't backed up, so I really need to keep them. Will the repair erase anything on my phone?",
+  "Thanks for being honest about that. I need my phone tomorrow morning for a bank verification code, so I'll take the express option for one twenty-nine, please. I'll try to back up my photos before I hand it over, but the screen is cracked, so it might be tricky."
  ],
  "result": "送修 快速維修 $129（3/3）",
  "transcript": [
@@ -14,15 +15,23 @@
   ],
   [
    "PLAYER",
-   "Hi! I dropped my Pixel 7 down the stairs yesterday, and the screen is cracked. The bottom half doesn't respond to touch at all."
+   "Hi! I dropped my Pixel 7 down the stairs yesterday, and now the screen is cracked. The bottom half doesn't respond to touch at all."
   ],
   [
    "Alex",
-   "Oh no, sorry to hear that! I checked your Pixel 7. The screen glass is cracked, and the touch part is damaged, so it needs a new screen. We have two options: standard is eighty-nine dollars and ready in two days, or express is one hundred twenty-nine dollars and ready today by five p.m. Which one do you prefer?"
+   "Oh no, stairs are rough on phones! I checked it. The screen is cracked and the touch part is damaged, so it needs a new screen. You have two choices: standard for eighty-nine dollars, ready in two days, or express for one hundred twenty-nine dollars, ready today by five p.m. Which one do you want?"
   ],
   [
    "PLAYER",
-   "I'd better go with the express option, since I need the phone working by tomorrow morning for a bank verification code. Also, one important thing: I have a whole semester's worth of photos on it that aren't backed up, so I really need to keep all of them. Can you guarantee the repair won't erase anything?"
+   "Before I decide, one important thing: I have a whole semester of photos on it that I haven't backed up, so I really need to keep them. Will the repair erase anything on my phone?"
+  ],
+  [
+   "Alex",
+   "Good question, and I'm glad you asked before the repair. A screen replacement usually does not erase your photos, because the storage is separate from the screen. But I can't promise it, so please back up your photos first if you can. Do you want the standard one or the express one?"
+  ],
+  [
+   "PLAYER",
+   "Thanks for being honest about that. I need my phone tomorrow morning for a bank verification code, so I'll take the express option for one twenty-nine, please. I'll try to back up my photos before I hand it over, but the screen is cracked, so it might be tricky."
   ],
   [
    "Alex",

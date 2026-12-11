@@ -3,12 +3,12 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "Good afternoon, Professor Novak. My name is Wei, and I am from Taiwan. I am an exchange student here, and I am studying environmental science because I want to learn how to protect nature.",
-  "Yes, Professor. The first reason is that cities have many buildings, roads, and concrete. These things take in the heat from the sun and keep it. The second reason is that cities have fewer trees and plants, so there is less shade and less cooling from water.",
-  "I think green roofs and more trees would work best in my hometown. My hometown is very hot and has many buildings, so plants on roofs and along the streets can give shade and cool the air. Also, it can make the city look nicer and help people feel better.",
-  "One problem is that green roofs and trees can be expensive, and they need care, like water and cutting the plants. To manage this, the city can start with a few big buildings and public streets first, and ask local people or companies to help pay and take care of them."
+  "Good afternoon, Professor Novak. My name is Wei, and I am from Taiwan. I am an exchange student here, and I am studying environmental science this semester.",
+  "Yes, I can. The first reason is that cities have many buildings, roads, and concrete, and they take in heat from the sun and keep it. The second reason is that there are fewer trees and plants in cities, so there is less shade and less cooling.",
+  "I think planting more trees and making green spaces would work best in my hometown. Trees give shade and they also cool the air, so people can feel more comfortable. Also, green parks can make the city look nicer and help people relax.",
+  "One possible problem is that trees need a lot of water and care. In my hometown, the summer is very hot and sometimes there is not enough rain, so the trees may die if nobody takes care of them. Also, there may not be much space in the city for many new trees."
  ],
- "result": "期中考 100 分（A）（4/4）",
+ "result": "期中考 95 分（A）（4/4）",
  "transcript": [
   [
    "Professor Novak",
@@ -16,7 +16,7 @@
   ],
   [
    "PLAYER",
-   "Good afternoon, Professor Novak. My name is Wei, and I am from Taiwan. I am an exchange student here, and I am studying environmental science because I want to learn how to protect nature."
+   "Good afternoon, Professor Novak. My name is Wei, and I am from Taiwan. I am an exchange student here, and I am studying environmental science this semester."
   ],
   [
    "Professor Novak",
@@ -24,7 +24,7 @@
   ],
   [
    "PLAYER",
-   "Yes, Professor. The first reason is that cities have many buildings, roads, and concrete. These things take in the heat from the sun and keep it. The second reason is that cities have fewer trees and plants, so there is less shade and less cooling from water."
+   "Yes, I can. The first reason is that cities have many buildings, roads, and concrete, and they take in heat from the sun and keep it. The second reason is that there are fewer trees and plants in cities, so there is less shade and less cooling."
   ],
   [
    "Professor Novak",
@@ -32,15 +32,15 @@
   ],
   [
    "PLAYER",
-   "I think green roofs and more trees would work best in my hometown. My hometown is very hot and has many buildings, so plants on roofs and along the streets can give shade and cool the air. Also, it can make the city look nicer and help people feel better."
+   "I think planting more trees and making green spaces would work best in my hometown. Trees give shade and they also cool the air, so people can feel more comfortable. Also, green parks can make the city look nicer and help people relax."
   ],
   [
    "Professor Novak",
-   "Thank you. Now, part 4. What is one problem or cost of your idea, and how could it be managed?"
+   "Thank you. For my last question, what is one possible problem with planting more trees in your hometown?"
   ],
   [
    "PLAYER",
-   "One problem is that green roofs and trees can be expensive, and they need care, like water and cutting the plants. To manage this, the city can start with a few big buildings and public streets first, and ask local people or companies to help pay and take care of them."
+   "One possible problem is that trees need a lot of water and care. In my hometown, the summer is very hot and sometimes there is not enough rain, so the trees may die if nobody takes care of them. Also, there may not be much space in the city for many new trees."
   ],
   [
    "Professor Novak",

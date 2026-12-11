@@ -64,6 +64,20 @@ def amount(text: str) -> int | None:
     return int(m.group(2)) if m else None
 
 
+# 已經說過金額之後，句子裡要有這些字才算「改金額」（模擬玩家實測：講還款計畫時說「two installments of
+# twenty dollars」「$15 on the first Monday」，被當成新的借款金額）
+CHANGE = re.compile(r"\b(borrow|lend|loan|need|instead|how about|make it|change|only)\b", re.I)
+
+
+def new_amount(text: str, have: int) -> int | None:
+    if not have:
+        return amount(text)
+    for s in re.split(r"(?<=[.?!])\s+", text):
+        if CHANGE.search(s) and (n := amount(s)) is not None:
+            return n
+    return None
+
+
 @dataclass
 class LoanContext(SceneContext):
     money: float = 0.0
@@ -137,7 +151,7 @@ class Loan(SceneDef):
             ctx.asked = True
         if (m := REASON.search(text)) and not ctx.reason:
             ctx.reason = m.group(0)
-        n = amount(text)
+        n = new_amount(text, ctx.amount)
         if ctx.terms_told and not ctx.approved and YES.search(text) and not NO.search(text) and n in (None, ctx.amount):
             ctx.approved, ctx.script = True, "approve"
             return

@@ -3,10 +3,10 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "Good afternoon, Professor Novak. Thank you for the exam. This semester, I learned most about plastic pollution, because I did not know how much plastic goes into the ocean. Now I try to bring my own bag and bottle every day.",
-  "Okay. An urban heat island is a city area that is much hotter than the countryside around it. One cause is that cities have a lot of concrete and buildings, and they keep heat, but they have fewer trees. One problem is that people use more air conditioning, so they use more electricity, and hot weather can also make people sick.",
-  "I will compare green roofs and cool roofs. Green roofs have plants, so they give shade, clean the air, and cool the building, but they cost more and need care. Cool roofs are white or light, so they reflect sunlight and are cheaper and easier to install. For a big city, I think cool roofs are better, because many buildings can use them quickly with a low cost.",
-  "No, I think cool roofs do not work well in every climate. In a cold place, a light roof reflects sunlight in winter too, so the building may need more heating. So a limit of my choice is that it is best for hot cities, and a cold city may need another solution, like green roofs or a mix. Thank you very much, Professor Novak. Goodbye!"
+  "Good afternoon, Professor Novak. I enjoyed learning about plastic waste the most, because I did not know how much plastic goes into the ocean. After this class, I try to bring my own bottle and bag every day.",
+  "Cities need to change their energy because fossil fuels like coal and oil make air pollution and climate change. Also, they will not last forever. Two ways are solar power and wind power, because they are clean and they can give energy again and again.",
+  "I will compare public transportation and electric cars. I think public transportation is better for a big city, because one bus or train can carry many people, so there are fewer cars on the road. Electric cars are clean, but they still make traffic jams and need a lot of parking space.",
+  "One problem is that it costs a lot of money to build new subways or bus lines, and it can take many years. Also, if the service is not on time or not close to people's homes, they will not use it and still drive their cars. Thank you very much, Professor Novak. Goodbye."
  ],
  "result": "期末考 100 分（A）（4/4）",
  "transcript": [
@@ -16,15 +16,15 @@
   ],
   [
    "PLAYER",
-   "Good afternoon, Professor Novak. Thank you for the exam. This semester, I learned most about plastic pollution, because I did not know how much plastic goes into the ocean. Now I try to bring my own bag and bottle every day."
+   "Good afternoon, Professor Novak. I enjoyed learning about plastic waste the most, because I did not know how much plastic goes into the ocean. After this class, I try to bring my own bottle and bag every day."
   ],
   [
    "Professor Novak",
-   "Thank you. Now, part 2. Imagine a friend has never heard of an urban heat island. Explain what it is, one cause, and one problem it creates."
+   "Thank you. Now, part 2. Why do cities need to change where their energy comes from, and what are two ways to do it?"
   ],
   [
    "PLAYER",
-   "Okay. An urban heat island is a city area that is much hotter than the countryside around it. One cause is that cities have a lot of concrete and buildings, and they keep heat, but they have fewer trees. One problem is that people use more air conditioning, so they use more electricity, and hot weather can also make people sick."
+   "Cities need to change their energy because fossil fuels like coal and oil make air pollution and climate change. Also, they will not last forever. Two ways are solar power and wind power, because they are clean and they can give energy again and again."
   ],
   [
    "Professor Novak",
@@ -32,15 +32,15 @@
   ],
   [
    "PLAYER",
-   "I will compare green roofs and cool roofs. Green roofs have plants, so they give shade, clean the air, and cool the building, but they cost more and need care. Cool roofs are white or light, so they reflect sunlight and are cheaper and easier to install. For a big city, I think cool roofs are better, because many buildings can use them quickly with a low cost."
+   "I will compare public transportation and electric cars. I think public transportation is better for a big city, because one bus or train can carry many people, so there are fewer cars on the road. Electric cars are clean, but they still make traffic jams and need a lot of parking space."
   ],
   [
    "Professor Novak",
-   "Thank you. Now, part 4. Cool roofs are cheaper, but do they work well in every climate? What might be a limit of your choice?"
+   "Thank you. For part 4, what is one problem a city might have when it builds more public transportation?"
   ],
   [
    "PLAYER",
-   "No, I think cool roofs do not work well in every climate. In a cold place, a light roof reflects sunlight in winter too, so the building may need more heating. So a limit of my choice is that it is best for hot cities, and a cold city may need another solution, like green roofs or a mix. Thank you very much, Professor Novak. Goodbye!"
+   "One problem is that it costs a lot of money to build new subways or bus lines, and it can take many years. Also, if the service is not on time or not close to people's homes, they will not use it and still drive their cars. Thank you very much, Professor Novak. Goodbye."
   ],
   [
    "Professor Novak",

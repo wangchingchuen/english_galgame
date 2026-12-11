@@ -3,10 +3,10 @@
  "level": "advanced",
  "date": "2026-12-11",
  "lines": [
-  "Hi Morgan, I'm calling from Maple Hall, room 315. The ceiling in my bathroom is leaking, and I need someone to come take a look as soon as possible.",
-  "It's quite a lot of water, actually. It's running continuously, and there's already standing water on the bathroom floor.",
-  "Yes, my textbooks on the desk got wet. Also, the water is dripping close to a power strip under my desk, so I'm worried about it being dangerous.",
-  "Yes, that's all correct. Thanks for the safety advice too, I'll switch off the power strip at the wall and stay away from the water. Could someone come as soon as possible?"
+  "Hi Morgan, I'm calling from Maple Hall, room 315. The ceiling in my bathroom is leaking and I need someone to come take a look as soon as possible.",
+  "It's quite a lot, actually. The water is running continuously, and the bathroom floor is already flooded. It's also dripping close to a power strip under my desk, which worries me.",
+  "Okay, I won't touch anything. Yes, my textbooks on the desk got wet, so that's the only damage so far.",
+  "Yes, that's all correct. Thank you, Morgan. Please send someone as soon as you can, and I'll stay away from the water and the power strip until they arrive. Thanks again, goodbye!"
  ],
  "result": "維修單寫對 5/5 欄（6/6）",
  "transcript": [
@@ -16,31 +16,31 @@
   ],
   [
    "PLAYER",
-   "Hi Morgan, I'm calling from Maple Hall, room 315. The ceiling in my bathroom is leaking, and I need someone to come take a look as soon as possible."
+   "Hi Morgan, I'm calling from Maple Hall, room 315. The ceiling in my bathroom is leaking and I need someone to come take a look as soon as possible."
   ],
   [
    "Morgan",
-   "Thank you, room three-one-five, Maple Hall. Is the water dripping slowly, or is there a lot of water coming down?"
+   "Thank you. Room three-one-five, Maple Hall, and the bathroom ceiling is leaking. Is it a small drip, or is a lot of water coming down?"
   ],
   [
    "PLAYER",
-   "It's quite a lot of water, actually. It's running continuously, and there's already standing water on the bathroom floor."
+   "It's quite a lot, actually. The water is running continuously, and the bathroom floor is already flooded. It's also dripping close to a power strip under my desk, which worries me."
   ],
   [
    "Morgan",
-   "Oh no, that sounds serious. Thank you for telling me. Is anything damaged, like your belongings, or is there any electrical equipment near the water?"
+   "That sounds serious. Please stay away from the water, and do not touch the power strip or any plugs. Is anything else in the room wet or damaged, like your bed, books, or computer?"
   ],
   [
    "PLAYER",
-   "Yes, my textbooks on the desk got wet. Also, the water is dripping close to a power strip under my desk, so I'm worried about it being dangerous."
+   "Okay, I won't touch anything. Yes, my textbooks on the desk got wet, so that's the only damage so far."
   ],
   [
    "Morgan",
-   "That is dangerous, so please do not touch the power strip or the water. If you can, turn off the power strip at the wall. Stay out of the wet area.\n\n[thinking] Let me check: Maple Hall, Room 315, a leak in the bathroom ceiling, a lot of water on the floor, and wet textbooks. Is that correct?"
+   "Thank you. I have Maple Hall, room three-one-five, a leaking bathroom ceiling, a lot of water on the floor, and wet textbooks. Is that correct? Please stay away from the water and the power strip while you wait."
   ],
   [
    "PLAYER",
-   "Yes, that's all correct. Thanks for the safety advice too, I'll switch off the power strip at the wall and stay away from the water. Could someone come as soon as possible?"
+   "Yes, that's all correct. Thank you, Morgan. Please send someone as soon as you can, and I'll stay away from the water and the power strip until they arrive. Thanks again, goodbye!"
   ],
   [
    "Morgan",

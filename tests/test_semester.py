@@ -46,8 +46,8 @@ def test_schedule_can_be_turned_off(tmp_path, monkeypatch):
 # ---------- 結局 ----------
 def test_last_day_ends_the_semester(tmp_path):
     p = fresh(tmp_path, day=calendar.SEMESTER_DAYS, grades={"ENV 101": [90]}, exams={"ENV 101": 85},
-              finals={"ENV 101": 88}, english={"fluency": 15, "politeness": 16, "accuracy": 13},
-              relationships={"Hana": 12, "Kofi": 8}, romance={"partner": "Hana", "day": 60}, money=300)
+              finals={"ENV 101": 88}, english={"fluency": 150, "politeness": 160, "accuracy": 130},
+              relationships={"Hana": 24, "Kofi": 21}, romance={"partner": "Hana", "day": 60}, money=300)
     p.end_day(chance=0)
     e = p.data["ending"]
     assert p.data["day"] == calendar.SEMESTER_DAYS and e["id"] == "perfect" and e["writer"] == "Hana"
@@ -64,12 +64,12 @@ def test_last_day_ends_the_semester(tmp_path):
     ({"romance": {"partner": "Kofi"}, "finals": {"ENV 101": 0}}, "romance"),
     ({"finals": {"ENV 101": 0}, "exams": {"ENV 101": 0}, "relationships": {"Sofia": 5, "Kofi": 5}}, "struggle"),
     ({"grades": {"ENV 101": [95]}, "exams": {"ENV 101": 90}, "finals": {"ENV 101": 92},
-      "english": {"fluency": 8, "politeness": 6, "accuracy": 2}}, "scholar"),
+      "english": {"fluency": 80, "politeness": 60, "accuracy": 20}}, "scholar"),
     ({"grades": {"ENV 101": [70]}, "exams": {"ENV 101": 70}, "finals": {"ENV 101": 70},
-      "relationships": {"Sofia": 8, "Hana": 9, "Kofi": 7}}, "popular"),
+      "relationships": {"Sofia": 20, "Hana": 25, "Kofi": 19}}, "popular"),
     ({"grades": {"ENV 101": [70]}, "exams": {"ENV 101": 70}, "finals": {"ENV 101": 70}, "money": 520}, "saver"),
     ({"grades": {"ENV 101": [70]}, "exams": {"ENV 101": 70}, "finals": {"ENV 101": 70}, "money": 150,
-      "relationships": {"Sofia": 3, "Hana": 4}}, "ordinary"),   # 兩週學期的門檻在 10 週不夠
+      "relationships": {"Sofia": 8, "Hana": 9}}, "ordinary"),   # 舊的門檻（8）在每週上限 3 之後不夠
     ({"grades": {"ENV 101": [70]}, "exams": {"ENV 101": 70}, "finals": {"ENV 101": 70}, "money": 20}, "ordinary"),
 ])
 def test_ending_choice(tmp_path, data, expect):

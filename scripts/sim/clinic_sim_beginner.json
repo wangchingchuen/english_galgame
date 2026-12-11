@@ -5,7 +5,8 @@
  "lines": [
   "Hello, doctor. I have fever and headache. I also cough.",
   "It start yesterday night. My temperature is 38.6.",
-  "Yes, I am allergic to ibuprofen. I eat it, I get rash."
+  "Yes, I am allergic to ibuprofen. I eat it, I get rash.",
+  "Thank you, doctor. Can I get medicine for fever and headache? It must be safe for me."
  ],
  "result": "拿到對的藥（說清楚 6/6 項）（6/6）",
  "transcript": [
@@ -19,7 +20,7 @@
   ],
   [
    "Dr. Patel",
-   "Thank you for telling me. I am sorry you feel unwell. When did the fever and headache start?"
+   "Thank you for telling me. I am sorry you feel unwell. When did these symptoms start, today or a few days ago?"
   ],
   [
    "PLAYER",
@@ -27,7 +28,7 @@
   ],
   [
    "Dr. Patel",
-   "Thank you. A temperature of 38.6 means you have a fever. Do you have any allergies to medicine?"
+   "Thank you. Yesterday night is a good start time to know. Do you have any allergies to medicine?"
   ],
   [
    "PLAYER",
@@ -35,7 +36,15 @@
   ],
   [
    "Dr. Patel",
-   "Your examination shows a temperature of 38.6, a red throat, and clear lungs. This looks like the flu, which is a virus, so I have prescribed acetaminophen for your fever and headache. Take 2 tablets every 6 hours when you need them, and no more than 8 tablets in one day. Because you are allergic to ibuprofen, do not take it. Rest and drink plenty of water. Goodbye, and I hope you feel better soon!"
+   "Thank you. I checked you now. You have a temperature of 38.6, and your throat is a little red. Your lungs sound clear. I think this is the flu, an infection from a virus. Your rash from ibuprofen is important, so I will not give you that medicine."
+  ],
+  [
+   "PLAYER",
+   "Thank you, doctor. Can I get medicine for fever and headache? It must be safe for me."
+  ],
+  [
+   "Dr. Patel",
+   "Yes, I have a safe choice for you. I am giving you acetaminophen, which helps with fever and headache. Take 2 tablets every 6 hours when you need them, and no more than 8 tablets in one day. Drink plenty of water and rest. Please come back if you feel worse. Goodbye, and take care!"
   ]
  ]
 }

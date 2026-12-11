@@ -3,10 +3,11 @@
  "level": "advanced",
  "date": "2026-12-11",
  "lines": [
-  "Hi, thanks! I'm trying to pick up a few things on a budget, so I'd love some help. Could you tell me where I can find milk and eggs first?",
-  "Yes, please, that sounds great. So that's $8.28 so far. Next, could you tell me where the bread and the apples are, and how much they cost?",
-  "Perfect, please add one loaf of bread and three apples. That brings me to $14.44, and I still need scallions and dish soap, so could you tell me where those are and what they cost?",
-  "Great, thanks for the tip about green onions! Please add one bunch of those and one bottle of dish soap. That should come to $19.02, which is within my $25 budget. Could you ring me up?"
+  "Hi, thanks! I'm trying to stick to a budget today, so I'd like to find a few things. Could you point me to the milk and the eggs first?",
+  "Perfect, I'll take one gallon of the 2% milk and a dozen eggs, so that's $8.28 so far. Could you tell me where I can find bread and fresh scallions, and roughly how much they cost?",
+  "Thanks! I'll take one loaf of bread and one bunch of green onions, which brings my total to $13.06. I also need three apples and some dish soap. Where can I find those, and how much are they?",
+  "Great, I'll take three apples at $0.89 each, which is $2.67, and one bottle of dish soap at $3.29. That brings my total to $19.02, which is under my $25 budget, so could I check out now?",
+  "Yes, I'm ready to check out. Everything on my list is in the basket and the total is $19.02, so I'll pay with my $25 and get $5.98 back in change. Thanks so much for your help, Maya, have a great day!"
  ],
  "result": "買到 6/6 樣，剩下 $5.98（6/6）",
  "transcript": [
@@ -16,35 +17,43 @@
   ],
   [
    "PLAYER",
-   "Hi, thanks! I'm trying to pick up a few things on a budget, so I'd love some help. Could you tell me where I can find milk and eggs first?"
+   "Hi, thanks! I'm trying to stick to a budget today, so I'd like to find a few things. Could you point me to the milk and the eggs first?"
   ],
   [
    "Maya",
-   "Both are in Aisle 5, the dairy aisle. We have 2% milk for $4.29 a gallon, and eggs for $3.99 a dozen. Want me to add them to your basket?"
+   "Sure! Both are in Aisle 5, the dairy section. We have 2% milk for $4.29 a gallon, and eggs for $3.99 a dozen."
   ],
   [
    "PLAYER",
-   "Yes, please, that sounds great. So that's $8.28 so far. Next, could you tell me where the bread and the apples are, and how much they cost?"
+   "Perfect, I'll take one gallon of the 2% milk and a dozen eggs, so that's $8.28 so far. Could you tell me where I can find bread and fresh scallions, and roughly how much they cost?"
   ],
   [
    "Maya",
-   "Milk and eggs are in your basket now. Bread is in Aisle 2, the bakery, at $3.49 a loaf. Apples are in Aisle 1, the produce section, at $0.89 each."
+   "Got it, the milk and eggs are in your basket. Bread is in Aisle 2, the bakery, for $3.49 a loaf. Scallions are called green onions here, in Aisle 1 produce, for $1.29 a bunch."
   ],
   [
    "PLAYER",
-   "Perfect, please add one loaf of bread and three apples. That brings me to $14.44, and I still need scallions and dish soap, so could you tell me where those are and what they cost?"
+   "Thanks! I'll take one loaf of bread and one bunch of green onions, which brings my total to $13.06. I also need three apples and some dish soap. Where can I find those, and how much are they?"
   ],
   [
    "Maya",
-   "Bread and three apples are in your basket, and your total is $14.44. Scallions are called green onions here. They're in Aisle 1, the produce section, at $1.29 a bunch. Dish soap is in Aisle 7, the household aisle, at $3.29 a bottle."
+   "Your bread and green onions are in the basket, so you're at $13.06 now. Apples are in Aisle 1, produce, at $0.89 each. Dish soap is in Aisle 7, household, for $3.29 a bottle."
   ],
   [
    "PLAYER",
-   "Great, thanks for the tip about green onions! Please add one bunch of those and one bottle of dish soap. That should come to $19.02, which is within my $25 budget. Could you ring me up?"
+   "Great, I'll take three apples at $0.89 each, which is $2.67, and one bottle of dish soap at $3.29. That brings my total to $19.02, which is under my $25 budget, so could I check out now?"
   ],
   [
    "Maya",
-   "All set, you paid $19.02 and have $5.98 left. Thanks for shopping at Maple Corner Market, and have a great day!"
+   "Your basket is all set, and the total is $19.02. Ready to check out?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I'm ready to check out. Everything on my list is in the basket and the total is $19.02, so I'll pay with my $25 and get $5.98 back in change. Thanks so much for your help, Maya, have a great day!"
+  ],
+  [
+   "Maya",
+   "All paid, thanks! You have $5.98 left from your $25. Have a great day, and enjoy your groceries!"
   ]
  ]
 }

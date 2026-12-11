@@ -3,13 +3,13 @@
  "level": "beginner",
  "date": "2026-12-11",
  "lines": [
-  "Hi, Sofia! Yes, I come. Thank you for ice cream. Let's walk! Did you take photos with your camera?",
-  "Yes, I like photos, but I use phone. Yes, please show me your old camera! Sofia, how was your hike last Sunday?",
-  "Oh, sorry, I forget! Bubble tea, yes! I am from Taichung, so I know good shop. I love bubble tea. Do you want try with me?",
-  "I always order milk tea with pearl. Not too sweet! Sofia, what is your dream for the future?",
-  "Wow, that sounds amazing! You are really kind person. My dream is, I want open small bubble tea shop in Taichung. Maybe I can come to your library one day!",
-  "Yes, I make you first cup! Sofia, would you like to do this again next weekend? We can go bubble tea together.",
-  "Yes, next Saturday is good for me! Thank you for today, Sofia. I had a great time. See you!"
+  "Hi, Sofia! Thank you for ice cream. Yes, let's walk. The lake is so pretty today!",
+  "Yes, I am from Taichung. It is more hot there, and very humid. Sofia, you like hiking here on Sunday, right? How was your hike last Sunday?",
+  "Oh, sorry! Yes, very humid. I love bubble tea! Sofia, you like film photography, right? Did you take any photos with your camera today?",
+  "Yes, of course! Thank you. Sofia, what is your dream for the future? Maybe you want to be a photographer?",
+  "Wow, that sounds amazing! A big library is a good dream. My dream is to be a teacher. Sometimes I miss home, but I like spending time with you.",
+  "I miss my family and Taichung food. Night market is my favorite! Sofia, would you like to do this again next weekend?",
+  "Yes, it is OK! Thank you for today, Sofia. I had a great time. See you next weekend!"
  ],
  "result": "和 Sofia 的好感 4 → 6（今天 6/6 ❤）（8/8）",
  "transcript": [
@@ -19,55 +19,55 @@
   ],
   [
    "PLAYER",
-   "Hi, Sofia! Yes, I come. Thank you for ice cream. Let's walk! Did you take photos with your camera?"
+   "Hi, Sofia! Thank you for ice cream. Yes, let's walk. The lake is so pretty today!"
   ],
   [
    "Sofia",
-   "Yes, I took some photos! The light on the water is so pretty today. Do you like taking photos too, Amy? Or should I show you my old camera later?"
+   "It really is pretty! Look at all those people swimming. Amy, you're from Taichung, right? Is it this warm and sunny there too, or is it different?"
   ],
   [
    "PLAYER",
-   "Yes, I like photos, but I use phone. Yes, please show me your old camera! Sofia, how was your hike last Sunday?"
+   "Yes, I am from Taichung. It is more hot there, and very humid. Sofia, you like hiking here on Sunday, right? How was your hike last Sunday?"
   ],
   [
    "Sofia",
-   "Oh, I didn't go hiking last Sunday, Amy! I'm going this Sunday, at Silver Lake. Have you tried bubble tea here yet? I'm looking for a good place."
+   "Oh, you remember! But I haven't gone yet. My hike is this Sunday. Amy, is it very humid in Taichung? Maybe you should try bubble tea here to cool down!"
   ],
   [
    "PLAYER",
-   "Oh, sorry, I forget! Bubble tea, yes! I am from Taichung, so I know good shop. I love bubble tea. Do you want try with me?"
+   "Oh, sorry! Yes, very humid. I love bubble tea! Sofia, you like film photography, right? Did you take any photos with your camera today?"
   ],
   [
    "Sofia",
-   "Oh, it's okay, Amy! Yes, I'd love to try bubble tea with you! You can show me the good shop from Taichung style. Which flavor do you always order?"
+   "Yes, I always carry my old camera! I haven't taken any photos today, but I want to take one of the lake. Amy, can I take your picture with the ice cream?"
   ],
   [
    "PLAYER",
-   "I always order milk tea with pearl. Not too sweet! Sofia, what is your dream for the future?"
+   "Yes, of course! Thank you. Sofia, what is your dream for the future? Maybe you want to be a photographer?"
   ],
   [
    "Sofia",
-   "Milk tea with pearls, not too sweet. Good choice, Amy! My dream is to design a big public library in Milan one day. A place where people can sit, read, and feel at home. What about you?"
+   "Not a photographer, sorry! I study architecture. My dream is to design a big public library in Milan one day. Amy, what do you want to do in the future?"
   ],
   [
    "PLAYER",
-   "Wow, that sounds amazing! You are really kind person. My dream is, I want open small bubble tea shop in Taichung. Maybe I can come to your library one day!"
+   "Wow, that sounds amazing! A big library is a good dream. My dream is to be a teacher. Sometimes I miss home, but I like spending time with you."
   ],
   [
    "Sofia",
-   "Thank you, Amy! That's so sweet. A bubble tea shop in Taichung sounds wonderful, and I would love to visit. You'll have to make me the first cup, okay?"
+   "Thank you, Amy, that is so sweet! I like spending time with you too. Missing home is normal, especially at first. Do you want to tell me what you miss most about Taichung?"
   ],
   [
    "PLAYER",
-   "Yes, I make you first cup! Sofia, would you like to do this again next weekend? We can go bubble tea together."
+   "I miss my family and Taichung food. Night market is my favorite! Sofia, would you like to do this again next weekend?"
   ],
   [
    "Sofia",
-   "Yes, I'd love that, Amy! Maybe we can go for a photo walk downtown with my old film camera, and then get bubble tea after. Does next Saturday work for you?"
+   "Yes, I would love that! Next weekend, let's go to the night market together. I can bring my old film camera, and you can show me your favorite food. Is that OK with you?"
   ],
   [
    "PLAYER",
-   "Yes, next Saturday is good for me! Thank you for today, Sofia. I had a great time. See you!"
+   "Yes, it is OK! Thank you for today, Sofia. I had a great time. See you next weekend!"
   ],
   [
    "Sofia",

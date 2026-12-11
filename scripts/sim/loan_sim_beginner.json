@@ -1,0 +1,50 @@
+{
+ "scene": "loan",
+ "level": "beginner",
+ "date": "2026-12-11",
+ "lines": [
+  "Hello. I want ask about emergency loan, please. I no have enough money this week.",
+  "It is for food. I no have money for food this week. I need about thirty dollar.",
+  "Yes, I have part-time job at the café. I get paid on Saturday. I can pay back every week.",
+  "Yes, that work for me. Fifteen dollar every Monday, two weeks. I understand. Thank you so much for your help!"
+ ],
+ "result": "借到 $30（6/6）",
+ "transcript": [
+  [
+   "Ms. Harper",
+   "Hi there, welcome to Student Services. Please, have a seat. How can I help you today?"
+  ],
+  [
+   "PLAYER",
+   "Hello. I want ask about emergency loan, please. I no have enough money this week."
+  ],
+  [
+   "Ms. Harper",
+   "Thank you for telling me. I am sorry this week is hard for you. What do you need the money for? Is it for food, rent, or a bill?"
+  ],
+  [
+   "PLAYER",
+   "It is for food. I no have money for food this week. I need about thirty dollar."
+  ],
+  [
+   "Ms. Harper",
+   "Thank you, that helps me understand. Food is very important, so let's look at this together. Do you have any income, like a job or money from family, to help pay back the loan?"
+  ],
+  [
+   "PLAYER",
+   "Yes, I have part-time job at the café. I get paid on Saturday. I can pay back every week."
+  ],
+  [
+   "Ms. Harper",
+   "Okay. I can lend you $30, with no interest. We'll take $15 from your account every Monday, so it's paid back in about 2 weeks. Does that work for you?"
+  ],
+  [
+   "PLAYER",
+   "Yes, that work for me. Fifteen dollar every Monday, two weeks. I understand. Thank you so much for your help!"
+  ],
+  [
+   "Ms. Harper",
+   "Great, it's approved. The $30 is in your account now. Take care of yourself, and come back if you need help."
+  ]
+ ]
+}

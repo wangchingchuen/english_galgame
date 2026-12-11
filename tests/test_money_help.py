@@ -75,6 +75,15 @@ def test_confirming_by_repeating_the_terms():
     assert ctx.approved and ctx.amount == 40
 
 
+def test_pay_back_plan_numbers_are_not_the_amount():
+    """模擬玩家實測（高級）：還款計畫裡的數字不能改掉借款金額。"""
+    ctx = say(LoanContext(), "I need an emergency loan for food. Could I borrow forty dollars?",
+              "I work at the café. I could pay it back in two installments of twenty dollars, starting this Saturday.")
+    assert ctx.amount == 40 and ctx.terms_told
+    say(ctx, "Yes, that works. So I'll pay $15 on the first Monday and the rest later, right? Thank you!")
+    assert ctx.approved and ctx.amount == 40
+
+
 def test_loan_leave_without_money():
     ctx = say(LoanContext(), "Money.", "Borrow. Fifty.", "Okay bye.")
     assert ctx.left and not ctx.approved and ctx.script == "bye"

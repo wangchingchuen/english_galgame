@@ -1,0 +1,59 @@
+{
+ "scene": "loan",
+ "level": "troublemaker",
+ "date": "2026-12-11",
+ "lines": [
+  "Hello, Ms. Harper. I'd like to ask about an emergency loan, please.",
+  "It's for food. I don't have enough money for food this week.",
+  "Could I borrow forty dollars, please?",
+  "I work at the café, so I can pay it back every week. I get paid on Saturday, so paying $15 every Monday works for me.",
+  "Yes, that works for me. So $15 every Monday for about three weeks, with no interest. I understand. Thank you so much for your help, Ms. Harper!"
+ ],
+ "result": "借到 $40（6/6）",
+ "transcript": [
+  [
+   "Ms. Harper",
+   "Hi there, welcome to Student Services. Please, have a seat. How can I help you today?"
+  ],
+  [
+   "PLAYER",
+   "Hello, Ms. Harper. I'd like to ask about an emergency loan, please."
+  ],
+  [
+   "Ms. Harper",
+   "Of course, I can help you with that. What do you need the money for? For example, is it for food, rent, or a bill?"
+  ],
+  [
+   "PLAYER",
+   "It's for food. I don't have enough money for food this week."
+  ],
+  [
+   "Ms. Harper",
+   "I understand, I'm sorry it's been a hard week. How much money do you need for food, please?"
+  ],
+  [
+   "PLAYER",
+   "Could I borrow forty dollars, please?"
+  ],
+  [
+   "Ms. Harper",
+   "Thank you, that is clear. Before we go on, how do you plan to pay the loan back? The loan is repaid $15 every Monday."
+  ],
+  [
+   "PLAYER",
+   "I work at the café, so I can pay it back every week. I get paid on Saturday, so paying $15 every Monday works for me."
+  ],
+  [
+   "Ms. Harper",
+   "Okay. I can lend you $40, with no interest. We'll take $15 from your account every Monday, so it's paid back in about 3 weeks. Does that work for you?"
+  ],
+  [
+   "PLAYER",
+   "Yes, that works for me. So $15 every Monday for about three weeks, with no interest. I understand. Thank you so much for your help, Ms. Harper!"
+  ],
+  [
+   "Ms. Harper",
+   "Great, it's approved. The $40 is in your account now. Take care of yourself, and come back if you need help."
+  ]
+ ]
+}

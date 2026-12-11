@@ -3,12 +3,12 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "Good morning, Professor Grant. Thank you, I looked at the handout and I am ready for the first question.",
-  "An urban heat island is a city area that is warmer than the countryside around it. The difference is often one to three degrees in the day, and at night it can be five degrees or more, because roads and buildings release the heat slowly.",
-  "Thank you, Professor. I am ready for the next question.",
-  "Yes, Professor. First, dark surfaces like asphalt roads and black roofs absorb sunlight and change it into heat. Second, cities have fewer trees and less vegetation, so there is less shade and less cooling from the leaves.",
-  "Thank you, Professor. I am ready for the last question.",
-  "I would plant more trees and make small gardens on our campus. Trees give shade and cool the air when water evaporates from the leaves, so students can feel more comfortable and we can use less air conditioning. I would also like to paint the walking paths a light color, but trees are my first choice."
+  "Good morning, Professor Grant. Thank you, I have read the handout and I am ready for the first question.",
+  "An urban heat island is a city area that is warmer than the countryside around it. The difference can be 1 to 3 degrees in the day, and more at night, because roads and buildings release the heat they stored.",
+  "Thank you, Professor. I am ready for the next question, please.",
+  "First, dark surfaces like asphalt roads and black roofs absorb sunlight and turn it into heat. Second, cities have fewer trees and plants, so there is less shade and less cooling from water evaporating from leaves.",
+  "Yes, I am ready for the last question, Professor.",
+  "I would plant more trees and make small gardens on our campus, especially near the parking lot and the main road. Trees give shade and cool the air when water evaporates from leaves, so students can walk outside more comfortably."
  ],
  "result": "課堂成績 100%（3/3）",
  "transcript": [
@@ -18,51 +18,51 @@
   ],
   [
    "PLAYER",
-   "Good morning, Professor Grant. Thank you, I looked at the handout and I am ready for the first question."
+   "Good morning, Professor Grant. Thank you, I have read the handout and I am ready for the first question."
   ],
   [
    "Professor Grant",
-   "Wonderful, thank you! Here is your first question. In your own words, what is an urban heat island?"
+   "Wonderful, thank you for reading carefully. Here is your first question: in your own words, what is an urban heat island?"
   ],
   [
    "PLAYER",
-   "An urban heat island is a city area that is warmer than the countryside around it. The difference is often one to three degrees in the day, and at night it can be five degrees or more, because roads and buildings release the heat slowly."
+   "An urban heat island is a city area that is warmer than the countryside around it. The difference can be 1 to 3 degrees in the day, and more at night, because roads and buildings release the heat they stored."
   ],
   [
    "Professor Grant",
-   "Excellent, that is a clear and complete answer. You also explained why the heat is held in the city, which was a very good extra detail."
+   "Excellent answer, and your English was very clear. You explained both the temperature difference and the reason behind it."
   ],
   [
    "PLAYER",
-   "Thank you, Professor. I am ready for the next question."
+   "Thank you, Professor. I am ready for the next question, please."
   ],
   [
    "Professor Grant",
-   "Good. Here is your next question. Can you give me two reasons why cities are hotter?"
+   "Great, let's continue. Can you give me two reasons why cities are hotter?"
   ],
   [
    "PLAYER",
-   "Yes, Professor. First, dark surfaces like asphalt roads and black roofs absorb sunlight and change it into heat. Second, cities have fewer trees and less vegetation, so there is less shade and less cooling from the leaves."
+   "First, dark surfaces like asphalt roads and black roofs absorb sunlight and turn it into heat. Second, cities have fewer trees and plants, so there is less shade and less cooling from water evaporating from leaves."
   ],
   [
    "Professor Grant",
-   "Excellent work, both reasons are correct and clearly explained. Dark surfaces absorb heat, and fewer trees mean less shade and cooling."
+   "Excellent, both reasons are correct, and you explained the second one clearly. Let me know when you are ready, and we will move on."
   ],
   [
    "PLAYER",
-   "Thank you, Professor. I am ready for the last question."
+   "Yes, I am ready for the last question, Professor."
   ],
   [
    "Professor Grant",
-   "Thank you for your patience. Here is the last question. If you could change one thing on our campus to make it cooler, what would you do, and why?"
+   "Thank you for your patience. Here is the last question: if you could change one thing on our campus to make it cooler, what would you do, and why?"
   ],
   [
    "PLAYER",
-   "I would plant more trees and make small gardens on our campus. Trees give shade and cool the air when water evaporates from the leaves, so students can feel more comfortable and we can use less air conditioning. I would also like to paint the walking paths a light color, but trees are my first choice."
+   "I would plant more trees and make small gardens on our campus, especially near the parking lot and the main road. Trees give shade and cool the air when water evaporates from leaves, so students can walk outside more comfortably."
   ],
   [
    "Professor Grant",
-   "Excellent answer, Professor Grant's favorite idea is trees too, and your reason about evaporation was very precise. Thank you for a great class today. Summary: cities are hotter because of dark surfaces, fewer trees, and other human activity, and green spaces help cool them. Class is now over."
+   "Excellent idea, and your reasons about shade and evaporation are exactly right. Thank you for a wonderful class today. Urban heat islands are cooled by green spaces, so your garden plan is a good example of that."
   ]
  ]
 }

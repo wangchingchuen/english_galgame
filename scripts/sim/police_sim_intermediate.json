@@ -3,11 +3,11 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "Hello, Officer. I lost my wallet. It is brown and it is made of leather.",
-  "I think I lost it in the library, in the study area on the third floor. I used it last night around nine o'clock.",
-  "There was forty-five dollars in cash and my student ID card. I think that is all.",
-  "Okay. My phone number is five, five, five, zero, one, four, two.",
-  "Yes, that is correct. Thank you very much for your help, Officer. Goodbye!"
+  "Hello, Officer. I lost my wallet, and I want to make a report. It is brown and it is made of leather.",
+  "I think I lost it in the library, on the third floor, in the study area. I used it last night around nine o'clock.",
+  "Inside the wallet, there is forty-five dollars in cash and my student ID card.",
+  "My phone number is five five five, zero one four two. Thank you very much for your help.",
+  "Yes, that is correct. Thank you very much, Officer. Goodbye."
  ],
  "result": "報案單寫對 5/5 欄（5/5）",
  "transcript": [
@@ -17,43 +17,43 @@
   ],
   [
    "PLAYER",
-   "Hello, Officer. I lost my wallet. It is brown and it is made of leather."
+   "Hello, Officer. I lost my wallet, and I want to make a report. It is brown and it is made of leather."
   ],
   [
    "Officer Reyes",
-   "Thank you. Where did you last have your wallet on campus?"
+   "Thank you. I wrote down a brown leather wallet. Where did you last have your wallet, or where do you think you lost it?"
   ],
   [
    "PLAYER",
-   "I think I lost it in the library, in the study area on the third floor. I used it last night around nine o'clock."
+   "I think I lost it in the library, on the third floor, in the study area. I used it last night around nine o'clock."
   ],
   [
    "Officer Reyes",
-   "Thank you. What was inside your wallet? For example, cards, ID, or money?"
+   "Thank you. So the wallet was lost in the library, third floor, study area, around 9 pm last night. What was inside the wallet? For example, cards, ID, or money."
   ],
   [
    "PLAYER",
-   "There was forty-five dollars in cash and my student ID card. I think that is all."
+   "Inside the wallet, there is forty-five dollars in cash and my student ID card."
   ],
   [
    "Officer Reyes",
-   "Thank you, I have the contents. Last question: what is your phone number? Please say it slowly, one digit at a time."
+   "Okay, I wrote down $45 in cash and a student ID card. Last question: what is your phone number, so we can contact you?"
   ],
   [
    "PLAYER",
-   "Okay. My phone number is five, five, five, zero, one, four, two."
+   "My phone number is five five five, zero one four two. Thank you very much for your help."
   ],
   [
    "Officer Reyes",
-   "Let me check. Your phone number is 555-0142, correct? I have a brown leather wallet, lost in the library third floor study area around 9 pm last night, with $45 cash and your student ID card."
+   "Let me check your phone number. So that's 5-5-5, 0-1-4-2, correct?"
   ],
   [
    "PLAYER",
-   "Yes, that is correct. Thank you very much for your help, Officer. Goodbye!"
+   "Yes, that is correct. Thank you very much, Officer. Goodbye."
   ],
   [
    "Officer Reyes",
-   "Your case number is LP-2142. I'm sorry, I cannot promise we will find your wallet, but we will call you at 555-0142 if someone turns it in. Have a good day, and goodbye!"
+   "Your report is filed. Your case number is LP-2142. If someone turns in your wallet, we will call you at 555-0142. Have a good day, and goodbye!"
   ]
  ]
 }

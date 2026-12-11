@@ -4,9 +4,8 @@
  "date": "2026-12-11",
  "lines": [
   "Hello, doctor. I have a fever and a headache, and I also cough. I checked my temperature, it was 38.6.",
-  "It started last night. I felt okay yesterday afternoon, but then I got worse in the evening.",
-  "Yes, I am allergic to ibuprofen. When I take it, I get a rash on my skin. Please do not give me this medicine.",
-  "I see, thank you. Can I get some medicine for the fever and headache? Please make sure it is safe because of my allergy."
+  "It started last night. Since last night, I feel hot and my head hurts.",
+  "Yes, I am allergic to ibuprofen. When I take it, I get a rash on my skin, so please don't give me that medicine."
  ],
  "result": "拿到對的藥（說清楚 6/6 項）（6/6）",
  "transcript": [
@@ -20,31 +19,23 @@
   ],
   [
    "Dr. Patel",
-   "Thank you for telling me. A fever of 38.6 means your body is warm and fighting something. When did your fever and headache start?"
+   "Thank you. When did your fever, headache, and cough start? Was it today, yesterday, or a few days ago?"
   ],
   [
    "PLAYER",
-   "It started last night. I felt okay yesterday afternoon, but then I got worse in the evening."
+   "It started last night. Since last night, I feel hot and my head hurts."
   ],
   [
    "Dr. Patel",
-   "Thank you. I understand, it started last night. Do you have any allergies to medicine?"
+   "Your temperature is 38.6 degrees. Your throat is a little red, and your lungs sound clear. I think this is the flu, which is an illness caused by a virus.\n\nDo you have any allergies to medicine?"
   ],
   [
    "PLAYER",
-   "Yes, I am allergic to ibuprofen. When I take it, I get a rash on my skin. Please do not give me this medicine."
+   "Yes, I am allergic to ibuprofen. When I take it, I get a rash on my skin, so please don't give me that medicine."
   ],
   [
    "Dr. Patel",
-   "Thank you, I will not give you ibuprofen. I checked you: your temperature is 38.6, and your throat is a little red. Your lungs sound clear. This looks like the flu, which is an infection caused by a virus."
-  ],
-  [
-   "PLAYER",
-   "I see, thank you. Can I get some medicine for the fever and headache? Please make sure it is safe because of my allergy."
-  ],
-  [
-   "Dr. Patel",
-   "I have prescribed acetaminophen for you. Take 2 tablets every 6 hours when you need them. Do not take more than 8 tablets in one day. Drink plenty of water and rest. If you feel much worse, please come back to see me. Goodbye, and take care!"
+   "Thank you for telling me about your allergy. I will give you acetaminophen, which helps with fever and headache. Take 2 tablets every 6 hours when you need them, and no more than 8 tablets in one day. Drink plenty of water and rest. Goodbye, and I hope you feel better soon!"
   ]
  ]
 }

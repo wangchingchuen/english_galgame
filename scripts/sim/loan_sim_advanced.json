@@ -1,0 +1,41 @@
+{
+ "scene": "loan",
+ "level": "advanced",
+ "date": "2026-12-11",
+ "lines": [
+  "Thank you, Ms. Harper. I'd like to ask about an emergency loan, because I'm running short on money and I don't have enough for food this week.",
+  "I think I need about forty dollars, if that's possible. I work at the café on campus, so I can pay it back after I get paid on Saturday.",
+  "Yes, that works for me. So that's $15 taken from my account every Monday for about three weeks, with no interest, right? Thank you so much for your help, Ms. Harper!"
+ ],
+ "result": "借到 $40（6/6）",
+ "transcript": [
+  [
+   "Ms. Harper",
+   "Hi there, welcome to Student Services. Please, have a seat. How can I help you today?"
+  ],
+  [
+   "PLAYER",
+   "Thank you, Ms. Harper. I'd like to ask about an emergency loan, because I'm running short on money and I don't have enough for food this week."
+  ],
+  [
+   "Ms. Harper",
+   "I'm sorry you're in a tight spot. Let's see what we can do. How much money do you need for this week?"
+  ],
+  [
+   "PLAYER",
+   "I think I need about forty dollars, if that's possible. I work at the café on campus, so I can pay it back after I get paid on Saturday."
+  ],
+  [
+   "Ms. Harper",
+   "Okay. I can lend you $40, with no interest. We'll take $15 from your account every Monday, so it's paid back in about 3 weeks. Does that work for you?"
+  ],
+  [
+   "PLAYER",
+   "Yes, that works for me. So that's $15 taken from my account every Monday for about three weeks, with no interest, right? Thank you so much for your help, Ms. Harper!"
+  ],
+  [
+   "Ms. Harper",
+   "Great, it's approved. The $40 is in your account now. Take care of yourself, and come back if you need help."
+  ]
+ ]
+}
