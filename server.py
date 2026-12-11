@@ -10,7 +10,7 @@ import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -19,11 +19,13 @@ from engine import ending, events
 from ai import llm
 from ai.group import open_scene
 from ai.session import Scene
+from ai.stt import MAX_BYTES as STT_MAX_BYTES, STT
 from ai.tts import TTS, split_sentences
 from engine.profile import Profile
 
 WEB = Path(__file__).with_name("web")
 tts = TTS()
+stt = STT()
 profile = Profile()
 
 
@@ -38,6 +40,7 @@ def warm_voices():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     threading.Thread(target=warm_voices, daemon=True).start()
+    threading.Thread(target=stt.warm, daemon=True).start()
     yield
 
 
@@ -60,6 +63,22 @@ async def tts_preview(voice: str | None = None):
         key, _ = await asyncio.to_thread(tts.synth, s, voice, meta.get("greeting_emotion", "happy"))
         urls.append(f"/tts/{key}.wav")
     return {"urls": urls}
+
+
+@app.post("/stt")
+async def speech_to_text(request: Request, prompt: str = ""):
+    """按住麥克風錄的一段話（webm/opus 原始位元組）→ 本機 Whisper 轉成文字。"""
+    if not stt.available:
+        raise HTTPException(503, "STT not available")
+    audio = await request.body()
+    if not audio:
+        raise HTTPException(400, "empty audio")
+    if len(audio) > STT_MAX_BYTES:
+        raise HTTPException(413, "audio too long")
+    try:
+        return await asyncio.to_thread(stt.transcribe, audio, prompt[:300])
+    except Exception as e:   # 壞掉的音檔、格式不支援
+        raise HTTPException(400, f"cannot decode audio: {type(e).__name__}")
 
 
 @app.get("/tts/{key}.wav")
@@ -128,7 +147,7 @@ class Connection:
 async def play(ws: WebSocket):
     await ws.accept()
     conn = Connection(ws)
-    await conn.send({**llm.info(), "tts": tts.info()})
+    await conn.send({**llm.info(), "tts": tts.info(), "stt": stt.info()})
     scene: Scene | None = None
     try:
         while True:

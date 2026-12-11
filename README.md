@@ -49,12 +49,12 @@
 | 場景框架 | 校園選單、場景註冊表、通用 NPC Agent 和對話流程，新場景只要加一個資料夾 |
 | 玩家檔案 | 金錢、體力、天數與週數、英文能力、人際關係、成績、單字本、歷史紀錄，存檔在 `saves/` |
 | 評分 | 評分 Agent 依場景調整評分重點，結果由程式檢查範圍後寫進玩家檔案 |
-| 語音 | 本機 Kokoro TTS：逐句生成、依表情調語速、每個角色各自的聲音、嘴型跟著音量動 |
+| 語音 | 本機 Kokoro TTS：逐句生成、依表情調語速、每個角色各自的聲音、嘴型跟著音量動；語音輸入用本機 Whisper（base.en，4 秒的話約 0.7 秒辨識完，不用網路、哪個瀏覽器都能用） |
 | 畫面 | SVG 背景與立繪（6 種表情；通用角色產生器 `renderPerson` 可以換髮型、衣服、配件）、通用 HUD、講義面板、LOG、Trace 面板、結算畫面 |
 | 改用 Claude API | 所有模型呼叫改成官方 `anthropic` SDK，依功能分配模型（NPC Haiku 5.5、評分 Sonnet 5.5、考試和告別信 Opus 5.5）；prompt caching、場景開始時預熱快取、結構化輸出、伺服器端 fallback；畫面顯示每場的花費和快取命中率。實測 20 份重播腳本：每句中位數 1.0 秒、整份約 $0.16 |
 | 模擬玩家 Agent | Claude（Sonnet 5.5）扮演四種程度的留學生（初學者 A2、中級 B1、高級 C1、搗蛋鬼），只看得到玩家畫面上的資訊，自動玩完 12 個場景；產生 48 份新的重播劇本和評估報告 `docs/sim_report.md`，找到並修好宿舍漏水的 3 個解析問題 |
 | MCP server | `mcp_server.py`：6 個工具（列出場景、開始、說話、結束拿評分、列出場景工具、直接用場景工具）＋ 2 種資源（場景的 SKILL.md、講義／情境卡）；用 stdio 接 Claude Code 或 Claude Desktop |
-| 開發工具 | 161 個測試（用假的 Claude client，不連網路）、`replay.py` 重播腳本、終端機版、WebSocket 協定文件 |
+| 開發工具 | 166 個測試（用假的 Claude client，不連網路）、`replay.py` 重播腳本、終端機版、WebSocket 協定文件 |
 
 ### ⬜ 還沒完成
 **場景**：企劃裡的場景都做完了（優化項目見下方）。
@@ -63,13 +63,12 @@
 - 學期現在是兩週（`SEMESTER_DAYS=14`，可以用環境變數改）。如果要做 10～12 週，需要更多每週不一樣的內容（新的講義、新的派對話題），不然會一直重複
 
 **AI 與效能**
-- 語音輸入改用本機 Whisper（現在的 Web Speech API 只支援 Chrome/Edge，而且要連網）
 - LLM 還在產生文字時就先生成第一句語音，縮短句子間的停頓
 
 **已知問題**
 - 下方「實測：Claude API」以外的實測各節，都是 Ollama qwen2.5:7b 時期的紀錄；Claude 版本的每份腳本只跑了一次
 - 遊戲現在一定要連網路才能玩；要回到離線的 Ollama 版本：`git checkout ollama-final`
-- 麥克風輸入和靜音模式還沒實測
+- 靜音模式還沒實測；麥克風只用 Edge 的假麥克風（播放合成語音）測過，還沒用真人的聲音和口音測
 - Git 歷史中 `be047eb`～`2282b9f` 三個 commit 漏了框架檔案，單獨 checkout 會跑不起來；`16fa779` 已補齊
 
 ## 用到的 AI Agent 技術
@@ -110,6 +109,7 @@
 pip install -r requirements.txt
 cp .env.example .env        # 填入 ANTHROPIC_API_KEY（或在終端機執行 ant auth login 用瀏覽器登入）
 python -m ai.tts --download # 下載 Maya 的語音模型（約 350MB，只要一次；不下載會改用瀏覽器語音）
+python -m ai.stt --download # 下載語音輸入的 Whisper 模型（base.en 約 140MB；不下載會改用瀏覽器的語音辨識）
 python server.py            # 打開 http://localhost:8000
 ```
 
@@ -150,6 +150,24 @@ Claude API 要另外在 Claude Console 開帳號，和 claude.ai 的 Pro / Max �
 - **固定台詞預先生成**：server 啟動時先做好開場白和「聽不懂中文」的回覆
 - **備援**：沒下載模型或 Kokoro 出錯時，自動改用瀏覽器內建語音，並優先挑 Edge 的 Natural 語音
 - 標題畫面可以選 5 種聲音並試聽，預設是 Heart。也可以在 `.env` 設定 `TTS_VOICE`、`TTS_MODEL`、`TTS_THREADS`
+
+## 語音輸入：本機 Whisper（2026-12-11）
+`ai/stt.py` 用 [faster-whisper](https://github.com/SYSTRAN/faster-whisper)（CTranslate2，CPU int8，4 條執行緒）。按住 🎤 錄音（`MediaRecorder`），放開後整段上傳 `POST /stt`，辨識好的文字直接送出。
+- **不用網路、哪個瀏覽器都能用**：之前的 Web Speech API 只有 Chrome / Edge 有，而且聲音會送到雲端；現在只在沒下載模型時當備案
+- **上下文提示**：上一句 NPC 說的話當 Whisper 的 `initial_prompt`，商品名、藥名比較容易聽對
+- **VAD**：開頭結尾的靜音先切掉；只點一下（不到 0.35 秒）不上傳
+- 自己用 PyAV 解碼（faster-whisper 1.2 的 `decode_audio` 和 av 19 不相容）
+- Trace 面板顯示每次辨識：錄音長度、花多久、辨識結果
+
+| 實測（Kokoro 合成的 4 句，Core Ultra 7 155H 只用 CPU） | base.en（預設） | small.en |
+| --- | --- | --- |
+| 載入模型 | 0.5 秒 | 1.3 秒 |
+| 辨識 3.4～4.7 秒的話 | **0.66～0.81 秒** | 2.0～2.3 秒 |
+| 正確率 | 4 句全對（只少一個逗號） | 4 句全對（"three" 寫成 "3"） |
+
+兩個都對，所以預設用快的 base.en；口音重、聽錯多的話可以在 `.env` 設 `WHISPER_MODEL=small.en`（要先 `python -m ai.stt --download --model small.en`）。
+
+**瀏覽器端到端**：無頭 Edge 用假麥克風播放合成的 "Hi! Where can I find the milk, please?"，按住、放開 → 4.3 秒的錄音 1.2 秒辨識成 "Hi, where can I find the milk please?" → 自動送出 → Maya 回答牛奶在第 5 排。
 
 ### 實測（Core Ultra 7 155H 筆電，只用 CPU）
 | 項目 | 結果 |
@@ -533,6 +551,7 @@ claude mcp add galgame -- python C:/path/to/english_galgame/mcp_server.py
 排序的理由：先做框架，場景才能串成一個學期。上課和突發事件都還是一對一對話，可以沿用超市的架構，各加一個新元件。考試直接用現有的評分 Agent 延伸。派對需要多個 Agent 同時在場。戀愛需要長期記憶，要等玩家檔案和學期系統都完成才有意義。美術沿用超市的風格。
 
 ## 更新日誌
+- **2026-12-11**：語音輸入改用本機 Whisper（faster-whisper base.en）：`POST /stt`、MediaRecorder 錄音、上一句 NPC 台詞當上下文；沒模型時退回 Web Speech API
 - **2026-12-11**：MCP server：6 個工具＋ 2 種資源，沙盒不寫存檔；用 stdio 和真的 Claude API 實測
 - **2026-12-11**：模擬玩家 Agent：四種程度 × 12 個場景，產生 48 份重播劇本和評估報告；修正宿舍漏水解析否定句、插座子句、更正句的問題
 - **2026-12-11**：Claude API 實測：20 份重播腳本（每句中位數 1.0 秒、共約 $0.16）、4 封告別信、瀏覽器端到端測試（畫面顯示花費和快取命中率）。修正結構化輸出走非 beta 端點時不接受 `cache_control` 的問題，假 client 改用真的 SDK 簽名檢查參數

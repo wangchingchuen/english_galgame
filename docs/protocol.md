@@ -22,7 +22,9 @@
 ## Server → Client
 ### `info`（連線後立刻送）
 `providers` 是 Claude 的模型組合（`balanced`：NPC Haiku 5.5、評分 Sonnet 5.5、考試和告別信 Opus 5.5；`quality`：NPC 也用 Sonnet 5.5）；沒有設定 API key 時 `available` 是 false。
-`{"type":"info","providers":[{"id","label","available"}],"default":"balanced","tts":{"available","default","voices":[{"id","label"}],"engine"}}`
+`{"type":"info","providers":[{"id","label","available"}],"default":"balanced","tts":{"available","default","voices":[{"id","label"}],"engine"},"stt":{"available","engine"}}`
+
+`stt.available` 是 true 時，麥克風改用本機 Whisper（見下方 `POST /stt`）；false 時用瀏覽器的 Web Speech API。
 
 ### `menu`
 ```json
@@ -118,3 +120,11 @@
 - 手機壞了的 `profile_delta.money` 是負的維修費，沒有送修時 `event_resolved: false`（事件留著，可以再去）；宿舍漏水沒送出維修單也一樣
 - 突發事件的 `profile_delta` 會多 `event_resolved: true` 和 `tomorrow: [{"money": 45, "energy_penalty": 30, "note": "…"}]`（隔天早上才套用）；`money` 可能是正的（退回的錢）
 `score` 可能是 `null`（評分失敗）。
+
+## HTTP：語音輸入 `POST /stt`（2026-12-11）
+按住麥克風錄的一段話（`MediaRecorder` 的 webm/opus，或任何 PyAV 解得開的格式）直接當 request body 上傳。
+- query `prompt`（選填）：上一句 NPC 說的話，給 Whisper 當上下文，最多 300 字
+- 回傳 `{"text":"Where is the milk?","seconds":4.26,"took":0.71}`（`seconds` 錄音長度，`took` 辨識時間；超過 60 秒的部分不辨識）
+- 錯誤：`400` 空的或解不開的音檔、`413` 超過 5MB、`503` 沒有下載 Whisper 模型
+- 瀏覽器拿到文字後放進輸入框，照一般的 `say` 送出
+
