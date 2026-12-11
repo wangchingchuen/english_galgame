@@ -1,4 +1,4 @@
-"""終端機版（除錯用）：python main.py [ollama|cloud] [supermarket|classroom]。網頁版請執行 python server.py。
+"""終端機版（除錯用）：python main.py [balanced|quality] [supermarket|classroom]。網頁版請執行 python server.py。
 
 終端機版不讀寫玩家檔案，每次都是新的一場。
 """
@@ -39,7 +39,7 @@ async def main():
     provider = sys.argv[1] if len(sys.argv) > 1 else None
     scene = Scene(provider, sys.argv[2] if len(sys.argv) > 2 else "supermarket")
     npc = scene.defn.npc
-    print(f"=== {scene.defn.title} ===（模型：{scene.provider.label}）")
+    print(f"=== {scene.defn.title} ===（模型：{scene.label}）")
     print("指令：/status 看目標  /handout 看講義  /quit 離開")
     show_status(scene)
     print(f"{npc}: {scene.greeting()['line']}")

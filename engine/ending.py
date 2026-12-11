@@ -1,7 +1,7 @@
 """學期結局：最後一天晚上，由程式從玩家檔案決定結局；最親近的角色寫一封告別信。
 
 - 結局（compute）全部由程式判斷：ENV 101 總成績、英文能力、朋友（關係 ≥ 3 的同學）、戀愛、存款
-- 告別信（write_letter）交給那個角色的 Agent，用他記得玩家的事（profile["memories"]）寫。
+- 告別信（write_letter）交給 Claude Opus 5.5 扮演那個角色，用他記得玩家的事（profile["memories"]）寫。
   程式驗證：要是英文、長度合理、真的提到一件記得的事（或玩家的名字）；不合格或逾時就用固定的信
 """
 import re
@@ -171,7 +171,7 @@ def valid_letter(text: str, name: str, memories: list[str], couple: bool = False
     return bool(hooks and any(w in low for w in hooks)) or (not memories and bool(name) and name.lower() in low)
 
 
-async def write_letter(model, data: dict, ending: dict) -> dict:
+async def write_letter(data: dict, ending: dict, usage=None, preset: str | None = None) -> dict:
     """回傳 {"writer", "text", "by": "agent"|"fallback"}；沒有寫信的人回傳 None。"""
     writer = ending.get("writer")
     if not writer:
@@ -181,7 +181,7 @@ async def write_letter(model, data: dict, ending: dict) -> dict:
     memories = data.get("memories", {}).get(writer, [])
     partner = (data.get("romance") or {}).get("partner") == writer
     try:
-        from agents import Agent, ModelSettings, Runner
+        from ai import llm
         prompt = LETTER_PROMPT.format(
             persona=PARTNERS[writer]["persona"], name_part=f" named {name}" if name else "",
             dear=name or "friend", writer=writer,
@@ -190,16 +190,17 @@ async def write_letter(model, data: dict, ending: dict) -> dict:
             relation=("You two are a couple now; the letter can be sweet." if partner
                       else "You are good friends from class and the dorm party."),
             memories="\n".join(f"  - {m}" for m in memories[-4:]) or "  - (nothing special; talk about the semester)")
-        agent = Agent(name=writer, instructions=prompt, model=model, model_settings=ModelSettings(temperature=0.6))
-        ask = "Write the letter now."
-        for _ in range(2):  # 不合格：告訴它哪一句有問題，重寫一次
-            result = await Runner.run(agent, ask, max_turns=1)
-            text = str(result.final_output).strip().strip('"')
+        msgs = [{"role": "user", "content": "Write the letter now. Reply with only the letter text."}]
+        for _ in range(2):  # 不合格：告訴它哪一句有問題，重寫一次（接在同一段對話後面）
+            resp = await llm.call("letter", system=prompt, messages=msgs, usage=usage, preset=preset)
+            text = llm.text_of(resp).strip().strip('"')
             if valid_letter(text, name, memories, partner):
                 return {"writer": writer, "text": text, "by": "agent"}
             bad = invented_together(text, set(), partner)
-            ask = ("Write the letter again. " + (f'This sentence describes something you never did together: "{bad}". '
-                                                 if bad else "") + 'Use "I remember you told me that ...".')
-    except Exception as e:  # 逾時、模型錯誤：用固定的信
+            msgs += [{"role": "assistant", "content": resp.content},
+                     {"role": "user", "content": "Write the letter again. " + (
+                         f'This sentence describes something you never did together: "{bad}". ' if bad else "")
+                      + 'Use "I remember you told me that ...". Reply with only the letter text.'}]
+    except Exception as e:  # 網路、API 錯誤：用固定的信
         print(f"[letter] {type(e).__name__}: {e}")
     return {"writer": writer, "text": fallback_letter(writer, name, memories, partner), "by": "fallback"}

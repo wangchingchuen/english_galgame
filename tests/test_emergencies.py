@@ -176,12 +176,12 @@ def client(tmp_path, monkeypatch):
 def test_ws_emergency_flow(client):
     with client.websocket_connect("/ws") as ws:
         ws.receive_json()
-        ws.send_json({"type": "start", "scene": "clinic", "provider": "ollama"})
+        ws.send_json({"type": "start", "scene": "clinic"})
         assert ws.receive_json()["type"] == "error"                        # 沒有事件不能去
         ws.send_json({"type": "debug_event", "kind": "clinic"})
         m = ws.receive_json()
         assert m["scenes"][0]["id"] == "clinic" and m["scenes"][0]["emergency"] and m["profile"]["event"]["icon"]
-        ws.send_json({"type": "start", "scene": "clinic", "provider": "ollama", "voice_on": False})
+        ws.send_json({"type": "start", "scene": "clinic", "voice_on": False})
         intro, st, greet = ws.receive_json(), ws.receive_json(), ws.receive_json()
         assert intro["npc"] == "Dr. Patel" and intro["male"] is False and st["handout"]["sections"]
         ws.send_json({"type": "end"})

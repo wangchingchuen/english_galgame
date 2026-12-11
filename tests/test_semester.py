@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import scenes
+from ai import llm
 from engine import calendar, ending
 from engine.profile import Profile
 
@@ -106,23 +107,21 @@ def test_letter_validation_and_fallback():
     assert letter.startswith("Dear Amy,") and "you love bubble tea" in letter and letter.endswith("Love,\nSofia")
 
 
-def run_letter(monkeypatch, text):
-    import agents
-
-    async def run(agent, inp, max_turns=1, **kw):
-        return SimpleNamespace(final_output=text)
-
-    monkeypatch.setattr(agents.Runner, "run", run)
+def run_letter(claude, text):
+    claude.handler = lambda kw: text
     data = {"player_name": "Amy", "memories": {"Hana": ["The student is from Taichung."]}, "romance": None}
-    return asyncio.run(ending.write_letter(None, data, {"writer": "Hana"}))
+    return asyncio.run(ending.write_letter(data, {"writer": "Hana"}))
 
 
-def test_write_letter_agent_or_fallback(monkeypatch):
-    ok = run_letter(monkeypatch, "Dear Amy, thank you for this semester. I hope I can visit Taichung one day "
+def test_write_letter_agent_or_fallback(claude):
+    ok = run_letter(claude, "Dear Amy, thank you for this semester. I hope I can visit Taichung one day "
                                  "and see your home. Hana")
     assert ok["by"] == "agent" and ok["writer"] == "Hana"
-    bad = run_letter(monkeypatch, "Dear Amy, remember our trip to the mountains? Hana")
+    assert claude.calls[0]["model"] == llm.OPUS
+    bad = run_letter(claude, "Dear Amy, remember our trip to the mountains? Hana")
     assert bad["by"] == "fallback" and "you are from Taichung" in bad["text"]
+    retry = claude.calls[-1]["messages"]                                  # 重寫：接在同一段對話後面
+    assert len(retry) == 3 and retry[-1]["content"].startswith("Write the letter again.")
 
 
 def test_ws_last_day_shows_ending(tmp_path, monkeypatch):
@@ -130,11 +129,10 @@ def test_ws_last_day_shows_ending(tmp_path, monkeypatch):
     p = fresh(tmp_path, day=calendar.SEMESTER_DAYS, relationships={"Kofi": 2})
     monkeypatch.setattr(server, "profile", p)
 
-    async def letter(model, data, end):
+    async def letter(data, end, **kw):
         return {"writer": end["writer"], "text": "Dear friend, ...", "by": "fallback"}
 
     monkeypatch.setattr(server.ending, "write_letter", letter)
-    monkeypatch.setenv("EVAL_PROVIDER", "ollama")
     with TestClient(server.app).websocket_connect("/ws") as ws:
         ws.receive_json()
         ws.send_json({"type": "end_day"})

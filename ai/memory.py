@@ -1,6 +1,6 @@
-"""長期記憶：場景結束時，記憶 Agent 從「玩家說過的話」抽出玩家自己的事，程式驗證後才存進玩家檔案。
+"""長期記憶：場景結束時，記憶模型（結構化輸出） 從「玩家說過的話」抽出玩家自己的事，程式驗證後才存進玩家檔案。
 
-- 記憶 Agent 只看玩家的句子（不看 NPC 的），每件事一行，用「The student ...」開頭
+- 記憶模型只看玩家的句子（不看 NPC 的），回傳一串事實，每件用「The student ...」開頭
 - 程式驗證（validate）：每個內容字（去掉 is、likes、from 這類功能字）都要真的出現在玩家說的話裡；
   提到其他角色、問句、太長、重複的都不要。模型自己編的事（玩家沒說過）會被擋掉
 - 存在 profile["memories"][角色]，下一次約會放進那個角色的 <current_state>，他會主動提起
@@ -8,7 +8,9 @@
 import os
 import re
 
-from agents import Agent, ModelSettings, Runner
+from pydantic import BaseModel, Field
+
+from . import llm
 
 MAX_NEW = 3        # 一場最多記幾件事
 MAX_WORDS = 16
@@ -16,15 +18,14 @@ MAX_WORDS = 16
 MEMORY_PROMPT = """You read the lines a student said in a conversation. Sentences with "I", "my" and "me"
 are about the student. List the facts the student told about THEMSELVES: where they are from, what they
 did, what they like, their family and friends, their plans, their feelings.
-- One fact per line. Every line starts with "- The student".
+- One fact per item. Every item starts with "The student".
 - Use the student's own words. Never guess and never add facts the student did not say.
 - Never list facts about other people, and never turn a question into a fact.
-- At most 3 lines. Write "- none" only if the student said nothing about themselves.
+- At most 3 items. Return an empty list if the student said nothing about themselves.
 
 Example:
 Student said: "Do you like music? I play the guitar. My brother lives in Tainan."
-- The student plays the guitar.
-- The student's brother lives in Tainan.
+facts: ["The student plays the guitar.", "The student's brother lives in Tainan."]
 """
 
 STOP = set("""the student they them their is are was were be been am a an and or but to of in on at for from with
@@ -83,11 +84,15 @@ def pick(raw: str, said_text: str, existing: list[str] | None = None) -> list[st
     return out
 
 
-async def extract(model, player_lines: list[str], existing: list[str] | None = None) -> list[str]:
+class Facts(BaseModel):
+    facts: list[str] = Field(description='Facts the student told about themselves, each starting with "The student".')
+
+
+async def extract(player_lines: list[str], existing: list[str] | None = None, usage: llm.Usage | None = None,
+                  preset: str | None = None) -> list[str]:
     said = "\n".join(t for t in player_lines if t.strip())
     if len(content_words(said)) < 2:
         return []
-    agent = Agent(name="Memory", instructions=MEMORY_PROMPT, model=model,
-                  model_settings=ModelSettings(temperature=0))
-    result = await Runner.run(agent, f"<student_said>\n{said}\n</student_said>", max_turns=1)
-    return pick(str(result.final_output), said, existing)
+    resp = await llm.call("memory", system=MEMORY_PROMPT.strip(), schema=Facts, usage=usage, preset=preset,
+                          messages=[{"role": "user", "content": f"<student_said>\n{said}\n</student_said>"}])
+    return pick("\n".join(resp.parsed_output.facts), said, existing)

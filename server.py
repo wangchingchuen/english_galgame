@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 import scenes
 from engine import ending, events
-from ai import models
+from ai import llm
 from ai.group import open_scene
 from ai.session import Scene
 from ai.tts import TTS, split_sentences
@@ -88,6 +88,7 @@ class Connection:
         self.npc_speed = 1.0
         self.line_id = 0
         self.voice_task: asyncio.Task | None = None
+        self.warm_task: asyncio.Task | None = None   # 場景開始時的 prompt cache 預熱
 
     async def send(self, ev: dict):
         async with self.lock:
@@ -127,7 +128,7 @@ class Connection:
 async def play(ws: WebSocket):
     await ws.accept()
     conn = Connection(ws)
-    await conn.send({**models.info(), "tts": tts.info()})
+    await conn.send({**llm.info(), "tts": tts.info()})
     scene: Scene | None = None
     try:
         while True:
@@ -145,8 +146,7 @@ async def play(ws: WebSocket):
                     end = profile.data.get("ending")
                     if end and end.get("letter") is None and end.get("writer"):  # 學期結束：最親近的人寫一封信
                         await conn.send({"type": "evaluating", "what": "letter"})
-                        model = models.get(os.getenv("EVAL_PROVIDER", "cloud")).build()
-                        profile.set_letter(await ending.write_letter(model, profile.data, end))
+                        profile.set_letter(await ending.write_letter(profile.data, end, preset=msg.get("provider")))
                     await conn.send(menu())
                 elif kind == "debug_event":  # 測試用：直接觸發突發事件（也可以用 python -m engine.events）
                     profile.trigger_event(msg.get("kind") if msg.get("kind") in events.KINDS else "clinic")
@@ -163,6 +163,7 @@ async def play(ws: WebSocket):
                     conn.voice_on = bool(msg.get("voice_on", conn.voice_on))
                     conn.voice = msg.get("voice") or conn.voice
                     scene = open_scene(msg.get("provider"), defn.id, profile)
+                    conn.warm_task = asyncio.create_task(scene.prewarm())   # 背景預熱 prompt cache，不等它
                     defn = scene.defn   # 依玩家檔案決定的這一場（約會對象）
                     conn.npc_voice, conn.npc_speed = defn.voice, defn.voice_speed
                     await conn.send(defn.intro())

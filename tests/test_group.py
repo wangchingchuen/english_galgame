@@ -5,6 +5,8 @@ from types import SimpleNamespace
 import pytest
 
 import ai.group as group
+from ai import llm
+from fake_claude import who
 from ai.group import GroupScene, clean_line, open_scene
 from ai.session import Scene
 from engine.profile import Profile
@@ -117,16 +119,22 @@ def test_groupwork_best_decision():
 
 
 # ---------- GroupScene（假的模型） ----------
+class Calls(list):
+    """假的 Claude 被呼叫的順序：導演是 "Director"，角色是名字（和以前的測試一樣）。"""
+
+
 @pytest.fixture
-def fake_runner(monkeypatch):
-    calls = []
+def fake_runner(claude):
+    calls = Calls()
 
-    async def run(agent, inp, context=None, max_turns=1):
-        calls.append(agent.name)
-        text = "Kofi" if agent.name == "Director" else f"[happy] Hi, I'm {agent.name}! New student: hello"
-        return SimpleNamespace(final_output=text, context_wrapper=SimpleNamespace(usage=SimpleNamespace(total_tokens=10)))
+    def handler(kw):
+        name = who(kw)
+        calls.append("Director" if name == "director" else name)
+        if name == "director":
+            return {"name": "Kofi"}
+        return f"[happy] Hi, I'm {name}! New student: hello"
 
-    monkeypatch.setattr(group.Runner, "run", run)
+    claude.handler = handler
     return calls
 
 
@@ -135,14 +143,15 @@ async def collect(scene, text):
 
 
 def test_group_scene_turn(fake_runner):
-    s = open_scene("ollama", "party")
-    assert isinstance(s, GroupScene) and isinstance(open_scene("ollama", "cafe"), Scene)
+    s = open_scene(None, "party")
+    assert isinstance(s, GroupScene) and isinstance(open_scene(None, "cafe"), Scene)
     assert s.greeting()["speaker"] == "Sofia" and s.greeting()["voice"] == "bf_isabella"
     evs = asyncio.run(collect(s, "Sofia and Hana, nice to meet you!"))
     lines = [e for e in evs if e["type"] == "clerk"]
     assert [e["speaker"] for e in lines] == ["Sofia", "Hana"] and lines[1]["voice"] == "af_nicole"
     assert lines[0]["line"] == "Hi, I'm Sofia!"                   # 幫玩家講的話切掉了
-    assert s.history_for("Hana")[-2] == {"role": "user", "content": "Sofia: Hi, I'm Sofia!"}
+    assert s.history_for("Hana")[-3] == {"role": "user", "content": "Sofia: Hi, I'm Sofia!"}
+    assert s.history_for("Hana")[0]["role"] == s.history_for("Hana")[-1]["role"] == "user"   # Claude：user 開頭、user 結尾
     evs = asyncio.run(collect(s, "I love the rice."))               # 規則判斷不了 → 導演 Agent
     assert fake_runner[-2:] == ["Director", "Kofi"]
     assert any(e["type"] == "tool" and e["name"] == "director" and e["args"]["by"] == "agent" for e in evs)
@@ -151,7 +160,7 @@ def test_group_scene_turn(fake_runner):
 
 
 def test_group_scene_scripted_goodbye(fake_runner):
-    s = open_scene("ollama", "party")
+    s = open_scene(None, "party")
     asyncio.run(collect(s, "Hi, I'm Amy."))
     evs = asyncio.run(collect(s, "Thanks, I have to go. Bye!"))
     assert [e["speaker"] for e in evs if e["type"] == "clerk"] == ["Sofia", "Kofi"] and evs[-1]["type"] == "scene_over"
@@ -160,15 +169,16 @@ def test_group_scene_scripted_goodbye(fake_runner):
 def test_member_can_invite_the_quiet_one(monkeypatch):
     """角色點名問害羞的人（「Hana, what do you think?」）→ 這一句 Hana 也會回答；句中多出來的表情標籤拿掉。"""
     calls = []
+    claude = llm._client
 
-    async def run(agent, inp, context=None, max_turns=1):
-        calls.append(agent.name)
-        text = {"Sofia": "[happy] Good point! Hana, what do you think?",
-                "Hana": "[thinking] Um, maybe light roofs. [happy] They are cheap."}.get(agent.name, "[happy] Sure.")
-        return SimpleNamespace(final_output=text, context_wrapper=SimpleNamespace(usage=SimpleNamespace(total_tokens=5)))
+    def handler(kw):
+        name = who(kw)
+        calls.append(name)
+        return {"Sofia": "[happy] Good point! Hana, what do you think?",
+                "Hana": "[thinking] Um, maybe light roofs. [happy] They are cheap."}.get(name, "[happy] Sure.")
 
-    monkeypatch.setattr(group.Runner, "run", run)
-    s = open_scene("ollama", "groupwork")
+    claude.handler = handler
+    s = open_scene(None, "groupwork")
     evs = asyncio.run(collect(s, "Sofia, what is your idea?"))
     lines = [e for e in evs if e["type"] == "clerk"]
     assert [e["speaker"] for e in lines] == ["Sofia", "Hana"]

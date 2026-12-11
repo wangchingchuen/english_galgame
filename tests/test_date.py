@@ -6,6 +6,8 @@ import pytest
 
 import ai.memory as memory
 import ai.session as session
+from ai import llm
+from fake_claude import who
 from ai.group import open_scene
 from engine.profile import Profile
 from scenes import get
@@ -56,7 +58,7 @@ def test_menu_card_and_binding(tmp_path):
 
 def test_scene_uses_the_bound_partner(tmp_path):
     p = make_profile(tmp_path, relationships={"Hana": 3})
-    s = open_scene("ollama", "date", p)
+    s = open_scene(None, "date", p)
     assert s.defn.npc == "Hana" and s.greeting()["speaker"] == "Hana" and s.ctx.partner == "Hana"
     assert s.ctx.rel_before == 3 and s.ctx.dates_before == 0
 
@@ -162,25 +164,23 @@ def test_memory_pick_limits():
                                       "The student loves bubble tea."]
 
 
-def test_memory_saved_after_scene(tmp_path, monkeypatch):
-    """場景結束：記憶 Agent 的輸出驗證過才存，存在對象的名下；評分照常。"""
-    async def run(agent, inp, context=None, max_turns=1):
-        out = "- The student is from Taichung.\n- The student owns a dog." if agent.name == "Memory" else None
-        return SimpleNamespace(final_output=out)
-
-    async def fake_eval(*a, **k):
+def test_memory_saved_after_scene(tmp_path, claude):
+    """場景結束：記憶模型的輸出驗證過才存，存在對象的名下；評分照常（兩個請求同時送出）。"""
+    def handler(kw):
+        if who(kw) == "memory":
+            return {"facts": ["The student is from Taichung.", "The student owns a dog."]}
         return {"fluency": 1, "politeness": 1, "accuracy": 0, "vocab": ["ice cream"], "tips": [], "summary": "好"}
 
-    monkeypatch.setattr(memory.Runner, "run", run)
-    monkeypatch.setattr(session, "evaluate", fake_eval)
-    monkeypatch.setenv("EVAL_PROVIDER", "ollama")
+    claude.handler = handler
     p = make_profile(tmp_path, relationships={"Sofia": 2})
-    s = open_scene("ollama", "date", p)
+    s = open_scene(None, "date", p)
     s.transcript += [("PLAYER", "Hi! I'm from Taichung."), ("NPC", "Oh nice!")]
     r = asyncio.run(s.finish())
     assert r["memories"] == {"Sofia": ["The student is from Taichung."]} and r["score"]["fluency"] == 1
     assert p.data["memories"]["Sofia"] == ["The student is from Taichung."] and p.data["dates"]["Sofia"] == 1
     assert p.data["money"] == pytest.approx(120 - 8)
+    assert sorted(c["model"] for c in claude.calls) == [llm.HAIKU, llm.SONNET]   # 記憶 Haiku、評分 Sonnet
+    assert r["usage"]["calls"] == 2
 
 
 def test_profile_memory_cap_and_dedupe(tmp_path):

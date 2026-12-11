@@ -1,6 +1,6 @@
 # 留學生活 galgame
 
-> 最後更新：**2026-12-09**
+> 最後更新：**2026-12-11**
 
 這是一款要用英文過生活的留學 galgame。玩家是出國交換的學生，每天從校園選單挑一個場景，用英文跟角色對話完成目標。每個場景結束時，程式判定結果，評分 Agent 評英文表現，兩者都寫進玩家檔案：金錢、體力、英文能力、人際關係、成績、學過的單字。
 
@@ -32,7 +32,7 @@
 ![小組討論](docs/groupwork.png)
 ![約會](docs/date.png)
 
-## 目前進度（2026-12-09）
+## 目前進度（2026-12-11）
 
 ### ✅ 已完成
 | 項目 | 內容 |
@@ -51,7 +51,8 @@
 | 評分 | 評分 Agent 依場景調整評分重點，結果由程式檢查範圍後寫進玩家檔案 |
 | 語音 | 本機 Kokoro TTS：逐句生成、依表情調語速、每個角色各自的聲音、嘴型跟著音量動 |
 | 畫面 | SVG 背景與立繪（6 種表情；通用角色產生器 `renderPerson` 可以換髮型、衣服、配件）、通用 HUD、講義面板、LOG、Trace 面板、結算畫面 |
-| 開發工具 | 141 個測試（不呼叫模型）、`replay.py` 重播腳本、終端機版、WebSocket 協定文件 |
+| 改用 Claude API | 所有模型呼叫改成官方 `anthropic` SDK，依功能分配模型（NPC Haiku 5.5、評分 Sonnet 5.5、考試和告別信 Opus 5.5）；prompt caching、場景開始時預熱快取、結構化輸出、伺服器端 fallback；畫面顯示每場的花費和快取命中率。實測 20 份重播腳本：每句中位數 1.0 秒、整份約 $0.16 |
+| 開發工具 | 151 個測試（用假的 Claude client，不連網路）、`replay.py` 重播腳本、終端機版、WebSocket 協定文件 |
 
 ### ⬜ 還沒完成
 **場景**：企劃裡的場景都做完了（優化項目見下方）。
@@ -60,27 +61,24 @@
 - 學期現在是兩週（`SEMESTER_DAYS=14`，可以用環境變數改）。如果要做 10～12 週，需要更多每週不一樣的內容（新的講義、新的派對話題），不然會一直重複
 
 **AI 與效能**
-- 評分 Agent 改用雲端模型（Groq 或 Gemini），解決 CPU 上逾時和評分偏寬鬆的問題
 - 語音輸入改用本機 Whisper（現在的 Web Speech API 只支援 Chrome/Edge，而且要連網）
 - LLM 還在產生文字時就先生成第一句語音，縮短句子間的停頓
 - 把場景工具包成 MCP server
 - 模擬玩家 Agent：自動扮演不同英文程度的留學生，產生新的測試劇本
 
 **已知問題**
-- Ollama 在這台筆電上只用 CPU，每句要 15 秒到幾分鐘，評分 Agent 有時會逾時（結算畫面顯示「評分失敗」，其他結果照常）
+- 下方「實測：Claude API」以外的實測各節，都是 Ollama qwen2.5:7b 時期的紀錄；Claude 版本的每份腳本只跑了一次
+- 遊戲現在一定要連網路才能玩；要回到離線的 Ollama 版本：`git checkout ollama-final`
 - 麥克風輸入和靜音模式還沒實測
-- 小模型每次結果差很多，上面的實測都只跑一次
-- 告別信：程式會擋掉「我們一起逛夜市」這種沒發生過的事，但 7B 偶爾還是會加一點模糊的細節（例如「大多是在 Zoom 上」）；兩次都不合格就用固定的信
-- 期中考的評分 Agent（7B）有時太嚴：答案有理由卻說「缺乏理由」。程式的上限只能把分數往下壓，不能往上拉；要等改用雲端評分模型
 - Git 歷史中 `be047eb`～`2282b9f` 三個 commit 漏了框架檔案，單獨 checkout 會跑不起來；`16fa779` 已補齊
 
 ## 用到的 AI Agent 技術
 | 技術 | 用在哪裡 | 做法 |
 | --- | --- | --- |
-| Agent + Tool calling | 所有 NPC（`ai/npc.py`、`scenes/*/scene.py`） | OpenAI Agents SDK，NPC 透過工具查價、加購物籃、結帳、記錄答案、查講義；遊戲狀態只能經由工具改變 |
+| Agent + Tool calling | 所有 NPC（`ai/npc.py`、`ai/session.py`、`scenes/*/scene.py`） | Claude API（官方 `anthropic` SDK）＋自己寫的工具迴圈；工具定義由函式簽名產生（pydantic），參數不合格就回傳錯誤讓模型改正；NPC 透過工具查價、加購物籃、結帳、記錄答案、查講義；遊戲狀態只能經由工具改變 |
 | Agent Skills（SKILL.md） | `scenes/*/SKILL.md` | 每個場景的人設、規則、開場白、評分重點寫成一份 Skill，frontmatter 由程式讀取，內文當成 instructions |
-| Dynamic instructions（狀態注入） | `ai/npc.py`、各場景的 `brief()` | 每一輪由引擎把購物籃、餘額、目前的題目寫進 instructions，模型不用自己記；不該說出口的資訊不給 |
-| Input guardrail | 語言檢查 | `run_in_parallel=False`，程式先判斷是不是中文，是就直接回固定台詞，不呼叫模型（0 token） |
+| 狀態注入（mid-conversation system message） | `ai/npc.py`、各場景的 `brief()` | 每一輪由引擎把購物籃、餘額、目前的題目寫成一則 system message，接在玩家那句話後面；system prompt 整場不變，才能用 prompt cache；不該說出口的資訊不給 |
+| Input guardrail | 語言檢查 | 呼叫模型之前，程式先判斷是不是中文，是就直接回固定台詞，不呼叫模型（0 token） |
 | Output guardrail | 工具呼叫被寫成文字 | 偵測 JSON、`name({...})`、`name {...}`、`name key "value"` 四種寫法（都是實測抓到的）：第一次退回重送，第二次起由程式代為執行 |
 | Output guardrail（claim 檢查） | 「說了卻沒做」 | 比對本輪的工具紀錄，NPC 說「Adding…」「That's correct」卻沒呼叫對應工具就退回重做；句型由各場景提供 |
 | RAG 式知識庫 | 上課的 `handout.md` | 講義是唯一的知識來源，教授回答前要呼叫 `lookup_handout` 查詢，查不到就說不在範圍內 |
@@ -91,46 +89,57 @@
 | 資訊不對稱（Hidden information） | 看醫生、報案 | 情境卡只給玩家看；NPC 的狀態摘要只放它「聽到的」內容，程式再比對情境卡判斷玩家有沒有講清楚 |
 | 程式端的安全檢查 | 看醫生的 `prescribe` | 病歷寫了過敏還開會過敏的藥 → 直接拒絕；沒問過敏、沒檢查不能開藥 |
 | Grounding 檢查 | 看醫生的 `record_history` | 工具拿玩家這一句的原文來核對：病人沒提過敏或時間，醫生就不能寫進病歷（防止模型自己猜「沒有過敏」） |
-| 每輪工具次數上限 | 所有場景（`scenes/base.py`） | 玩家講一句，NPC 最多呼叫 10 次工具；超過就中斷這次執行，改用沒有工具的同一個角色只回話，失控的紀錄不放進歷史（`ai/session.py`） |
+| 每輪工具次數上限 | 所有場景（`scenes/base.py`、`ai/session.py`） | 玩家講一句，NPC 最多呼叫 10 次工具，之後的工具只回「不要再呼叫」；一句話最多 8 次模型請求，超過就重來一次並要求直接回話 |
 | 考官與評分分開 | 期中考（`scenes/midterm/`） | 考官 Agent 沒有工具、看不到分數；考完由另一個評分 Agent 只看題目、評分表和答案，用結構化輸出打分 |
 | 程式決定回合、模型只負責臨場說話 | 期中考的 `before_turn`、`scripted_reply` | 程式先判斷玩家這句是回答、請求重複還是打招呼，換段的固定題目和結束語由程式直接說，不呼叫模型 |
 | 規則式上限（rule-based cap） | 期中考的分數 | 講義關鍵字和答案長度決定每段分數的上限，LLM 評分超過就壓回來；評分失敗、漏段、段號錯亂都有程式備案 |
 | Multi-agent + 導演 | 派對、小組討論（`ai/group.py`、`scenes/group.py`） | 每個角色一個 Agent，各自的人設和狀態；導演先用規則（叫名字、問大家、問剛剛說話的人），判斷不了才問導演 Agent，回答不在名單上就用預設 |
-| 本機模型 | Ollama qwen2.5:7b | 全部在本機跑，免費、沒有速率限制；另保留 OpenAI 相容的雲端供應者 |
+| 依功能分配模型 | `ai/llm.py` | NPC 和導演用 Haiku 5.5（快）、評分用 Sonnet 5.5、考試和告別信用 Opus 5.5；每個功能各自的 effort；畫面上可以切換 balanced / quality 兩組 |
+| Prompt caching | `ai/llm.py`、`ai/session.py` | 請求的順序固定為「工具 → 場景規則 → 歷史 → 這一句 → 狀態」，前面的部分只會往後加：system 結尾一個明確斷點 + 頂層自動斷點，整段歷史都從快取讀 |
+| 快取預熱 | `Scene.prewarm()` | 場景開始、NPC 還在打招呼時，背景送一個 `max_tokens=0` 的請求，把工具和場景規則寫進快取，玩家第一句話就不用等冷啟動 |
+| 結構化輸出 | 評分、考試評分、記憶、導演 | `messages.parse(output_format=Pydantic 模型)`，拿到的一定是合格的 JSON；導演的名字用 `Literal` 限制只能選名單上的人 |
+| 伺服器端 fallback | Sonnet / Opus 的請求 | `fallbacks: "default"`：萬一被安全分類器誤擋，同一個請求自動換模型重跑 |
 | 本機神經網路 TTS | `ai/tts.py` | Kokoro（ONNX，CPU），逐句串流生成、快取、依 NPC 表情調語速 |
-| 自動化評估 | `replay.py`、`tests/` | 固定腳本重播比較不同版本和模型；Trace 面板顯示每次工具呼叫、guardrail 事件與 tokens |
+| 自動化評估 | `replay.py`、`tests/` | 固定腳本重播比較不同版本和模型；測試用假的 Claude client（`tests/fake_claude.py`）；Trace 面板顯示每次工具呼叫、guardrail 事件、tokens、花費和快取命中率 |
 
 ## 執行
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env        # 填入自己的設定
+cp .env.example .env        # 填入 ANTHROPIC_API_KEY（或在終端機執行 ant auth login 用瀏覽器登入）
 python -m ai.tts --download # 下載 Maya 的語音模型（約 350MB，只要一次；不下載會改用瀏覽器語音）
 python server.py            # 打開 http://localhost:8000
 ```
 
 其他入口：
-- `python main.py [ollama|cloud] [supermarket|classroom|midterm]`：終端機版，除錯用（不讀寫玩家檔案）
-- `python replay.py [ollama|cloud] [supermarket|classroom|midterm|midterm_weak|clinic|police]`：用固定的測試劇本自動重播一場，比較改版前後或不同模型（`midterm_weak` 是答得差的考試劇本）
+- `python main.py [balanced|quality] [supermarket|classroom|midterm]`：終端機版，除錯用（不讀寫玩家檔案）
+- `python replay.py [balanced|quality] [supermarket|classroom|midterm|midterm_weak|clinic|police]`：用固定的測試劇本自動重播一場，比較改版前後或不同模型組合；最後印出總 tokens、花費和快取命中率（`midterm_weak` 是答得差的考試劇本）
 - `python -m ai.tts --samples`：每種聲音產生一段試聽檔到 `models/samples/`
-- `python -m pytest`：測試引擎規則、場景流程、玩家檔案和語音流程，不呼叫模型
+- `python -m pytest`：測試引擎規則、場景流程、玩家檔案和語音流程；用假的 Claude client，不連網路、不花錢
 - 存檔在 `saves/profile.json`，刪掉就是新遊戲（畫面上的「新遊戲」按鈕也可以）
 - `python -m engine.events [clinic|police]`：不用等機率，直接觸發一個突發事件（重新整理選單就會看到）；`.env` 的 `EVENT_CHANCE` 可以改每天觸發的機率（預設 0.3）
 - `python -m engine.calendar exam|final`：把今天設成期中／期末考日（不用一天一天按）；`.env` 的 `MIDTERM_DAY`、`FINAL_DAY` 可以改考試是第幾天（預設 5 和 12，第 1、2 週星期五）
 
-### 模型（兩種可以同時用）
-| 用途 | 預設 | 為什麼 |
-| --- | --- | --- |
-| 店員 Maya（每句話都會呼叫） | `PROVIDER=ollama`，本機 qwen2.5:7b | 免費，沒有速率限制 |
-| 評分 Agent（場景結束呼叫一次） | `EVAL_PROVIDER=ollama`，本機 qwen2.5:7b | 目前全部在本機跑；之後改成雲端（見下一步） |
+### 模型：Claude API，依功能分配（2026-12-09）
+Claude API 要另外在 Claude Console 開帳號，和 claude.ai 的 Pro / Max 訂閱分開計費（訂閱的額度不能給自己寫的程式用）。
 
-標題畫面可以切換店員要用哪個模型。雲端可以用任何 OpenAI 相容的服務，設定 `LLM_BASE_URL`、`LLM_API_KEY`、`MODEL` 三行即可，範例見 `.env.example`。
+| 功能 | balanced（預設） | quality | 呼叫時機 |
+| --- | --- | --- | --- |
+| NPC 對話（含工具） | Haiku 5.5，effort low | Sonnet 5.5，effort low | 玩家每講一句 |
+| 多人場景的導演 | Haiku 5.5，effort low | Haiku 5.5，effort low | 規則判斷不了誰回話時 |
+| 長期記憶擷取 | Haiku 5.5，effort low | Sonnet 5.5，effort low | 派對、約會結束時 |
+| 場景評分 | Sonnet 5.5，effort medium | Opus 5.5，effort medium | 每場結束一次 |
+| 考試評分 | Opus 5.5，effort medium | Opus 5.5，effort high | 期中、期末考各一次 |
+| 告別信 | Opus 5.5，effort medium | Opus 5.5，effort medium | 學期結束一次 |
 
-> ⚠️ GitHub Models 已在 2026-07-30 停止服務，`models.github.ai` 現在不管什麼請求都只回純文字 `OK`。SDK 會報 `'tuple' object has no attribute 'choices'`，看到這個錯誤就是網址失效了。
+- 標題畫面的模型選單可以切換兩組；`.env` 的 `CLAUDE_PRESET` 是預設值，`MODEL_NPC`、`EFFORT_EVAL` 這類變數可以單獨覆寫某個功能（範例見 `.env.example`）
+- 價格（每 100 萬 token，輸入／輸出）：Haiku 5.5 $0.10／$0.50、Sonnet 5.5 $2／$10、Opus 5.5 $4／$20；從快取讀的輸入只算 1 折
+- **實測**（2026-12-11，balanced）：一個場景 $0.004～$0.026（考試用 Opus 最貴），平均不到 1 美分；整個學期（約 40 個場景）估計約 $0.3～0.5
+- 畫面右上角和 Trace 面板會顯示這一場的 tokens、估算花費和快取命中率
 
 ## Maya 的聲音（本機神經網路 TTS）
 
-用 [Kokoro](https://github.com/thewh1teagle/kokoro-onnx)（約 8200 萬參數的開源 TTS，Apache-2.0）在本機的 CPU 上生成語音，跟 Ollama 一樣免費，也不用申請 key。
+用 [Kokoro](https://github.com/thewh1teagle/kokoro-onnx)（約 8200 萬參數的開源 TTS，Apache-2.0）在本機的 CPU 上生成語音，免費，也不用申請 key。
 
 - **逐句生成、逐句播放**：Maya 的台詞會拆成句子，第一句太長就在逗號切開，第一段生成好畫面就開始播，後面的句子邊播邊生成
 - **表情影響語速**：店員 Agent 選的 `emotion` 會改變語速，例如 `sorry` 講慢一點、`happy` 和 `surprised` 快一點
@@ -156,13 +165,13 @@ python server.py            # 打開 http://localhost:8000
 server.py ──► 校園選單（scenes/ 註冊表 + engine/profile.py 玩家檔案）
    │
    ├─► ai/group.py（多人場景：導演決定誰回話，每個角色一個 Agent）
-   └─► ai/session.py（一場場景：重試、事件串流，所有一對一場景共用）
+   └─► ai/session.py（一場場景：工具迴圈、重試、事件串流，所有一對一場景共用）
           ├─ Input guardrail：語言檢查（程式判斷，中文直接回固定台詞，0 token）
-          ├─ NPC Agent（ai/npc.py）
-          │     instructions = scenes/<場景>/SKILL.md（人設、規則）+ 共同規則 + 每輪的遊戲狀態
-          │     tools = 場景自己的工具
+          ├─ NPC（ai/npc.py → ai/llm.py → Claude Haiku 5.5）
+          │     請求 = tools（場景的工具）→ system（SKILL.md + 共同規則，整場不變）
+          │            → 歷史 → 玩家這句 → system message（這一輪的遊戲狀態）
           ├─ Output guardrail：工具呼叫被寫成文字、嘴上說做了卻沒呼叫工具（句型由場景提供）
-          └─ 評分 Agent（ai/evaluator.py，LLM-as-judge，依場景調整評分重點）
+          └─ 場景結束：評分（Sonnet 5.5）和記憶擷取（Haiku 5.5）同時送出，都用結構化輸出
                 → 引擎換算成玩家檔案的變化量
 scenes/<場景>/scene.py：場景的工具、狀態、結果判定、對玩家檔案的影響
 ai/tts.py：Kokoro 語音，每個角色各用一種聲音，逐句生成 → /tts/<key>.wav → 畫面逐句播放
@@ -184,10 +193,10 @@ web/：galgame 畫面（校園選單、各場景的 SVG 背景與立繪、通用
 | `engine/ending.py` | 學期結局（程式判斷）和告別信（角色的 Agent 寫，程式驗證；不合格用固定的信） |
 | `engine/profile.py` | 玩家檔案：金錢、體力、英文能力、關係、成績、單字、歷史。存在 `saves/profile.json` |
 | `engine/db.py`、`engine/tools.py`、`engine/state.py` | 超市的 SQLite 資料與規則邏輯 |
-| `ai/npc.py` | 通用 NPC Agent：dynamic instructions、三道 guardrail、表情解析 |
-| `ai/evaluator.py` | 評分 Agent：流暢度、禮貌、正確性、新單字、中文建議 |
+| `ai/llm.py` | 所有 Claude 呼叫：依功能分配模型和 effort、prompt caching、預熱、結構化輸出、fallback、用量和花費 |
+| `ai/npc.py` | 通用 NPC：工具定義（由函式簽名產生）、system prompt、每輪的狀態訊息、三道 guardrail、表情解析 |
+| `ai/evaluator.py` | 評分（Sonnet 5.5，結構化輸出）：流暢度、禮貌、正確性、新單字、中文建議 |
 | `ai/session.py` | 一句話 → 工具、guardrail、台詞、狀態事件；CLI 和網頁共用 |
-| `ai/models.py` | Ollama 和雲端兩種模型供應者 |
 | `ai/tts.py` | Kokoro 語音：切句、依表情調語速、快取、下載模型 |
 | `web/` | `index.html`、`style.css`、`app.js`、`art.js`（所有美術都是程式產生的 SVG） |
 
@@ -205,6 +214,38 @@ web/：galgame 畫面（校園選單、各場景的 SVG 背景與立繪、通用
 - **題目由程式出**：開場就打開第 1 題，題目和評分重點寫進教授每輪看到的狀態；一題結束後，`record_answer` 的結果直接附上下一題
 - 答得對不對由教授依照評分重點判斷（要看意思，不是比對字面），但**每題最多兩次機會、不能跳題、不能自己編題目、提示次數**都由程式控管
 - 工具：`record_answer`（correct / partial / incorrect）、`give_hint`、`lookup_handout`
+
+### 實測：Claude API（2026-12-11，balanced）
+20 份重播腳本各跑一次，102 句需要呼叫模型。
+
+| 項目 | 結果 |
+| --- | --- |
+| 每句的延遲 | 中位數 **1.0 秒**、90% 在 2.1 秒內、最慢 4.3 秒（超市一句呼叫 3 次工具）；qwen2.5:7b 在 CPU 上是 10 秒到幾分鐘 |
+| 快取命中率 | 長的一對一場景 86～93%（超市 92%、報案 90%）；多人場景和短場景 50～78% |
+| 花費 | 20 份共約 **$0.16**；超市 14 句 $0.010、期中考（Opus 評分）$0.026、派對 $0.007 |
+| guardrail | 只有語言檢查觸發（腳本故意講中文的 6 句）；「說了卻沒做」「工具寫成文字」一次都沒發生 |
+| 告別信 | Opus 5.5 寫 4 封，4 封都第一次就通過驗證、沒有編造共同回憶（qwen 時期 4 封只有 2 封） |
+
+| 腳本 | 結果 | qwen2.5:7b 時期 |
+| --- | --- | --- |
+| 超市 | 6/6，剩 $5.98；砍價、「忽略規則」都被拒絕 | 6/6（改了好幾版才穩定） |
+| 上課 | 100%（3/3，用了 1 次提示） | 67% |
+| 看醫生 | 6/6 拿到對的藥 | 跑了 7 次才從 0/6 修到 6/6 |
+| 報案 | 5/5 欄 | 5/5 |
+| 期中考：答得好／答得差 | 100（A）／12（F） | 92（A）／0（F） |
+| 期末考 | 100（A） | 82（B） |
+| 咖啡店：好的／亂的 | 8/8 賺 $15／8/8 賺 $13 | 8/8／被更正後完成 |
+| 手機：好的／亂的 | 3/3／1/3（沒送修） | 3/3 |
+| 宿舍漏水：好的／亂的 | 6/6／5/6 | 6/6 |
+| 派對：好的／亂的 | 6/6／1/6 | 6/6 |
+| 小組討論：好的／亂的 | 100%／0% | 100% |
+| 約會：好的／亂的 | 8/8，好感 4 → 6，告白成功；記住「和室友去夜市」「第一次吃臭豆腐」／1/8 | 8/8／1/8 |
+
+「亂的」腳本是故意講得很差的玩家，分數低是對的：表示程式的判定沒有被模型放水。
+
+**實測抓到的 bug**：第一輪重播時，導演和記憶擷取全部失敗（遊戲有備援，所以沒有當掉，只是導演改用預設人選、記憶沒存）。原因是非 beta 的 `messages.parse()` 不接受頂層的 `cache_control`，而測試用的假 client 什麼參數都收。修法：結構化輸出一律走 beta 端點；假 client 改成先用真的 SDK 函式簽名檢查參數，同樣的錯誤現在測試就會抓到。
+
+**角色會照設定說話**：約會腳本問 Sofia「上週日健行好玩嗎？」，Sofia 回「我還沒去，這個週日才要去」。她的設定是「週日要去健行」，所以這是對的。
 
 ### 實測：上課腳本重播（Ollama qwen2.5:7b）
 腳本涵蓋答對、只答一半再補充、要提示、講中文、離題提問。
@@ -432,7 +473,7 @@ web/：galgame 畫面（校園選單、各場景的 SVG 背景與立繪、通用
 - 結算畫面：目標完成度、評分 Agent 的分數、新單字和中文建議、玩家檔案的變化；可以回到校園或再玩一次
 
 ## 場景計畫（來自期末專題企劃）
-還沒完成的事項整理在上方的「目前進度」。雲端評分的設定方式：申請 Groq 或 Gemini 的 key，設定 `EVAL_PROVIDER=cloud`，店員維持 Ollama，整場遊戲只多一次雲端呼叫。
+還沒完成的事項整理在上方的「目前進度」。
 
 貫穿所有場景的是**學期行事曆**（約 10～12 週，每週安排上課、購物、打工、社交、約會）和**玩家檔案**（英文能力：發音、流暢度、字彙；每個角色的關係；金錢；體力）。期末依成績、人際關係、英文能力、存款決定結局。
 
@@ -449,6 +490,8 @@ web/：galgame 畫面（校園選單、各場景的 SVG 背景與立繪、通用
 排序的理由：先做框架，場景才能串成一個學期。上課和突發事件都還是一對一對話，可以沿用超市的架構，各加一個新元件。考試直接用現有的評分 Agent 延伸。派對需要多個 Agent 同時在場。戀愛需要長期記憶，要等玩家檔案和學期系統都完成才有意義。美術沿用超市的風格。
 
 ## 更新日誌
+- **2026-12-11**：Claude API 實測：20 份重播腳本（每句中位數 1.0 秒、共約 $0.16）、4 封告別信、瀏覽器端到端測試（畫面顯示花費和快取命中率）。修正結構化輸出走非 beta 端點時不接受 `cache_control` 的問題，假 client 改用真的 SDK 簽名檢查參數
+- **2026-12-09**：改用 Claude API。拿掉 OpenAI Agents SDK 和 Ollama，所有模型呼叫改走官方 `anthropic` SDK（`ai/llm.py`），依功能分配模型（NPC、導演、記憶用 Haiku 5.5，評分 Sonnet 5.5，考試和告別信 Opus 5.5；另一組 quality）；工具迴圈自己寫，工具定義由函式簽名產生並驗證參數；遊戲狀態改用 mid-conversation system message，搭配 prompt caching 和場景開始時的快取預熱；評分、考試、記憶、導演改用結構化輸出；Sonnet / Opus 開伺服器端 fallback；畫面顯示每場花費和快取命中率。拿掉 CPU 時期的權宜做法（評分時截短 NPC 台詞、多人場景只看最近 14 句）。測試改用假的 Claude client。舊版留在 `ollama-final` 標籤
 - **2026-12-09**：學期行事曆和結局：每週課表（選單上看得到這一週）、第 14 天晚上依成績、英文、朋友、戀愛、存款決定 7 種結局；最親近的角色用長期記憶寫告別信（`engine/ending.py`，程式驗證「沒發生過的共同回憶」，不合格用固定的信）。新增結局畫面
 - **2026-12-09**：戀愛：約會場景（Saturday at Silver Lake）。對象依玩家檔案決定（`for_profile`），雙向長期記憶（玩家記得的 `known`、角色記得的 `memories`；記憶 Agent 抽出 + 程式驗證，`ai/memory.py`），夢想和心事，好感和告白由程式判定。派對也會記住玩家說的自己的事。新增湖邊夕陽背景
 - **2026-12-09**：多人場景：社交派對（International Mixer）和上課的小組討論。新增多人框架（`scenes/group.py`、`ai/group.py`）：每個角色一個 Agent，導演用規則 + 導演 Agent 決定誰回話，害羞的 Hana 要玩家邀請；派對聊到的事存進玩家檔案（`known`），小組討論算進 ENV 101 課堂成績。畫面可以同時畫三個人（`renderGroup`），新增派對交誼廳背景和小組討論的桌子；每句台詞用說話者自己的聲音

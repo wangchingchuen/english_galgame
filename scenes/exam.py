@@ -11,8 +11,8 @@ import re
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field
-from agents import Agent, Runner
 
+from ai import llm
 from ai.npc import NpcReply, is_not_english
 from engine import calendar
 from engine.context import SceneContext
@@ -314,15 +314,16 @@ class ExamScene(SceneDef):
         return snap
 
     # ---------- 評分與結果 ----------
-    async def grade_with(self, provider, ctx: ExamContext, transcript) -> dict | None:
+    async def grade_with(self, preset, ctx: ExamContext, transcript, usage=None) -> dict | None:
         if not any(ctx.answers):
             ctx.parts, ctx.grader = program_scores(ctx), "program"
             return None
         try:
-            agent = Agent(name="Grader", instructions=GRADER_PROMPT, model=provider.build(), output_type=ExamScore)
-            s: ExamScore = (await Runner.run(agent, grader_task(ctx), max_turns=1)).final_output
+            resp = await llm.call("exam", system=GRADER_PROMPT.strip(), schema=ExamScore, usage=usage, preset=preset,
+                                  messages=[{"role": "user", "content": grader_task(ctx)}])
+            s: ExamScore = resp.parsed_output
             ctx.parts, ctx.grader = merge(ctx, s), "agent"
-        except Exception as e:   # CPU 上逾時、JSON 壞掉：只用程式評分，考試成績照樣出來
+        except Exception as e:   # 網路斷線、API 錯誤：只用程式評分，考試成績照樣出來
             print(f"[exam grader] {type(e).__name__}: {e}")
             ctx.parts, ctx.grader = program_scores(ctx), "program"
             return None

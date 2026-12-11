@@ -218,6 +218,8 @@ function handle(msg) {
     case 'usage':
       game.tokTurn = Number(msg.tokens) || 0;
       game.tokTotal = Number(msg.total) || game.tokTotal + game.tokTurn;
+      if (msg.cost != null) game.cost = Number(msg.cost) || 0;
+      if (msg.cache_hit != null) game.cacheHit = Number(msg.cache_hit) || 0;
       traceAdd('usage', msg);
       updateTok();
       if (game.turnPending) { game.turnPending = false; game.waiting = false; updateInputState(); }
@@ -551,7 +553,7 @@ el.newGameBtn.addEventListener('click', () => {
   resetNewGameBtn();
   if (send({ type: 'new_game' })) { game.lastDay = null; toast('🌱 新遊戲開始 New game started'); }
 });
-el.endDayBtn.addEventListener('click', () => { send({ type: 'end_day' }); });
+el.endDayBtn.addEventListener('click', () => { send({ type: 'end_day', provider: game.provider || el.providerSel.value }); });
 function updateMenuButtons() {
   el.endDayBtn.disabled = !game.connected;
   el.newGameBtn.disabled = !game.connected;
@@ -575,6 +577,8 @@ function npcIsMale() {
 function onScene(msg) {
   game.awaitingScene = false;
   game.scene = msg;
+  game.tokTurn = 0; game.tokTotal = 0; game.cost = null; game.cacheHit = 0;   // 用量每一場重新算
+  updateTok();
   game.sceneId = msg.id || game.sceneId;
   game.npcName = msg.npc || game.npcName;
   if (msg.person) { setScenePerson(game.sceneId, msg.person); game.artScene = null; } // date: who comes depends on the save
@@ -1128,7 +1132,8 @@ function traceAdd(kind, m) {
     d.textContent = `⚠ guardrail ${m.name}: ${m.detail ?? ''}`;
   } else if (kind === 'usage') {
     d.classList.add('tr-usage');
-    d.textContent = `Σ tokens turn ${m.tokens} · total ${m.total}`;
+    d.textContent = `Σ tokens turn ${m.tokens} · total ${m.total}` + (m.cost != null
+      ? ` · $${Number(m.cost).toFixed(4)} · cache ${Math.round((Number(m.cache_hit) || 0) * 100)}%` : '');
   } else if (kind === 'err') {
     d.classList.add('tr-err');
     d.textContent = `✖ error: ${m.message ?? ''}`;
@@ -1139,7 +1144,11 @@ function traceAdd(kind, m) {
   el.traceList.appendChild(d);
   if (atBottom) el.traceList.scrollTop = el.traceList.scrollHeight;
 }
-function updateTok() { el.tokInfo.textContent = `tokens · turn ${game.tokTurn} · total ${game.tokTotal}`; }
+function updateTok() {
+  // 這一場的用量：token、估算花費（美元）、prompt cache 命中率（越高越快、越便宜）
+  el.tokInfo.textContent = `tokens · turn ${game.tokTurn} · total ${game.tokTotal}`
+    + (game.cost != null ? ` · $${game.cost.toFixed(4)} · cache ${Math.round((game.cacheHit || 0) * 100)}%` : '');
+}
 
 // ---------- start / title ----------
 el.startBtn.addEventListener('click', () => {
