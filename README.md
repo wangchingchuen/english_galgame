@@ -53,7 +53,8 @@
 | 畫面 | SVG 背景與立繪（6 種表情；通用角色產生器 `renderPerson` 可以換髮型、衣服、配件）、通用 HUD、講義面板、LOG、Trace 面板、結算畫面 |
 | 改用 Claude API | 所有模型呼叫改成官方 `anthropic` SDK，依功能分配模型（NPC Haiku 5.5、評分 Sonnet 5.5、考試和告別信 Opus 5.5）；prompt caching、場景開始時預熱快取、結構化輸出、伺服器端 fallback；畫面顯示每場的花費和快取命中率。實測 20 份重播腳本：每句中位數 1.0 秒、整份約 $0.16 |
 | 模擬玩家 Agent | Claude（Sonnet 5.5）扮演四種程度的留學生（初學者 A2、中級 B1、高級 C1、搗蛋鬼），只看得到玩家畫面上的資訊，自動玩完 12 個場景；產生 48 份新的重播劇本和評估報告 `docs/sim_report.md`，找到並修好宿舍漏水的 3 個解析問題 |
-| 開發工具 | 155 個測試（用假的 Claude client，不連網路）、`replay.py` 重播腳本、終端機版、WebSocket 協定文件 |
+| MCP server | `mcp_server.py`：6 個工具（列出場景、開始、說話、結束拿評分、列出場景工具、直接用場景工具）＋ 2 種資源（場景的 SKILL.md、講義／情境卡）；用 stdio 接 Claude Code 或 Claude Desktop |
+| 開發工具 | 161 個測試（用假的 Claude client，不連網路）、`replay.py` 重播腳本、終端機版、WebSocket 協定文件 |
 
 ### ⬜ 還沒完成
 **場景**：企劃裡的場景都做完了（優化項目見下方）。
@@ -64,7 +65,6 @@
 **AI 與效能**
 - 語音輸入改用本機 Whisper（現在的 Web Speech API 只支援 Chrome/Edge，而且要連網）
 - LLM 還在產生文字時就先生成第一句語音，縮短句子間的停頓
-- 把場景工具包成 MCP server
 
 **已知問題**
 - 下方「實測：Claude API」以外的實測各節，都是 Ollama qwen2.5:7b 時期的紀錄；Claude 版本的每份腳本只跑了一次
@@ -100,6 +100,8 @@
 | 結構化輸出 | 評分、考試評分、記憶、導演 | `messages.parse(output_format=Pydantic 模型)`，拿到的一定是合格的 JSON；導演的名字用 `Literal` 限制只能選名單上的人 |
 | 伺服器端 fallback | Sonnet / Opus 的請求 | `fallbacks: "default"`：萬一被安全分類器誤擋，同一個請求自動換模型重跑 |
 | 本機神經網路 TTS | `ai/tts.py` | Kokoro（ONNX，CPU），逐句串流生成、快取、依 NPC 表情調語速 |
+| 模擬玩家（User simulator） | `ai/simulator.py` | 另一個 Agent 扮演不同程度的玩家，只看玩家畫面上的資訊，用結構化輸出決定下一句和要不要結束；自動產生測試劇本和評估報告 |
+| MCP server | `mcp_server.py` | 把場景、對話和場景工具開放給任何 MCP 客戶端（Claude Code、Claude Desktop）；外部 Agent 可以當玩家，也可以直接用 NPC 的工具，遊戲規則一樣有效；沙盒、不寫存檔 |
 | 自動化評估 | `replay.py`、`tests/` | 固定腳本重播比較不同版本和模型；測試用假的 Claude client（`tests/fake_claude.py`）；Trace 面板顯示每次工具呼叫、guardrail 事件、tokens、花費和快取命中率 |
 
 ## 執行
@@ -216,6 +218,30 @@ web/：galgame 畫面（校園選單、各場景的 SVG 背景與立繪、通用
 | "It says the sink and a slow drip, **but it's actually** the ceiling…" 兩個地點都出現 → 不確定，句首的 Yes 直接送出錯的維修單 | 更正句以最後一個轉折（but / actually / instead / should be）後面為準；有改到欄位就不會送出 |
 
 修好之後宿舍四種程度都是 5/5。
+
+## MCP server（2026-12-11）
+`mcp_server.py` 用官方 `mcp` SDK（`MCPServer`）把遊戲開放給 MCP 客戶端。在 Claude Code 裡加上：
+
+```bash
+claude mcp add galgame -- python C:/path/to/english_galgame/mcp_server.py
+```
+
+| 工具 | 做什麼 |
+| --- | --- |
+| `list_scenes` | 所有場景：id、標題、NPC、目標、是不是突發事件、有沒有工具 |
+| `start_scene(scene_id, preset)` | 開一場（沙盒），回傳 `session_id`、目標、NPC 的開場白、玩家畫面（任務清單、講義或情境卡） |
+| `say(session_id, text)` | 用英文說一句，回傳 NPC 的回話、NPC 用了哪些工具、guardrail 事件、更新後的畫面 |
+| `end_scene(session_id)` | 結束，回傳完成幾項、英文評分、建議、新單字、花費 |
+| `scene_tools(scene_id)` | 場景 NPC 的工具（名稱、說明、JSON schema）；多人場景和沒有工具的場景是空的 |
+| `use_scene_tool(session_id, name, arguments)` | 自己當 NPC 直接用工具；參數一樣用 pydantic 驗證，遊戲規則一樣有效（沒問過敏不能開藥） |
+
+資源：`game://scenes/{id}/skill`（場景的 SKILL.md）、`game://scenes/{id}/handout`（講義或情境卡）。
+
+- **沙盒**：MCP 開的場景不讀寫 `saves/`（約會用暫存的示範存檔），打工和突發事件用固定的情境卡；一個連線最多同時開 8 場
+- **錯誤**：場景或 session 不存在、超過上限時回傳 `is_error` 和原因，客戶端看得到（用 `ToolError`，不會被當成伺服器當掉而藏起訊息）
+- **stdout**：stdio 協定用 stdout，mcp 2.x 服務期間會把 fd 1 導到 stderr，遊戲裡的 `print` 不會弄壞協定
+- **測試**：`tests/test_mcp.py` 用 MCP `Client` 在同一個 process 連線，走真的協定
+- **實測**（2026-12-11）：用 stdio 啟動、真的 Claude API 玩看醫生：每句 2.0～2.5 秒，醫生照常呼叫 `record_symptom`、`examine`、`prescribe`；一場 $0.0055、快取命中 78%。用 `use_scene_tool` 直接開藥會被擋（還沒問過敏）
 
 ## 場景框架與玩家檔案
 - **一天的流程**：校園選單 → 選場景（消耗體力：超市 10、上課 15、期中考 20、突發事件 10）→ 對話 → 結果 → 回到選單。體力不夠時場景會鎖住，按「結束今天」進入下一天、體力回滿
@@ -507,6 +533,7 @@ web/：galgame 畫面（校園選單、各場景的 SVG 背景與立繪、通用
 排序的理由：先做框架，場景才能串成一個學期。上課和突發事件都還是一對一對話，可以沿用超市的架構，各加一個新元件。考試直接用現有的評分 Agent 延伸。派對需要多個 Agent 同時在場。戀愛需要長期記憶，要等玩家檔案和學期系統都完成才有意義。美術沿用超市的風格。
 
 ## 更新日誌
+- **2026-12-11**：MCP server：6 個工具＋ 2 種資源，沙盒不寫存檔；用 stdio 和真的 Claude API 實測
 - **2026-12-11**：模擬玩家 Agent：四種程度 × 12 個場景，產生 48 份重播劇本和評估報告；修正宿舍漏水解析否定句、插座子句、更正句的問題
 - **2026-12-11**：Claude API 實測：20 份重播腳本（每句中位數 1.0 秒、共約 $0.16）、4 封告別信、瀏覽器端到端測試（畫面顯示花費和快取命中率）。修正結構化輸出走非 beta 端點時不接受 `cache_control` 的問題，假 client 改用真的 SDK 簽名檢查參數
 - **2026-12-09**：改用 Claude API。拿掉 OpenAI Agents SDK 和 Ollama，所有模型呼叫改走官方 `anthropic` SDK（`ai/llm.py`），依功能分配模型（NPC、導演、記憶用 Haiku 5.5，評分 Sonnet 5.5，考試和告別信 Opus 5.5；另一組 quality）；工具迴圈自己寫，工具定義由函式簽名產生並驗證參數；遊戲狀態改用 mid-conversation system message，搭配 prompt caching 和場景開始時的快取預熱；評分、考試、記憶、導演改用結構化輸出；Sonnet / Opus 開伺服器端 fallback；畫面顯示每場花費和快取命中率。拿掉 CPU 時期的權宜做法（評分時截短 NPC 台詞、多人場景只看最近 14 句）。測試改用假的 Claude client。舊版留在 `ollama-final` 標籤
