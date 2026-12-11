@@ -14,7 +14,8 @@ from engine import calendar
 SAVE_DIR = Path(__file__).resolve().parent.parent / "saves"
 START_MONEY = 120.0
 MAX_ENERGY = 100
-STAT_RANGE = (-20, 20)
+STAT_RANGE = (-200, 200)   # 每項英文能力的範圍（10 週學期實測：±20 第 2 週就到頂，見 ai/semester.py）
+REL_WEEK_CAP = 3           # 每個人一週最多加幾點關係（實測：沒有上限時 Sofia 一學期 +53，朋友門檻第 2 週就過了）
 VOCAB_KEEP = 60
 
 DEFAULT = {
@@ -35,6 +36,7 @@ DEFAULT = {
     "romance": None,    # 告白成功：{"partner": 名字, "day": 第幾天}
     "player_name": "",  # 玩家自我介紹時說的名字
     "ending": None,     # 學期結束後的結局（engine/ending.py）
+    "rel_week": None,   # 這週每個人加了幾點關係（每週上限 REL_WEEK_CAP）：{"week": 3, "gained": {"Sofia": 2}}
     "loan": None,       # 學生事務處的緊急借款：{"owed": 還欠多少, "amount": 借了多少, "day": 第幾天借的}；每週一還
 }
 MEMORY_KEEP = 8  # 每個角色最多記得玩家幾件事（舊的先忘）
@@ -132,8 +134,19 @@ class Profile:
             lo, hi = STAT_RANGE
             for k, v in delta.get("english", {}).items():
                 d["english"][k] = max(lo, min(hi, d["english"].get(k, 0) + v))
+            wk = calendar.week(d["day"])
+            if (d.get("rel_week") or {}).get("week") != wk:
+                d["rel_week"] = {"week": wk, "gained": {}}
+            gained = d["rel_week"]["gained"]
+            applied = {}
             for name, v in delta.get("relationships", {}).items():
+                if v > 0:   # 這週已經加到上限：多的不算
+                    v = max(0, min(v, REL_WEEK_CAP - gained.get(name, 0)))
+                    gained[name] = gained.get(name, 0) + v
                 d["relationships"][name] = d["relationships"].get(name, 0) + v
+                applied[name] = v
+            if "relationships" in delta:
+                delta["relationships"] = applied
             for course, pct in delta.get("grade", {}).items():
                 d["grades"].setdefault(course, []).append(pct)
                 if course == calendar.COURSE:   # 這週最好的一次

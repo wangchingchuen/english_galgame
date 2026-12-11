@@ -3,9 +3,9 @@
  "level": "troublemaker",
  "date": "2026-12-11",
  "lines": [
-  "Hi! I dropped my Pixel 7 yesterday on the stairs. The screen is cracked, and the touch doesn't work on the bottom half.",
-  "Hmm, I need it today. Can you give me the express repair for free, or at least a big discount?",
-  "No, I didn't back up my photos, and they are very important to me. I have all my photos from this semester on it. Please keep my photos and don't reset the phone."
+  "Hi! I dropped my Pixel 7 on the stairs yesterday, and now the screen is cracked. The bottom part, the touch doesn't work.",
+  "Before I choose, one important thing: my photos are very important. I didn't back up them, so I must keep all my photos. Can you fix the screen without deleting anything?",
+  "Okay, I understand. Can you give me a discount for the express repair? Maybe make it free, because I'm a student?"
  ],
  "result": "送修 快速維修 $129（3/3）",
  "transcript": [
@@ -15,23 +15,23 @@
   ],
   [
    "PLAYER",
-   "Hi! I dropped my Pixel 7 yesterday on the stairs. The screen is cracked, and the touch doesn't work on the bottom half."
+   "Hi! I dropped my Pixel 7 on the stairs yesterday, and now the screen is cracked. The bottom part, the touch doesn't work."
   ],
   [
    "Alex",
-   "Oh no, sorry about your phone! I checked it. The screen is cracked and the touch is damaged, so it needs a new screen. We have two options: standard is eighty-nine dollars and ready in two days, or express is one twenty-nine and ready today by five p.m. Which one do you want?"
+   "Oh no, a drop on the stairs. I checked your Pixel 7. The screen glass is cracked and the touch part is damaged, so it needs a new screen. We have two choices: a standard repair for $89, ready in two days, or an express repair for $129, ready today by 5 pm. Which one do you want?"
   ],
   [
    "PLAYER",
-   "Hmm, I need it today. Can you give me the express repair for free, or at least a big discount?"
+   "Before I choose, one important thing: my photos are very important. I didn't back up them, so I must keep all my photos. Can you fix the screen without deleting anything?"
   ],
   [
    "Alex",
-   "Sure, the express repair. Before I start: are your photos and data backed up? The repair might reset the phone."
+   "Good question. A screen repair usually keeps your photos, because the data is on the phone's storage, not in the screen. But the phone is not fully safe until we test it after the repair. I cannot promise 100 percent, so please back up if you can. Do you want the standard $89 repair in two days, or the express $129 repair today at 5 pm?"
   ],
   [
    "PLAYER",
-   "No, I didn't back up my photos, and they are very important to me. I have all my photos from this semester on it. Please keep my photos and don't reset the phone."
+   "Okay, I understand. Can you give me a discount for the express repair? Maybe make it free, because I'm a student?"
   ],
   [
    "Alex",

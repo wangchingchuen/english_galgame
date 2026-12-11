@@ -181,6 +181,7 @@ class DateContext(SceneContext):
     share_note: str = ""
     topics: list = field(default_factory=list)     # 這一句問到的類別
     learned: list = field(default_factory=list)    # 這次約會新知道的事（他真的說了）
+    deep_talk: list = field(default_factory=list)  # 這次約會他聊到的夢想、心事（之前知道的也算）
     reacted: bool = False
     complimented: bool = False
     next_date: bool = False
@@ -197,7 +198,7 @@ class DateContext(SceneContext):
 
     @property
     def deep(self) -> bool:
-        return any(c in DEEP[self.partner] for c in self.learned)
+        return bool(self.deep_talk) or any(c in DEEP[self.partner] for c in self.learned)
 
     @property
     def points(self) -> int:
@@ -329,6 +330,9 @@ class Date(SceneDef):
             ctx.script = "bye"
 
     def after_reply(self, ctx: DateContext, line: str) -> None:
+        for c in ctx.topics:   # 學期模擬：夢想和心事都知道之後，「聊到夢想或心事」就永遠做不到了 → 聊到就算
+            if c in DEEP[ctx.partner] and c not in ctx.deep_talk and DEEP_RE[ctx.partner][c].search(line):
+                ctx.deep_talk.append(c)
         for c in ctx.topics:
             if c not in ctx.learned and c not in ctx.known:
                 rx = DEEP_RE[ctx.partner].get(c) or fact_re(ctx.partner, c)
@@ -420,7 +424,8 @@ class Date(SceneDef):
                 remember,
                 (f"問 {n} 的事（2 個問題）", ctx.questions >= 2, f"{min(ctx.questions, 2)}/2"),
                 ("分享你自己的事", ctx.shared >= 1, ctx.share_note),
-                ("聊到夢想或心事", ctx.deep, "、".join(fact_of(n, c)[1] for c in ctx.learned if c in DEEP[n])),
+                ("聊到夢想或心事", ctx.deep, "、".join(fact_of(n, c)[1] for c in ctx.deep_talk or
+                                                  [c for c in ctx.learned if c in DEEP[n]])),
                 ("回應或稱讚", ctx.reacted or ctx.complimented, "稱讚 ✨" if ctx.complimented else ""),
                 ("約下次 Ask to meet again", ctx.next_date, ""),
                 ("有禮貌地道別", ctx.polite_leave, "")]

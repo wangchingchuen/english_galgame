@@ -3,12 +3,13 @@
  "level": "beginner",
  "date": "2026-12-11",
  "lines": [
-  "Good afternoon, Professor Novak. I enjoy the class about plastic pollution. I learn plastic is very bad for ocean animal.",
-  "Urban heat island is city place more hot than countryside. One cause is many building and road. They take heat and not much tree. The problem is people use air conditioner too much, so electricity is high.",
-  "I compare green roof and public transport. I think public transport is more better for big city. It make less car, so air is clean and city is not too hot.",
-  "One problem is public transport is not always on time. Sometime people wait long, so they take car again. The city can add more bus and train, and make a special bus lane."
+  "Good afternoon, Professor. I enjoy the class very much. I learn about plastic pollution, and now I use my own bottle.",
+  "City need change energy because coal and oil make air dirty. Also it make climate change. Two ways are solar power and wind power.",
+  "I compare solar power and wind power. For big city, I think solar is more good. Building have many roof, so we can put solar panel there.",
+  "One problem is solar panel is very expensive. Many building owner cannot pay. 城市可以給補助，讓大家比較容易安裝。",
+  "Sorry, Professor. The city can give money to building owner. Then people can install solar panel more easy. I think this is good solution."
  ],
- "result": "期末考 68 分（D）（3/4）",
+ "result": "期末考 76 分（C）（4/4）",
  "transcript": [
   [
    "Professor Novak",
@@ -16,15 +17,15 @@
   ],
   [
    "PLAYER",
-   "Good afternoon, Professor Novak. I enjoy the class about plastic pollution. I learn plastic is very bad for ocean animal."
+   "Good afternoon, Professor. I enjoy the class very much. I learn about plastic pollution, and now I use my own bottle."
   ],
   [
    "Professor Novak",
-   "Thank you. Now, part 2. Imagine a friend has never heard of an urban heat island. Explain what it is, one cause, and one problem it creates."
+   "Thank you. Now, part 2. Why do cities need to change where their energy comes from, and what are two ways to do it?"
   ],
   [
    "PLAYER",
-   "Urban heat island is city place more hot than countryside. One cause is many building and road. They take heat and not much tree. The problem is people use air conditioner too much, so electricity is high."
+   "City need change energy because coal and oil make air dirty. Also it make climate change. Two ways are solar power and wind power."
   ],
   [
    "Professor Novak",
@@ -32,15 +33,23 @@
   ],
   [
    "PLAYER",
-   "I compare green roof and public transport. I think public transport is more better for big city. It make less car, so air is clean and city is not too hot."
+   "I compare solar power and wind power. For big city, I think solar is more good. Building have many roof, so we can put solar panel there."
   ],
   [
    "Professor Novak",
-   "Thank you. Now, part 4. You said public transport is better for a big city. What is one possible problem with public transport, and how could a city solve it?"
+   "Thank you. Part 4 is my last question. What is one problem with using solar panels on city buildings, and how could a city solve it?"
   ],
   [
    "PLAYER",
-   "One problem is public transport is not always on time. Sometime people wait long, so they take car again. The city can add more bus and train, and make a special bus lane."
+   "One problem is solar panel is very expensive. Many building owner cannot pay. 城市可以給補助，讓大家比較容易安裝。"
+  ],
+  [
+   "Professor Novak",
+   "Please answer in English. This is a speaking exam, so take your time and try again in English."
+  ],
+  [
+   "PLAYER",
+   "Sorry, Professor. The city can give money to building owner. Then people can install solar panel more easy. I think this is good solution."
   ],
   [
    "Professor Novak",

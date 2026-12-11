@@ -3,14 +3,14 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "Hi, thank you. I have a shopping list, but I don't know where the milk is. Can you show me, please?",
-  "Yes, please. Milk is on my list, so I will take it. Next, where can I find eggs? I need a dozen.",
-  "Yes, please, add the eggs. Now I need bread. How much is it, and where is it?",
-  "Yes, please, one loaf is fine. Thank you. Next, I need three apples. Do you have apples, and how much are they?",
-  "Yes, please, add three apples. After that, I need scallions. Do you have them, and how much are they?",
-  "Oh, green onions, I see. Yes, please, add one bunch. The last thing on my list is dish soap. Where is it, and how much is it?",
-  "Yes, please, add the dish soap. Then I think I have everything on my list. Can you tell me the total? I want to make sure it is under my budget.",
-  "Yes, I would like to pay now. Thank you very much for your help, Maya. Goodbye!"
+  "Hi, thank you. I have a shopping list, and I need milk first. Where can I find it, please?",
+  "Okay, milk is in Aisle 5, thank you. Can you tell me where the eggs are? I need one dozen.",
+  "Yes, I also need bread. Where is the bread, and how much is it?",
+  "Great, thank you. Next I need three apples. Where are they, and how much are they?",
+  "Yes, I need scallions too. Where are they, and how much are they?",
+  "Oh, green onions, I see. Last thing, I need dish soap. Where is it, and how much is it?",
+  "Yes, that's everything. I think the total is about $19, so I have enough money. Thank you so much for your help, Maya. Goodbye!",
+  "Thank you, Maya! Sorry, one more thing. My list still isn't checked, so can I pay now? I have $25, and the total is $19.02."
  ],
  "result": "買到 6/6 樣，剩下 $5.98（6/6）",
  "transcript": [
@@ -20,67 +20,67 @@
   ],
   [
    "PLAYER",
-   "Hi, thank you. I have a shopping list, but I don't know where the milk is. Can you show me, please?"
+   "Hi, thank you. I have a shopping list, and I need milk first. Where can I find it, please?"
   ],
   [
    "Maya",
-   "Sure! We have 2% milk in Aisle 5, in the dairy section. It's $4.29 for one gallon. Do you want me to add it to your basket?"
+   "We have 2% milk in Aisle 5, in the dairy section. It's $4.29 for one gallon. Anything else I can help you find?"
   ],
   [
    "PLAYER",
-   "Yes, please. Milk is on my list, so I will take it. Next, where can I find eggs? I need a dozen."
+   "Okay, milk is in Aisle 5, thank you. Can you tell me where the eggs are? I need one dozen."
   ],
   [
    "Maya",
-   "I added the milk to your basket. Eggs are in Aisle 5 too, in the dairy section. They're $3.99 for a dozen. Should I add a dozen to your basket?"
+   "Eggs are in Aisle 5 too, in the dairy section. A dozen is $3.99. Anything else you need?"
   ],
   [
    "PLAYER",
-   "Yes, please, add the eggs. Now I need bread. How much is it, and where is it?"
+   "Yes, I also need bread. Where is the bread, and how much is it?"
   ],
   [
    "Maya",
-   "The eggs are in your basket now. We have whole wheat bread in Aisle 2, in the bakery. It's $3.49 for one loaf. Should I add one loaf for you?"
+   "We have whole wheat bread in Aisle 2, in the bakery. It's $3.49 for one loaf. Anything else?"
   ],
   [
    "PLAYER",
-   "Yes, please, one loaf is fine. Thank you. Next, I need three apples. Do you have apples, and how much are they?"
+   "Great, thank you. Next I need three apples. Where are they, and how much are they?"
   ],
   [
    "Maya",
-   "The whole wheat bread is in your basket. Apples are in Aisle 1, in produce. They're $0.89 each, and we have plenty. Should I add three?"
+   "Apples are in Aisle 1, in the produce section. They're $0.89 each. Anything else on your list?"
   ],
   [
    "PLAYER",
-   "Yes, please, add three apples. After that, I need scallions. Do you have them, and how much are they?"
+   "Yes, I need scallions too. Where are they, and how much are they?"
   ],
   [
    "Maya",
-   "Three apples are in your basket. Scallions are called green onions here, so it's the same thing. They're in Aisle 1, in produce, and cost $1.29 per bunch. Should I add one bunch?"
+   "Scallions are called green onions here. They're in Aisle 1, in produce, and it's $1.29 per bunch. Anything else?"
   ],
   [
    "PLAYER",
-   "Oh, green onions, I see. Yes, please, add one bunch. The last thing on my list is dish soap. Where is it, and how much is it?"
+   "Oh, green onions, I see. Last thing, I need dish soap. Where is it, and how much is it?"
   ],
   [
    "Maya",
-   "The green onions are in your basket. Dish soap is in Aisle 7, in the household section. It's $3.29 for one bottle. Should I add it?"
+   "Dish soap is in Aisle 7, in the household section. It's $3.29 for one bottle. That's everything on your list, right?"
   ],
   [
    "PLAYER",
-   "Yes, please, add the dish soap. Then I think I have everything on my list. Can you tell me the total? I want to make sure it is under my budget."
+   "Yes, that's everything. I think the total is about $19, so I have enough money. Thank you so much for your help, Maya. Goodbye!"
   ],
   [
    "Maya",
-   "Dish soap is in your basket now. Your total is $19.02, so you're under your $25.00 budget. Would you like to pay now?"
+   "I put everything in your basket for you. Your total is about $19.02, so you're good on money. Have a great day, and good luck with your studies!"
   ],
   [
    "PLAYER",
-   "Yes, I would like to pay now. Thank you very much for your help, Maya. Goodbye!"
+   "Thank you, Maya! Sorry, one more thing. My list still isn't checked, so can I pay now? I have $25, and the total is $19.02."
   ],
   [
    "Maya",
-   "Thank you for shopping at Maple Corner Market! You paid $19.02, and you have $5.98 left. Have a great day, goodbye!"
+   "Payment went through, $19.02, and you have $5.98 left. Thank you for shopping at Maple Corner Market, Maya's glad to help. Have a wonderful day, goodbye!"
   ]
  ]
 }

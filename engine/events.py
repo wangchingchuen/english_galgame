@@ -10,7 +10,7 @@ import os
 import random
 import sys
 
-EVENT_CHANCE = float(os.getenv("EVENT_CHANCE", "0.3"))
+EVENT_CHANCE = float(os.getenv("EVENT_CHANCE", "0.2"))   # 學期模擬：0.3 時 70 天有 27 次，太多了
 KINDS = ("clinic", "police", "phone", "dorm")
 SICK_PENALTY = 40  # 生病沒看醫生：隔天體力上限少這麼多
 DORM_PENALTY = 20  # 漏水沒報修 / 插座附近漏水沒講：隔天體力少這麼多
@@ -245,7 +245,9 @@ def new_day(data: dict, rng: random.Random, chance: float = EVENT_CHANCE) -> lis
 
     data["energy"] = max(10, data["max_energy"] - penalty)
     if not missed and rng.random() < chance:
-        data["event"] = make_event(rng.choice(KINDS), rng, data["money"])
+        kinds = [k for k in KINDS if k != data.get("last_event")] or list(KINDS)   # 不要連續兩次一樣的
+        data["event"] = make_event(rng.choice(kinds), rng, data["money"])
+        data["last_event"] = data["event"]["kind"]
         if data["event"]["kind"] == "police":
             data["money"] = round(data["money"] - data["event"]["case"]["cash"], 2)
         news.append(f"{data['event']['icon']} {data['event']['title']}")

@@ -3,12 +3,13 @@
  "level": "advanced",
  "date": "2026-12-11",
  "lines": [
-  "Hi, thanks for having me! I'm Amy, an exchange student from Taiwan. Nice to meet you all, and Kofi, that rice smells amazing! Sofia, where are you from?",
-  "I love spicy food, Kofi, so I'm excited to try it! And no, I've never been to Italy, but Milan sounds beautiful. Kofi, where are you from, and what do you study?",
-  "I do like cooking a little, mostly simple Taiwanese dishes, so I'm impressed by your jollof rice! Oh, computer science and snacks, that's a fun mix. Hana, what about you? Where are you from?",
-  "Yes, I've been to Japan once, to Tokyo, and I loved the food there! Osaka is famous for its street food, right? What kind of food do you like from there, Hana?",
-  "I love Taiwanese street food, especially night market snacks like fried chicken and bubble tea! Hana, drawing comics sounds so cool. What kind of comics do you draw?",
-  "I do like comics, especially Japanese manga, so I'd love to see your sketchbook sometime, Hana, but only if you feel comfortable! Anyway, it was really nice talking to all of you, but I have to go now. Thanks, I had a great time. Good night, see you!"
+  "Hi, thanks for having me! I'm Amy, an exchange student from Taiwan. Nice to meet you all, Sofia, Kofi, and Hana! Kofi, the rice is delicious, by the way. Did you make it from scratch?",
+  "Yes, it's my first time here, Sofia! And Kofi, I love spicy food, so please don't make it mild for me! Taiwan has a lot of spicy dishes too. By the way, Sofia, where are you from, and what's your major?",
+  "Oh wow, architecture and computer science, that's great! I'm studying international business here. Sofia, why did you choose architecture? And Hana, we haven't heard from you yet. What about you, Hana?",
+  "Yes, I love the ocean, Hana! Taiwan is an island, so the sea is never far away. Marine biology sounds fascinating. What kind of sea animals do you study?",
+  "Yes, I have, Hana! I once saw one while snorkeling in Taiwan, and it changed color right in front of me. Is it true that octopuses can solve puzzles? Also, how was your week, everyone?",
+  "I do, a little, Hana! I'm not great, but I like doodling. What kind of things do you draw in your sketchbook, maybe sea animals? That sounds fun, how often do you draw?",
+  "I mostly doodle bubble tea and little cartoon cats, nothing fancy! Octopus comics sound adorable, Hana, I'd love to see one sometime. It was really nice talking to you all, but I have to go now. Thanks, I had a great time. See you!"
  ],
  "result": "認識了 3 個朋友，知道 5 件他們的事（6/6）",
  "transcript": [
@@ -18,51 +19,67 @@
   ],
   [
    "PLAYER",
-   "Hi, thanks for having me! I'm Amy, an exchange student from Taiwan. Nice to meet you all, and Kofi, that rice smells amazing! Sofia, where are you from?"
-  ],
-  [
-   "Kofi",
-   "Thank you, Amy! It's my jollof rice, so be careful, it's very spicy. Are you a fan of spicy food?"
+   "Hi, thanks for having me! I'm Amy, an exchange student from Taiwan. Nice to meet you all, Sofia, Kofi, and Hana! Kofi, the rice is delicious, by the way. Did you make it from scratch?"
   ],
   [
    "Sofia",
-   "I'm from Milan, in the north of Italy! It's a beautiful city, but very different from Taiwan, I think. Have you been to Italy before, Amy?"
-  ],
-  [
-   "PLAYER",
-   "I love spicy food, Kofi, so I'm excited to try it! And no, I've never been to Italy, but Milan sounds beautiful. Kofi, where are you from, and what do you study?"
+   "Nice to meet you, Amy! Welcome! Kofi is the rice expert, so you should ask him about that. What about Taiwan? Is it your first time in this country?"
   ],
   [
    "Kofi",
-   "I'm from Accra, the capital of Ghana, so this jollof rice is a little bit of home! I study computer science, but right now I'm studying how to make good snacks. Do you like cooking, Amy?"
+   "Yes, from scratch! It's my jollof rice, the most famous rice in the dorm. Amy, do you like spicy food? Be honest, I can make it mild for you."
   ],
   [
    "PLAYER",
-   "I do like cooking a little, mostly simple Taiwanese dishes, so I'm impressed by your jollof rice! Oh, computer science and snacks, that's a fun mix. Hana, what about you? Where are you from?"
+   "Yes, it's my first time here, Sofia! And Kofi, I love spicy food, so please don't make it mild for me! Taiwan has a lot of spicy dishes too. By the way, Sofia, where are you from, and what's your major?"
+  ],
+  [
+   "Sofia",
+   "I'm from Milan, in the north of Italy! I study architecture, and I'm in my third year. What about you, Amy? What are you studying in Taiwan?"
+  ],
+  [
+   "Kofi",
+   "Ha, Amy, you asked the right person! I'm from Accra, in Ghana, and I study computer science. Sofia is from Milan, so we are both far from home here."
+  ],
+  [
+   "PLAYER",
+   "Oh wow, architecture and computer science, that's great! I'm studying international business here. Sofia, why did you choose architecture? And Hana, we haven't heard from you yet. What about you, Hana?"
+  ],
+  [
+   "Sofia",
+   "Honestly, I love how buildings tell stories about the people who live in them. And hey, Hana, you're next! What's your major?"
   ],
   [
    "Hana",
-   "I'm from Osaka, in Japan. *smiles shyly* Have you been to Japan, Amy?"
+   "Oh, um... I study marine biology. Sea animals, mostly. Amy, do you like the ocean?"
   ],
   [
    "PLAYER",
-   "Yes, I've been to Japan once, to Tokyo, and I loved the food there! Osaka is famous for its street food, right? What kind of food do you like from there, Hana?"
+   "Yes, I love the ocean, Hana! Taiwan is an island, so the sea is never far away. Marine biology sounds fascinating. What kind of sea animals do you study?"
   ],
   [
    "Hana",
-   "Osaka has lots of good street food, yes. *smiles shyly* I'm not sure what my favorite is. I draw comics in my sketchbook, though. What about you, Amy? Do you like Taiwanese street food?"
+   "Um, mostly octopuses and small fish. They are so smart! Amy, have you ever seen an octopus in real life?"
   ],
   [
    "PLAYER",
-   "I love Taiwanese street food, especially night market snacks like fried chicken and bubble tea! Hana, drawing comics sounds so cool. What kind of comics do you draw?"
+   "Yes, I have, Hana! I once saw one while snorkeling in Taiwan, and it changed color right in front of me. Is it true that octopuses can solve puzzles? Also, how was your week, everyone?"
   ],
   [
    "Hana",
-   "Oh, um, thank you! They're just small ones in my sketchbook. *smiles shyly* Do you like comics too, Amy?"
+   "Yes, I think so! I read that they can open jars. Um, my week was good. I bought a new sketchbook at the art store. Amy, do you like to draw?"
   ],
   [
    "PLAYER",
-   "I do like comics, especially Japanese manga, so I'd love to see your sketchbook sometime, Hana, but only if you feel comfortable! Anyway, it was really nice talking to all of you, but I have to go now. Thanks, I had a great time. Good night, see you!"
+   "I do, a little, Hana! I'm not great, but I like doodling. What kind of things do you draw in your sketchbook, maybe sea animals? That sounds fun, how often do you draw?"
+  ],
+  [
+   "Hana",
+   "Yes, sea animals, mostly! I draw little comics about octopuses. Um, almost every day, but very small drawings. Amy, what do you like to doodle?"
+  ],
+  [
+   "PLAYER",
+   "I mostly doodle bubble tea and little cartoon cats, nothing fancy! Octopus comics sound adorable, Hana, I'd love to see one sometime. It was really nice talking to you all, but I have to go now. Thanks, I had a great time. See you!"
   ],
   [
    "Sofia",
@@ -70,7 +87,7 @@
   ],
   [
    "Kofi",
-   "See you! Take some rice with you, there's a lot left!"
+   "See you! Take some food with you, there's a lot left!"
   ],
   [
    "Hana",

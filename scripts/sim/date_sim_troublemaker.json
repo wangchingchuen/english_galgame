@@ -3,11 +3,12 @@
  "level": "troublemaker",
  "date": "2026-12-11",
  "lines": [
-  "Hi, Sofia! Yes, I'd love to walk by the lake, thank you for the ice cream. How was your hike last Sunday?",
-  "Oh, that sounds fun! I'd love to come with you. Will you take photos with your film camera?",
-  "Yes, please take my picture! And I still drink bubble tea almost every day, it's my favorite thing from Taichung. Sofia, what's your dream for the future?",
-  "A library in Milan sounds amazing! My dream is to be a teacher, and sometimes I miss home, but I'm happy here. Would you like to do this again next weekend?",
-  "Thank you, Sofia. A photo walk downtown sounds perfect! Thank you for today, I had a great time. See you next weekend!"
+  "Hi, Sofia! Thank you for the ice cream, and yes, let's walk by the lake. By the way, how was your hike last Sunday?",
+  "Oh, sorry, next Sunday! Yes, I'd love to come with you. Will you take photos with your camera?",
+  "That sounds great, thank you! Me too, I like taking photos with my phone, mostly of food from Taichung. Sofia, what's your dream for the future?",
+  "That sounds amazing! A library where everyone feels at home is a beautiful dream. My dream is to become a teacher, and sometimes I miss home in Taichung, but I like spending time with you.",
+  "Yes, I miss bubble tea the most! Sofia, would you like to do this again next weekend, maybe after your hike?",
+  "That sounds perfect, Sofia! Thank you for today, I had a great time. See you next weekend!"
  ],
  "result": "和 Sofia 的好感 4 → 6（今天 6/6 ❤）（8/8）",
  "transcript": [
@@ -17,39 +18,47 @@
   ],
   [
    "PLAYER",
-   "Hi, Sofia! Yes, I'd love to walk by the lake, thank you for the ice cream. How was your hike last Sunday?"
+   "Hi, Sofia! Thank you for the ice cream, and yes, let's walk by the lake. By the way, how was your hike last Sunday?"
   ],
   [
    "Sofia",
-   "Oh, you remembered! I haven't gone yet, though. I'm going hiking this Sunday, at Silver Lake, right here. Are you coming with me?"
+   "Oh, you remembered! But my hike is next Sunday, not last Sunday. I'm happy you asked, though. Do you want to come with me?"
   ],
   [
    "PLAYER",
-   "Oh, that sounds fun! I'd love to come with you. Will you take photos with your film camera?"
+   "Oh, sorry, next Sunday! Yes, I'd love to come with you. Will you take photos with your camera?"
   ],
   [
    "Sofia",
-   "Yes, I always bring my old camera! I love how film photos look, a little soft and warm. Do you want to be in some of the pictures? Also, do you still drink bubble tea every day, or is it only sometimes?"
+   "Yes, I always carry my old film camera! I want to take photos of the lake and the trees. Maybe I can take one of you too, Amy."
   ],
   [
    "PLAYER",
-   "Yes, please take my picture! And I still drink bubble tea almost every day, it's my favorite thing from Taichung. Sofia, what's your dream for the future?"
+   "That sounds great, thank you! Me too, I like taking photos with my phone, mostly of food from Taichung. Sofia, what's your dream for the future?"
   ],
   [
    "Sofia",
-   "Okay, I'll take lots of pictures of you! My dream is to design a big public library in Milan one day. I want a place where everyone can sit, read, and feel at home. What about you, Amy, what do you want to do someday?"
+   "My dream is to design a big public library in Milan one day. I love the idea of a place where everyone can sit, read and feel at home. What about you, Amy? Do you have a dream?"
   ],
   [
    "PLAYER",
-   "A library in Milan sounds amazing! My dream is to be a teacher, and sometimes I miss home, but I'm happy here. Would you like to do this again next weekend?"
+   "That sounds amazing! A library where everyone feels at home is a beautiful dream. My dream is to become a teacher, and sometimes I miss home in Taichung, but I like spending time with you."
   ],
   [
    "Sofia",
-   "Yes, I would love that! Let's go on a photo walk downtown next weekend, with my old film camera. I'm sorry you miss home sometimes, Amy, but I'm glad you're happy here."
+   "Thank you, Amy, that's so sweet! A teacher is a wonderful dream too. Do you miss the bubble tea from Taichung the most?"
   ],
   [
    "PLAYER",
-   "Thank you, Sofia. A photo walk downtown sounds perfect! Thank you for today, I had a great time. See you next weekend!"
+   "Yes, I miss bubble tea the most! Sofia, would you like to do this again next weekend, maybe after your hike?"
+  ],
+  [
+   "Sofia",
+   "Yes, I would love that! Maybe after my hike we can go on a photo walk downtown with my old camera. We can also find some bubble tea together."
+  ],
+  [
+   "PLAYER",
+   "That sounds perfect, Sofia! Thank you for today, I had a great time. See you next weekend!"
   ],
   [
    "Sofia",

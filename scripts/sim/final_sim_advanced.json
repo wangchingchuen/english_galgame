@@ -3,10 +3,10 @@
  "level": "advanced",
  "date": "2026-12-11",
  "lines": [
-  "Good afternoon, Professor Novak. What I enjoyed most was learning how everyday choices, like what we eat or how we commute, connect to larger environmental problems such as climate change. The unit on waste and recycling really changed how I sort my trash at home.",
-  "Sure. An urban heat island is a city or urban area that is noticeably warmer than the rural areas around it, especially at night. One main cause is that concrete, asphalt, and dark roofs absorb and store heat during the day, while cities also have fewer trees and plants to cool the air. This creates problems like higher electricity use for air conditioning and health risks, such as heat stroke, especially for elderly people during heat waves.",
-  "I'd like to compare green roofs and cool roofs, which are both ways to reduce urban heat. Green roofs are covered with plants, so they cool the air through shade and evapotranspiration, and they also absorb rainwater and add green space, but they are expensive and need maintenance. Cool roofs are simply painted with reflective materials, so they are cheap and quick to install, but they mainly reflect heat and offer fewer extra benefits. For a big city, I think cool roofs are better as a first step, because they can be applied to thousands of buildings quickly and at low cost, which makes a bigger overall impact.",
-  "One possible drawback is that cool roofs reflect sunlight all year, so in winter they can reduce natural heating and make buildings use more energy for warmth, especially in colder climates. Also, the reflective coating can become dirty or wear out over time, so it needs to be repainted every few years to keep working well. Still, I think these problems are manageable, so I would still choose cool roofs as a first step. Thank you very much, Professor Novak, and goodbye."
+  "Good afternoon, Professor Novak. What I enjoyed most was learning how everyday choices, like what we eat or how we commute, connect to larger environmental issues. The case studies in the middle of the semester really changed how I think about waste and energy use.",
+  "Cities need to change their energy sources because burning fossil fuels produces greenhouse gases that drive climate change and cause air pollution, which harms public health. Two ways to do this are installing renewable energy like solar panels and wind turbines, and improving energy efficiency, for example by retrofitting old buildings so they use less electricity overall.",
+  "I'd compare solar power with public transportation upgrades. Solar panels cut emissions from electricity, but in a big city roof space is limited, and they only produce power when the sun is out. I think improving public transportation is better for a big city, because high population density means one bus or train line can replace thousands of car trips, reducing both carbon emissions and air pollution right where people live.",
+  "One major problem is the cost and time involved. Building new subway lines or expanding bus networks in a dense city requires huge investment and years of construction, which can disrupt traffic and businesses. Also, if the service isn't frequent or reliable, people will simply keep driving, so the benefits might not appear. Thank you very much, Professor Novak, and goodbye!"
  ],
  "result": "期末考 100 分（A）（4/4）",
  "transcript": [
@@ -16,15 +16,15 @@
   ],
   [
    "PLAYER",
-   "Good afternoon, Professor Novak. What I enjoyed most was learning how everyday choices, like what we eat or how we commute, connect to larger environmental problems such as climate change. The unit on waste and recycling really changed how I sort my trash at home."
+   "Good afternoon, Professor Novak. What I enjoyed most was learning how everyday choices, like what we eat or how we commute, connect to larger environmental issues. The case studies in the middle of the semester really changed how I think about waste and energy use."
   ],
   [
    "Professor Novak",
-   "Thank you. Now, part 2. Imagine a friend has never heard of an urban heat island. Explain what it is, one cause, and one problem it creates."
+   "Thank you. Now, part 2. Why do cities need to change where their energy comes from, and what are two ways to do it?"
   ],
   [
    "PLAYER",
-   "Sure. An urban heat island is a city or urban area that is noticeably warmer than the rural areas around it, especially at night. One main cause is that concrete, asphalt, and dark roofs absorb and store heat during the day, while cities also have fewer trees and plants to cool the air. This creates problems like higher electricity use for air conditioning and health risks, such as heat stroke, especially for elderly people during heat waves."
+   "Cities need to change their energy sources because burning fossil fuels produces greenhouse gases that drive climate change and cause air pollution, which harms public health. Two ways to do this are installing renewable energy like solar panels and wind turbines, and improving energy efficiency, for example by retrofitting old buildings so they use less electricity overall."
   ],
   [
    "Professor Novak",
@@ -32,15 +32,15 @@
   ],
   [
    "PLAYER",
-   "I'd like to compare green roofs and cool roofs, which are both ways to reduce urban heat. Green roofs are covered with plants, so they cool the air through shade and evapotranspiration, and they also absorb rainwater and add green space, but they are expensive and need maintenance. Cool roofs are simply painted with reflective materials, so they are cheap and quick to install, but they mainly reflect heat and offer fewer extra benefits. For a big city, I think cool roofs are better as a first step, because they can be applied to thousands of buildings quickly and at low cost, which makes a bigger overall impact."
+   "I'd compare solar power with public transportation upgrades. Solar panels cut emissions from electricity, but in a big city roof space is limited, and they only produce power when the sun is out. I think improving public transportation is better for a big city, because high population density means one bus or train line can replace thousands of car trips, reducing both carbon emissions and air pollution right where people live."
   ],
   [
    "Professor Novak",
-   "Thank you. For the last part, what is one possible drawback of your choice of cool roofs for a big city?"
+   "Thank you. Part 4 is the last one. You said public transport is better because of population density. What is one problem with public transport upgrades in a big city?"
   ],
   [
    "PLAYER",
-   "One possible drawback is that cool roofs reflect sunlight all year, so in winter they can reduce natural heating and make buildings use more energy for warmth, especially in colder climates. Also, the reflective coating can become dirty or wear out over time, so it needs to be repainted every few years to keep working well. Still, I think these problems are manageable, so I would still choose cool roofs as a first step. Thank you very much, Professor Novak, and goodbye."
+   "One major problem is the cost and time involved. Building new subway lines or expanding bus networks in a dense city requires huge investment and years of construction, which can disrupt traffic and businesses. Also, if the service isn't frequent or reliable, people will simply keep driving, so the benefits might not appear. Thank you very much, Professor Novak, and goodbye!"
   ],
   [
    "Professor Novak",

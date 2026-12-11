@@ -3,12 +3,12 @@
  "level": "beginner",
  "date": "2026-12-11",
  "lines": [
-  "Good afternoon, Professor. My name is Mei. I am from Taiwan, and I study environment science here.",
-  "Okay. First reason, city has many building and road. They keep the heat. Second reason, city has few tree, so no shade and less cool air.",
-  "I think green roof is the best idea for my hometown. Many building in my city have flat roof. If we plant grass on roof, the building is not so hot.",
-  "One problem is green roof is very heavy. 屋頂可能撐不住,而且維修很貴。The city can give money to help the owner. Also, new building can make strong roof."
+  "Good afternoon, Professor Novak. My name is Wei. I am from Taiwan, and I study environment science here.",
+  "Okay. First reason, city has many building and road. They keep the heat. Second reason, there are not many tree, so no shade.",
+  "I think plant more tree is best idea. My hometown is very hot in summer. Tree give shade, and people feel more cool.",
+  "One problem is, city not have much space. Tree need big place. Maybe we can plant tree on the roof or beside the road."
  ],
- "result": "期中考 82 分（B）（4/4）",
+ "result": "期中考 87 分（B）（4/4）",
  "transcript": [
   [
    "Professor Novak",
@@ -16,7 +16,7 @@
   ],
   [
    "PLAYER",
-   "Good afternoon, Professor. My name is Mei. I am from Taiwan, and I study environment science here."
+   "Good afternoon, Professor Novak. My name is Wei. I am from Taiwan, and I study environment science here."
   ],
   [
    "Professor Novak",
@@ -24,7 +24,7 @@
   ],
   [
    "PLAYER",
-   "Okay. First reason, city has many building and road. They keep the heat. Second reason, city has few tree, so no shade and less cool air."
+   "Okay. First reason, city has many building and road. They keep the heat. Second reason, there are not many tree, so no shade."
   ],
   [
    "Professor Novak",
@@ -32,15 +32,15 @@
   ],
   [
    "PLAYER",
-   "I think green roof is the best idea for my hometown. Many building in my city have flat roof. If we plant grass on roof, the building is not so hot."
+   "I think plant more tree is best idea. My hometown is very hot in summer. Tree give shade, and people feel more cool."
   ],
   [
    "Professor Novak",
-   "Thank you. Part 4 is my last question. Can you name one possible problem with a green roof, and how a city could solve it?"
+   "Thank you. Now, part 4. Can you name one possible problem with planting more trees in a city, and how it could be solved?"
   ],
   [
    "PLAYER",
-   "One problem is green roof is very heavy. 屋頂可能撐不住,而且維修很貴。The city can give money to help the owner. Also, new building can make strong roof."
+   "One problem is, city not have much space. Tree need big place. Maybe we can plant tree on the roof or beside the road."
   ],
   [
    "Professor Novak",

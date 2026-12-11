@@ -3,10 +3,10 @@
  "level": "beginner",
  "date": "2026-12-11",
  "lines": [
-  "I can start. I think we should paint roof white, because it is cheap. What do you think, Kofi?",
-  "I see your point, but trees take many years. The task card say it must help by next summer. Sofia, what is your idea?",
-  "Green roof is nice idea. But I'm worried that it is expensive. Hana, what's your idea?",
-  "Hana, we have same idea! I think we should choose painting roofs and parking lot light color, because budget is small and it help by next summer. Does everyone agree?"
+  "I can start. I think we should put shade cloth, because it is cheap and fast. What do you think, Kofi?",
+  "I see your point, but I am worried trees take years. The task card say it must help by next summer. Hana, what's your idea?",
+  "Thank you, Hana. Light paint is a good idea. Sofia, what's your idea?",
+  "Thank you, Sofia. Green roof is nice, but I'm not sure. It is expensive and slow. So, let's go with shade cloth, because it is cheap and fast. Does everyone agree?"
  ],
  "result": "小組討論成績 100%（6/6）",
  "transcript": [
@@ -16,39 +16,39 @@
   ],
   [
    "PLAYER",
-   "I can start. I think we should paint roof white, because it is cheap. What do you think, Kofi?"
+   "I can start. I think we should put shade cloth, because it is cheap and fast. What do you think, Kofi?"
   ],
   [
    "Kofi",
-   "Painting roofs white is a good idea, it's cheap and reflects sunlight. But I think we should plant more trees, because they give shade and cool the air. Trees take years to grow, though, so do you think they can help by next summer?"
+   "Shade cloth is a good idea, because it is cheap and fast. My idea is planting more trees, since trees give shade and cool the air. But trees take years to grow, so they might not help by next summer."
   ],
   [
    "PLAYER",
-   "I see your point, but trees take many years. The task card say it must help by next summer. Sofia, what is your idea?"
-  ],
-  [
-   "Sofia",
-   "Sure! My idea is a green roof on the library. Plants keep the building cool and hold rainwater, so it helps the campus a lot."
-  ],
-  [
-   "PLAYER",
-   "Green roof is nice idea. But I'm worried that it is expensive. Hana, what's your idea?"
+   "I see your point, but I am worried trees take years. The task card say it must help by next summer. Hana, what's your idea?"
   ],
   [
    "Hana",
-   "Um... my idea is to paint the roofs and the parking lot a light color. Light colors reflect sunlight, so it stays cooler, and it is cheap."
+   "Um, maybe we can paint the roofs and parking lot a light color. Light colors reflect sunlight, so it stays cooler."
   ],
   [
    "PLAYER",
-   "Hana, we have same idea! I think we should choose painting roofs and parking lot light color, because budget is small and it help by next summer. Does everyone agree?"
+   "Thank you, Hana. Light paint is a good idea. Sofia, what's your idea?"
   ],
   [
    "Hana",
-   "Really? My idea? Thank you... I'm glad you asked me."
+   "Thank you. Um... I think the group should decide soon."
   ],
   [
    "Sofia",
-   "Okay! So our group's idea is painting the roofs and the parking lot a light color. I'll write it on the card."
+   "My idea is a green roof on the library. Plants keep the building cool and hold rainwater, so it helps the whole area."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Sofia. Green roof is nice, but I'm not sure. It is expensive and slow. So, let's go with shade cloth, because it is cheap and fast. Does everyone agree?"
+  ],
+  [
+   "Sofia",
+   "Okay! So our group's idea is shade sails over the walkways. I'll write it on the card."
   ],
   [
    "Kofi",

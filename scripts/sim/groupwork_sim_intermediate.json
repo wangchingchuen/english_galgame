@@ -3,10 +3,10 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "I can start, but first I want to hear your ideas too. I think we should paint the roofs white, because it is cheap and it can help by next summer. Kofi, what do you think?",
-  "Thank you, Kofi. I see your point, trees are good for shade, but I'm worried that they take years to grow. Hana, what's your idea?",
-  "Thank you, Hana. That's a good idea, and I like the parking lot too. Sofia, we haven't heard your idea yet. What's your idea?",
-  "Thank you, Sofia. A green roof is a good idea, but I'm worried that it may be expensive, and our budget is small. So, let's go with light-colored roofs and the parking lot, because it is cheap and it can help by next summer. Does everyone agree?"
+  "I can start. I think we should put more shade structures near the library, because the budget is small and it can help by next summer. Kofi, what do you think?",
+  "Thank you, Kofi. I see your point, trees are good for the air, but I'm worried that they take years to grow. Sofia, what's your idea?",
+  "Thank you, Sofia. That's a good idea, but I'm worried that a green roof is too expensive for our small budget. Hana, what's your idea?",
+  "Thank you, Hana. Light paint is a good idea, and it is cheap and fast. I think it fits the task card better than my idea, so let's go with painting the roofs and parking lot a light color, because the budget is small and it works right away. Does everyone agree?"
  ],
  "result": "小組討論成績 100%（6/6）",
  "transcript": [
@@ -16,39 +16,39 @@
   ],
   [
    "PLAYER",
-   "I can start, but first I want to hear your ideas too. I think we should paint the roofs white, because it is cheap and it can help by next summer. Kofi, what do you think?"
+   "I can start. I think we should put more shade structures near the library, because the budget is small and it can help by next summer. Kofi, what do you think?"
   ],
   [
    "Kofi",
-   "White roofs are a smart idea, and they are cheap! My idea is planting more trees, because they give shade and cool the air. The problem is that trees take years to grow, so they may not help by next summer."
+   "Shade structures are a good idea, and they're quick to build! My idea is to plant more trees, because trees give shade and cool the air. But trees take years to grow, so they won't help by next summer."
   ],
   [
    "PLAYER",
-   "Thank you, Kofi. I see your point, trees are good for shade, but I'm worried that they take years to grow. Hana, what's your idea?"
+   "Thank you, Kofi. I see your point, trees are good for the air, but I'm worried that they take years to grow. Sofia, what's your idea?"
   ],
   [
    "Kofi",
-   "Yes, you're right, trees need years to grow, so they won't help by next summer. Hana, what do you think about the white roofs?"
-  ],
-  [
-   "Hana",
-   "Um... I like the white roofs too. My idea is the same, but I also want the parking lot light colored. Light colors reflect sunlight, so it is cheap and works fast."
-  ],
-  [
-   "PLAYER",
-   "Thank you, Hana. That's a good idea, and I like the parking lot too. Sofia, we haven't heard your idea yet. What's your idea?"
-  ],
-  [
-   "Hana",
-   "Thank you... I'm glad you like the parking lot idea too."
+   "Yes, you're right, trees take years to grow, so that's my weak point. Shade structures would help faster, so I think your idea is good for next summer."
   ],
   [
    "Sofia",
-   "Sure, my idea is a green roof on the library. Plants keep the building cool and hold rainwater, so it helps the campus right away."
+   "Hi! My idea is a green roof on the library, because plants keep the building cool and hold rainwater. But I should say, green roofs are expensive, so maybe it's not good with our small budget."
   ],
   [
    "PLAYER",
-   "Thank you, Sofia. A green roof is a good idea, but I'm worried that it may be expensive, and our budget is small. So, let's go with light-colored roofs and the parking lot, because it is cheap and it can help by next summer. Does everyone agree?"
+   "Thank you, Sofia. That's a good idea, but I'm worried that a green roof is too expensive for our small budget. Hana, what's your idea?"
+  ],
+  [
+   "Sofia",
+   "You're right, a green roof is expensive, so that's my weak point. Hana, what do you think about the idea?"
+  ],
+  [
+   "Hana",
+   "Um, maybe we paint the roofs and the parking lot a light color. Light colors reflect sunlight, so it stays cooler. It is cheap, and it works right away."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Hana. Light paint is a good idea, and it is cheap and fast. I think it fits the task card better than my idea, so let's go with painting the roofs and parking lot a light color, because the budget is small and it works right away. Does everyone agree?"
   ],
   [
    "Hana",

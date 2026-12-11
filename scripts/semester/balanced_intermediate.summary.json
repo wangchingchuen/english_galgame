@@ -1,0 +1,74 @@
+{
+ "policy": "balanced",
+ "level": "intermediate",
+ "seed": 1,
+ "scenes": {
+  "classroom": 20,
+  "cafe": 60,
+  "clinic": 9,
+  "groupwork": 20,
+  "party": 10,
+  "date": 10,
+  "police": 9,
+  "dorm": 6,
+  "phone": 3,
+  "midterm": 1,
+  "final": 1
+ },
+ "cost": 2.93,
+ "minutes": 42.6,
+ "stopped": "",
+ "day": 70,
+ "ending": "scholar",
+ "title": "學霸交換生",
+ "money": 428.0,
+ "owed": 0,
+ "english": 60,
+ "relationships": {
+  "Professor Grant": 20,
+  "Jordan": 59,
+  "Dr. Patel": 9,
+  "Kofi": 33,
+  "Hana": 34,
+  "Sofia": 53,
+  "Officer Reyes": 9,
+  "Morgan": 5,
+  "Professor Novak": 2,
+  "Alex": 2
+ },
+ "romance": null,
+ "dims": [
+  {
+   "label": "🎓 ENV 101",
+   "value": "A（98 分）",
+   "good": true
+  },
+  {
+   "label": "🗣️ 英文",
+   "value": "流利 Fluent（+60）",
+   "good": true
+  },
+  {
+   "label": "🤝 朋友",
+   "value": "Sofia、Kofi、Hana",
+   "good": true
+  },
+  {
+   "label": "💕 戀愛",
+   "value": "—",
+   "good": false
+  },
+  {
+   "label": "💵 存款",
+   "value": "$428.00",
+   "good": true
+  }
+ ],
+ "letter": {
+  "writer": "Sofia",
+  "text": "Dear Amy,\n\nThis semester went by so fast.\nI still remember that you miss your family and the night markets in Taiwan.\nThank you for all the talks. Your English got so much better!\n\nYour friend,\nSofia",
+  "by": "fallback"
+ },
+ "log": "scripts/semester/balanced_intermediate.jsonl",
+ "total": 149
+}

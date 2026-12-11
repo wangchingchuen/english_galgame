@@ -3,9 +3,8 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "Hi! My phone screen is cracked. I dropped it on the stairs yesterday, and the bottom part doesn't work when I touch it.",
-  "Before I choose, I have one important question. I have many photos on my phone, and I don't have a back up. Will my photos stay after the repair?",
-  "I think I will choose the express one, please. I need my phone tomorrow morning for a bank message code, so I must have it today. And I will try to back up my photos before I leave it here."
+  "Hello. I dropped my Pixel 7 on the stairs yesterday, and the screen is cracked. The bottom part of the screen doesn't work when I touch it.",
+  "I need my phone today, because tomorrow morning I need a bank text message code. So I think I will take the express one. But also, I have many photos from this semester on the phone, and I didn't back them up. Please don't delete my photos, okay?"
  ],
  "result": "送修 快速維修 $129（3/3）",
  "transcript": [
@@ -15,23 +14,15 @@
   ],
   [
    "PLAYER",
-   "Hi! My phone screen is cracked. I dropped it on the stairs yesterday, and the bottom part doesn't work when I touch it."
+   "Hello. I dropped my Pixel 7 on the stairs yesterday, and the screen is cracked. The bottom part of the screen doesn't work when I touch it."
   ],
   [
    "Alex",
-   "Oh no, sorry about the stairs! I checked your phone. The screen glass is cracked and the touch part is damaged, so it needs a new screen. We have two options: standard is eighty-nine dollars and ready in two days, or express is one hundred twenty-nine dollars and ready today by five pm. Which one do you want?"
+   "Oh no, a drop on the stairs. I checked your Pixel 7, and the screen is cracked and the touch part is damaged, so it needs a new screen. You have two choices: standard for eighty-nine dollars, ready in two days, or express for one hundred twenty-nine dollars, ready today by five p.m. Which one do you want?"
   ],
   [
    "PLAYER",
-   "Before I choose, I have one important question. I have many photos on my phone, and I don't have a back up. Will my photos stay after the repair?"
-  ],
-  [
-   "Alex",
-   "Good question! A screen repair usually does not delete your photos. The phone's storage is not touched. But the phone must still turn on for us to test it, so we can't promise 100 percent. Before the repair, it's best to make a backup if you can. Do you want standard or express?"
-  ],
-  [
-   "PLAYER",
-   "I think I will choose the express one, please. I need my phone tomorrow morning for a bank message code, so I must have it today. And I will try to back up my photos before I leave it here."
+   "I need my phone today, because tomorrow morning I need a bank text message code. So I think I will take the express one. But also, I have many photos from this semester on the phone, and I didn't back them up. Please don't delete my photos, okay?"
   ],
   [
    "Alex",

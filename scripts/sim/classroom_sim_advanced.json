@@ -3,10 +3,12 @@
  "level": "advanced",
  "date": "2026-12-11",
  "lines": [
-  "Good morning, Professor Grant! Thank you, I've looked over the handout and I'm ready for the first question.",
-  "An urban heat island is a city area that's noticeably warmer than the rural land around it, often by 1 to 3 degrees during the day. At night the gap can reach 5 degrees or more, because roads and buildings slowly release the heat they absorbed during the day.",
+  "Good morning, Professor Grant! Thank you, I've read through the handout and I'm ready for the first question.",
+  "An urban heat island is an area in a city that's noticeably warmer than the rural land around it. It's usually about 1 to 3 degrees warmer during the day, and the gap can reach 5 degrees or more at night, because roads and buildings slowly release the heat they absorbed during the day.",
+  "Thank you, Professor! I'm ready for the next question whenever you are.",
   "Sure. First, dark surfaces like asphalt roads and black roofs absorb sunlight and turn it into heat. Second, cities have fewer trees and less vegetation, so there's less shade and less cooling from water evaporating from leaves.",
-  "I would plant more trees along the main walkways and around the parking lots. The shade would keep the pavement from absorbing so much sunlight, and the leaves would cool the air as water evaporates. It would also make the campus more comfortable for students walking between classes, and it could even reduce the electricity we use for air conditioning."
+  "Thank you, Professor! I'm ready for the third question.",
+  "I'd plant more trees and create small green spaces around the main walkways and parking areas. Trees provide shade and cool the air through evaporation, so students would stay more comfortable outdoors. It would also reduce how much heat the asphalt absorbs, and the campus would use less air conditioning, which saves electricity."
  ],
  "result": "課堂成績 100%（3/3）",
  "transcript": [
@@ -16,19 +18,27 @@
   ],
   [
    "PLAYER",
-   "Good morning, Professor Grant! Thank you, I've looked over the handout and I'm ready for the first question."
+   "Good morning, Professor Grant! Thank you, I've read through the handout and I'm ready for the first question."
   ],
   [
    "Professor Grant",
-   "Wonderful, thank you! Here is your first question: in your own words, what is an urban heat island?"
+   "Great, thank you! Here is your first question: in your own words, what is an urban heat island?"
   ],
   [
    "PLAYER",
-   "An urban heat island is a city area that's noticeably warmer than the rural land around it, often by 1 to 3 degrees during the day. At night the gap can reach 5 degrees or more, because roads and buildings slowly release the heat they absorbed during the day."
+   "An urban heat island is an area in a city that's noticeably warmer than the rural land around it. It's usually about 1 to 3 degrees warmer during the day, and the gap can reach 5 degrees or more at night, because roads and buildings slowly release the heat they absorbed during the day."
   ],
   [
    "Professor Grant",
-   "Excellent answer. You explained both the daytime difference and why the night stays warm, using clear words. Now for the next question: can you give me two reasons why cities are hotter?"
+   "Excellent answer! You explained clearly that the city is warmer than the rural land around it, and the night-time detail was a good extra point."
+  ],
+  [
+   "PLAYER",
+   "Thank you, Professor! I'm ready for the next question whenever you are."
+  ],
+  [
+   "Professor Grant",
+   "Thank you for being ready! Here is your next question: can you give me two reasons why cities are hotter?"
   ],
   [
    "PLAYER",
@@ -36,15 +46,23 @@
   ],
   [
    "Professor Grant",
-   "Very good, you gave two clear reasons, and you explained how the trees help cool the air. Now, here is the last question: if you could change one thing on our campus to make it cooler, what would you do, and why?"
+   "Very good! Asphalt and black roofs absorbing sunlight, and the loss of shade and evaporative cooling from trees, are both key reasons cities get hotter."
   ],
   [
    "PLAYER",
-   "I would plant more trees along the main walkways and around the parking lots. The shade would keep the pavement from absorbing so much sunlight, and the leaves would cool the air as water evaporates. It would also make the campus more comfortable for students walking between classes, and it could even reduce the electricity we use for air conditioning."
+   "Thank you, Professor! I'm ready for the third question."
   ],
   [
    "Professor Grant",
-   "Excellent idea, and you explained clearly how trees cool both the pavement and the air. Thank you for a wonderful class today. Remember that cities stay warm because of surfaces, shade, and plants, and you showed you understand this well. Goodbye!"
+   "Wonderful, let's begin. If you could change one thing on our campus to make it cooler, what would you do, and why?"
+  ],
+  [
+   "PLAYER",
+   "I'd plant more trees and create small green spaces around the main walkways and parking areas. Trees provide shade and cool the air through evaporation, so students would stay more comfortable outdoors. It would also reduce how much heat the asphalt absorbs, and the campus would use less air conditioning, which saves electricity."
+  ],
+  [
+   "Professor Grant",
+   "Excellent work! Trees and green spaces that give shade and cool the air are a very practical idea for our campus. Thank you for a great discussion today, and this class is now finished."
   ]
  ]
 }

@@ -3,11 +3,11 @@
  "level": "intermediate",
  "date": "2026-12-11",
  "lines": [
-  "Hi, Sofia! Thank you for the ice cream, yes, let's walk. How was your hike last Sunday?",
-  "Oh, sorry, I made a mistake! I would love to come with you. Will you take photos with your camera there?",
-  "Yes, of course! I always bring bubble tea, it is my favorite. That sounds amazing, I would like to be in your photo. Sofia, what's your dream for the future?",
-  "That sounds amazing, Sofia! My dream is to be an English teacher in Taiwan, so I can help children enjoy English. Would you like to do this again next weekend?",
-  "That sounds great, Sofia! I can teach you English words, and you can show me the nice places. Thank you for today, I had a great time. See you next weekend!"
+  "Hi, Sofia! Thank you for the ice cream. Yes, let's walk by the lake. It is so pretty today! By the way, did you take any photos with your camera?",
+  "Yes, I like taking photos, but I only use my phone. I take pictures of food and bubble tea in Taiwan! Sofia, how was your week?",
+  "That sounds amazing! Maybe I will join a club too, but I am not sure yet. Sofia, what's your dream for the future?",
+  "Wow, that is a wonderful dream, Sofia! My dream is to work in a hotel and meet people from many countries. Would you like to do this again next weekend?",
+  "Yes, I would love that! Thank you for today, Sofia. I had a great time. See you next weekend!"
  ],
  "result": "和 Sofia 的好感 4 → 6（今天 6/6 ❤）（8/8）",
  "transcript": [
@@ -17,39 +17,39 @@
   ],
   [
    "PLAYER",
-   "Hi, Sofia! Thank you for the ice cream, yes, let's walk. How was your hike last Sunday?"
+   "Hi, Sofia! Thank you for the ice cream. Yes, let's walk by the lake. It is so pretty today! By the way, did you take any photos with your camera?"
   ],
   [
    "Sofia",
-   "Oh, you remembered my hike! But it's not until this Sunday. I'm going to Silver Lake, so I'm a little excited already. Do you want to come with me?"
+   "Yes, I did! I have my old camera with me right now. Did you know I always carry it? Today the light on the water is so beautiful. Do you like taking photos too, Amy?"
   ],
   [
    "PLAYER",
-   "Oh, sorry, I made a mistake! I would love to come with you. Will you take photos with your camera there?"
+   "Yes, I like taking photos, but I only use my phone. I take pictures of food and bubble tea in Taiwan! Sofia, how was your week?"
   ],
   [
    "Sofia",
-   "Don't worry, no problem! Yes, I always carry my old film camera, so I will take lots of photos. Maybe you can be in one, Amy? Do you bring bubble tea on hikes, like you do in Taichung?"
+   "Oh, I love that you take photos of bubble tea, Amy! My week was busy but fun. I joined the university photography club, and we met on Wednesday. Are you going to join any clubs too?"
   ],
   [
    "PLAYER",
-   "Yes, of course! I always bring bubble tea, it is my favorite. That sounds amazing, I would like to be in your photo. Sofia, what's your dream for the future?"
+   "That sounds amazing! Maybe I will join a club too, but I am not sure yet. Sofia, what's your dream for the future?"
   ],
   [
    "Sofia",
-   "My dream is to design a big public library in Milan one day. I think a library is a place where everyone can feel at home. What about you, Amy, what do you want to do someday?"
+   "My dream is to design a big public library in Milan one day, Amy! I love the idea of a place where everyone can read and feel at home. What about you, do you have a dream too?"
   ],
   [
    "PLAYER",
-   "That sounds amazing, Sofia! My dream is to be an English teacher in Taiwan, so I can help children enjoy English. Would you like to do this again next weekend?"
+   "Wow, that is a wonderful dream, Sofia! My dream is to work in a hotel and meet people from many countries. Would you like to do this again next weekend?"
   ],
   [
    "Sofia",
-   "I'd love that, Amy! Let's go on a photo walk downtown next weekend. I'll bring my old film camera, and you can teach me a few new English words for the places we see."
+   "That is a lovely dream, Amy! I would love to meet again next weekend. Maybe we can take photos around the city with my old camera?"
   ],
   [
    "PLAYER",
-   "That sounds great, Sofia! I can teach you English words, and you can show me the nice places. Thank you for today, I had a great time. See you next weekend!"
+   "Yes, I would love that! Thank you for today, Sofia. I had a great time. See you next weekend!"
   ],
   [
    "Sofia",

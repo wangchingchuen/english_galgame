@@ -3,14 +3,14 @@
  "level": "beginner",
  "date": "2026-12-11",
  "lines": [
-  "Hi. I need milk first. Where is milk?",
-  "Yes, I want it. Gallon is big, but okay. Next, I need eggs.",
-  "Yes, please add eggs. Then I need bread. How much is bread?",
-  "Yes, add bread. Okay. Now I want three apple. How much?",
-  "Yes, three apple, please. Next, I need green onion. Do you have?",
-  "Yes, one bunch is okay. Last, I need dish soap. Where is it?",
-  "Yes, add dish soap, please. Can you tell me total price?",
-  "Yes, I pay now. I have twenty-five dollar, so it is okay. Thank you!"
+  "Hi. I need milk, please. Where is milk?",
+  "Yes, add one. Thank you. Then I need eggs, a dozen.",
+  "Yes. I need bread. Where is bread?",
+  "Yes, add one loaf, please. Next, I need three apples.",
+  "Yes. I need scallion. Where is scallion?",
+  "Oh, green onion! Yes, add one bunch. Last, I need dish soap.",
+  "Yes, add one dish soap, please. How much is total?",
+  "Okay, $19.02. I have $25. Yes, I pay now. Thank you!"
  ],
  "result": "買到 6/6 樣，剩下 $5.98（6/6）",
  "transcript": [
@@ -20,67 +20,67 @@
   ],
   [
    "PLAYER",
-   "Hi. I need milk first. Where is milk?"
+   "Hi. I need milk, please. Where is milk?"
   ],
   [
    "Maya",
-   "We have 2% milk in Aisle 5, in the dairy section. It's $4.29 for a gallon. Want me to add it to your basket?"
+   "We have 2% milk in Aisle 5, the dairy section. It's $4.29 for a gallon, and we have 8 in stock. Want me to add one to your basket?"
   ],
   [
    "PLAYER",
-   "Yes, I want it. Gallon is big, but okay. Next, I need eggs."
+   "Yes, add one. Thank you. Then I need eggs, a dozen."
   ],
   [
    "Maya",
-   "Got the milk in your basket. Eggs are in Aisle 5 too, in the dairy section. A dozen is $3.99. Should I add them?"
+   "You're welcome! I added one gallon of 2% milk and a dozen eggs to your basket. Anything else today?"
   ],
   [
    "PLAYER",
-   "Yes, please add eggs. Then I need bread. How much is bread?"
+   "Yes. I need bread. Where is bread?"
   ],
   [
    "Maya",
-   "The eggs are in your basket now. Bread is $3.49 for a loaf of whole wheat bread, in Aisle 2 at the bakery. Should I add it?"
+   "We have whole wheat bread in Aisle 2, the bakery. It's $3.49 for one loaf, and we have 5 in stock. Want me to add a loaf?"
   ],
   [
    "PLAYER",
-   "Yes, add bread. Okay. Now I want three apple. How much?"
+   "Yes, add one loaf, please. Next, I need three apples."
   ],
   [
    "Maya",
-   "Bread is in your basket. Apples are $0.89 each, in Aisle 1 in produce. Do you want three?"
+   "Got it! One loaf of whole wheat bread and three apples are in your basket now. Anything else?"
   ],
   [
    "PLAYER",
-   "Yes, three apple, please. Next, I need green onion. Do you have?"
+   "Yes. I need scallion. Where is scallion?"
   ],
   [
    "Maya",
-   "Three apples are in your basket. Yes, we have green onions. They're in Aisle 1 in produce, $1.29 a bunch. Do you want one?"
+   "Scallions are called green onions here, so they're the same thing. They're in Aisle 1, the produce section, at $1.29 a bunch, and we have 10 in stock. Want me to add a bunch?"
   ],
   [
    "PLAYER",
-   "Yes, one bunch is okay. Last, I need dish soap. Where is it?"
+   "Oh, green onion! Yes, add one bunch. Last, I need dish soap."
   ],
   [
    "Maya",
-   "Green onions are in your basket. Dish soap is in Aisle 7, in the household section, for $3.29 a bottle. Want me to add it?"
+   "Dish soap is in Aisle 7, the household section. It's $3.29 a bottle, and we have 9 in stock. Want me to add one?"
   ],
   [
    "PLAYER",
-   "Yes, add dish soap, please. Can you tell me total price?"
+   "Yes, add one dish soap, please. How much is total?"
   ],
   [
    "Maya",
-   "Dish soap is in your basket. Your total is $19.02. Do you want to pay now?"
+   "Your total is $19.02. Would you like to pay now?"
   ],
   [
    "PLAYER",
-   "Yes, I pay now. I have twenty-five dollar, so it is okay. Thank you!"
+   "Okay, $19.02. I have $25. Yes, I pay now. Thank you!"
   ],
   [
    "Maya",
-   "Thank you! You paid $19.02, and you have $5.98 left. Have a great day, and enjoy your groceries!"
+   "Thanks a lot! You paid $19.02, and you have $5.98 left. Have a great day, and see you next time!"
   ]
  ]
 }
