@@ -313,7 +313,7 @@ export function renderBackground(sceneId = 'supermarket', opts = {}) {
   if (sceneId === 'cafe') return cafeBackground();
   if (sceneId === 'phone') return repairBackground();
   if (sceneId === 'dorm') return dormBackground();
-  if (sceneId === 'party') return partyBackground();
+  if (sceneId === 'party') return partyBackground(opts.banner);
   if (sceneId === 'groupwork') return classroomBackground(opts.board);
   if (sceneId === 'date') return lakeBackground();
   if (sceneId === 'midterm') return examRoomBackground('MIDTERM');
@@ -2777,7 +2777,8 @@ function stringLights(y0, sag, n, seed) {
   return s;
 }
 
-function partyBackground() {
+function partyBackground(banner = 'INTERNATIONAL MIXER') {
+  const fs = banner.length > 20 ? 32 : 38;
   return `<svg ${VB} class="scene-svg" aria-hidden="true">
   <defs>
     <linearGradient id="ptWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4a6e"/><stop offset="1" stop-color="#7a5f78"/></linearGradient>
@@ -2797,7 +2798,7 @@ function partyBackground() {
     <path d="M235 166 v288 M86 310 h298" stroke="#4a3a30" stroke-width="10"/></g>
   <!-- banner -->
   <g><path d="M520 70 h560 l-20 40 l20 40 h-560 l20 -40 z" fill="#e07a5f"/>
-    <text x="800" y="122" font-family="Nunito, sans-serif" font-size="38" font-weight="900" fill="#fffaf0" text-anchor="middle" letter-spacing="2">INTERNATIONAL MIXER</text></g>
+    <text x="800" y="122" font-family="Nunito, sans-serif" font-size="${fs}" font-weight="900" fill="#fffaf0" text-anchor="middle" letter-spacing="2">${xmlEsc(banner)}</text></g>
   <!-- flags garland -->
   ${Array.from({ length: 12 }, (_, i) => `<path d="M${470 + i * 56} 176 l26 0 l-13 30 z" fill="${['#f2cc8f', '#81b29a', '#e07a5f', '#a8c6e8'][i % 4]}"/>`).join('')}
   <path d="M460 176 Q800 196 1140 176" stroke="#f3e6d6" stroke-width="2" fill="none"/>

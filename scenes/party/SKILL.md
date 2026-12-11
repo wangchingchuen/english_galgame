@@ -4,7 +4,7 @@ description: International student mixer in the dorm lounge — three classmates
 title: International Mixer
 subtitle: 社交派對 · 宿舍交誼廳
 npc: Sofia
-goal: 加入大家的聊天：自我介紹、認識每個人（Hana 比較害羞）、追問、有禮貌地離開
+goal: 加入大家的聊天：自我介紹、認識每個人（Hana 比較害羞）、問問大家這週過得怎樣、追問、有禮貌地離開
 male: false
 end_icon: 👋
 done_text: 派對結束！Great party.

@@ -53,14 +53,16 @@
  ]}
 ```
 - `event` 是 `null` 或今天的突發事件；情境卡的細節（`case`）不會送給畫面，只在場景的 `state.handout` 裡給玩家看
-- `news` 是今天早上發生的事（找回錢包、生病沒看醫生的懲罰……）
+- `news` 是今天早上發生的事（找回錢包、生病沒看醫生的懲罰、星期一扣生活費……）
+- `bill`（2026-12-11）：下一次扣生活費 `{"amount": 35.0, "in_days": 3, "short": true}`。第 2 週起每週一早上扣；`short` = 現在的錢不夠，
+  到時候扣到 0、那天體力 -15
 - 突發事件的場景（`emergency: true`）只在事件發生時出現在 `scenes`，而且排在最前面
 - `date` 是第幾週星期幾（第 1 天是第 1 週星期一）；`exam` 是期中考倒數（`in_days` 0 = 今天）；`report` 是成績單：
   上課 = 每週最好的一次（上課或小組討論，存在 `class_weeks`）再平均有上課的週數（`weeks`；舊存檔沒有 `class_weeks` 時取所有紀錄最好的一次），
   總成績 = 上課 40% + 期中考 60%，還沒考期中考時 `total` 是 `null`。學期 10 週（第 70 天結束）：期中考第 33 天（第 5 週星期五）、期末考第 68 天（第 10 週星期五）
 - 期中考（`midterm`）考完或錯過就不在 `scenes` 裡；考試日之前 `available: false`，`reason` 寫還有幾天
 - 期末考（`final`）一樣；`exam` 會換成下一場考試（多了 `kind`: `midterm` / `final`、`name`），期末考之後 `report` 多了 `final`，總成績 = 上課 30% + 期中 30% + 期末 40%
-- `known`：玩家知道每個角色的哪些事（`home`、`major`、`hobby`、`weekend`，約會多了 `dream`、`feelings`）；`memories`：角色記得玩家的事
+- `known`：玩家知道每個角色的哪些事（`home`、`major`、`hobby`、`weekend`、每週的近況 `news1`～`news10`，約會多了 `dream`、`feelings`）；`memories`：角色記得玩家的事
   （記憶 Agent 抽出、程式驗證過的句子，每人最多 8 件）；`dates`：和誰約會過幾次；`romance`：告白成功後是 `{"partner":"Sofia","day":12}`
 - `timetable`：這一週 7 天 `[{"day":8,"label":"一","today":false,"past":true,"scenes":["classroom","cafe"],"exam":null,"last":false,"after":false}, …]`（`scenes` 是那天才開的場景，`last` = 學期最後一天，`after` = 學期結束後）；`days_left`：學期還剩幾天
 - 卡片多了 `days`（例如 `"一、三"`；每天都有 = 空字串）。不是那天就 `available: false`、`reason: "課表：今天星期二沒有"`
@@ -72,6 +74,7 @@
 `{"type":"scene","id":"classroom","title":"ENV 101 · Cities and Climate","subtitle":"上課","npc":"Professor Grant","goal":"回答教授的 3 個問題（可以看講義）","end_label":"下課 End class","male":true,"end_icon":"🔔","done_text":"下課了！Class is over."}`
 - `male`：瀏覽器語音備援要用男聲還是女聲；`end_icon`：離開按鈕的圖示；`done_text`：`scene_over` 時寫進 LOG 的文字
 - 上課和小組討論多一個 `board`（2026-12-11，10 週學期）：這週的白板和投影片 `{"title":["Water in","the City"],"lines":["concrete: no soak","drains overflow","sponge city","→ rain gardens!"],"tag":"FLOOD","slide":"ENV 101 · Water in the City","sub":"1. Too much water: floods"}`；`lines` 的最後一行是綠色的解決辦法。選單卡片的 `subtitle` 也會帶週數（「上課 · 第 3 週：城市的水」）
+- 派對多一個 `banner`（2026-12-11）：這週主題的布條文字（`"MOVIE NIGHT"`），選單卡片的 `subtitle` 是「社交派對 · 電影之夜」；開場白也跟著主題換
 - 多人場景（派對、小組討論）多一個 `cast: [{"id":"sofia","name":"Sofia","male":false}, …]`：畫面同時畫出這幾個人，`clerk` 的 `speaker` 決定是誰在說話
 
 ### `state`（狀態可能改變時就送，通用格式）
@@ -116,7 +119,7 @@
 - 期中考的 `profile_delta` 會多 `exam: {"ENV 101": 72}`；結果的 `grade` 是期中考分數，`items` 是 4 段的分數和評分理由，`replayable: false`
 - 期末考同上，`profile_delta` 是 `final: {"ENV 101": 80}`
 - 打工的結果多了 `pay`（薪水 + 小費）和 `tip`；`profile_delta.money` 是正的
-- 派對的 `profile_delta` 多了 `known: {"Kofi": ["home", "hobby"]}`（玩家知道的事，存進玩家檔案的 `known`）和 `relationships`（每個人最多 +2）；小組討論的 `grade` 算進 ENV 101 的課堂成績
+- 派對的 `profile_delta` 多了 `known: {"Kofi": ["home", "hobby", "news3"]}`（玩家知道的事，存進玩家檔案的 `known`）和 `relationships`（每個人最多 +2）；小組討論的 `grade` 算進 ENV 101 的課堂成績
 - 約會的 `profile_delta` 多了 `dates: {"Sofia": 1}`、`known`（這次聊到的事）、`money: -8`；告白成功多 `romance`
 - 會記住玩家的場景（派對、約會）結果多了 `memories: {"Sofia": ["The student is from Taichung."]}`，`profile_delta` 也有一樣的 `memories`，`notes` 多一行「🧠 Sofia 記住了：…」
 - 手機壞了的 `profile_delta.money` 是負的維修費，沒有送修時 `event_resolved: false`（事件留著，可以再去）；宿舍漏水沒送出維修單也一樣

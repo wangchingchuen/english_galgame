@@ -29,7 +29,7 @@ DEFAULT = {
     "exams": {},        # 課程 → 期中考分數（只考一次）
     "final_day": calendar.FINAL_DAY,    # 期末考是第幾天
     "finals": {},       # 課程 → 期末考分數
-    "known": {},        # 角色 → 玩家知道他的哪些事（派對聊到的：home、major、hobby、weekend；約會聊到的：dream、feelings）
+    "known": {},        # 角色 → 玩家知道他的哪些事（派對聊到的：home、major、hobby、weekend、第幾週的近況 news1…news10；約會聊到的：dream、feelings）
     "memories": {},     # 角色 → 他記得玩家的事（場景結束時由記憶 Agent 抽出、程式驗證過的句子，ai/memory.py）
     "dates": {},        # 角色 → 約會過幾次
     "romance": None,    # 告白成功：{"partner": 名字, "day": 第幾天}
@@ -73,6 +73,8 @@ class Profile:
         d["report"] = calendar.report(d)
         d["timetable"] = calendar.timetable(d)
         d["days_left"] = calendar.days_left(d)
+        from engine import events
+        d["bill"] = events.next_bill(d)
         d["vocab"] = d["vocab"][-VOCAB_KEEP:]
         if d.get("event"):  # 情境卡的細節只在場景裡給
             d["event"] = {k: v for k, v in d["event"].items() if k != "case"}
