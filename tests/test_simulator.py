@@ -46,5 +46,5 @@ def test_simulate_saves_a_replayable_script(claude, tmp_path, monkeypatch):
 
 def test_replay_loads_sim_scripts_and_date_profile():
     assert replay.load_script("supermarket")[0].startswith("Hi")
-    assert replay.replay_profile("date_sim_beginner").data["relationships"]["Sofia"] == 4
+    assert replay.replay_profile("date_sim_beginner").data["relationships"]["Sofia"] == 18
     assert replay.replay_profile("supermarket_sim_beginner") is None

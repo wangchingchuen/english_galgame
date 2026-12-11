@@ -1,9 +1,10 @@
 """玩家檔案：貫穿所有場景的英文能力、金錢、體力、人際關係、成績。
 
 由程式更新，不交給 LLM：場景結束時，引擎把「場景結果」和「評分 Agent 的分數」換算成變化量再寫進來。
-存在 saves/profile.json（不進版控）。
+存在 saves/profile.json（不進版控）；打包成 exe 時由 launcher.py 用 GALGAME_SAVES 指到使用者的資料夾。
 """
 import json
+import os
 import random
 import threading
 from copy import deepcopy
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from engine import calendar
 
-SAVE_DIR = Path(__file__).resolve().parent.parent / "saves"
+SAVE_DIR = Path(os.getenv("GALGAME_SAVES") or Path(__file__).resolve().parent.parent / "saves")
 START_MONEY = 120.0
 MAX_ENERGY = 100
 STAT_RANGE = (-200, 200)   # 每項英文能力的範圍（10 週學期實測：±20 第 2 週就到頂，見 ai/semester.py）

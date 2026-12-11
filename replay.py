@@ -226,7 +226,7 @@ SCRIPTS = {
 }
 
 DATE_SAVES = {  # 約會需要先有關係；用暫存的玩家檔案，不動 saves/
-    "date": {"relationships": {"Sofia": 4, "Kofi": 2}, "dates": {"Sofia": 1}, "player_name": "Amy",
+    "date": {"relationships": {"Sofia": 18, "Kofi": 2}, "dates": {"Sofia": 1}, "player_name": "Amy",
              "known": {"Sofia": ["home", "hobby", "weekend"]},
              "memories": {"Sofia": ["The student is from Taichung.", "The student loves bubble tea."]}},
     "date_messy": {"relationships": {"Kofi": 2}},

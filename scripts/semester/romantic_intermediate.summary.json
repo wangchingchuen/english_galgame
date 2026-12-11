@@ -1,0 +1,90 @@
+{
+ "policy": "romantic",
+ "level": "intermediate",
+ "seed": 1,
+ "total": 88,
+ "cost": 2.76,
+ "minutes": 39.4,
+ "stopped": "",
+ "day": 70,
+ "ending": "perfect",
+ "title": "完美的交換學期",
+ "money": 161.0,
+ "owed": 0,
+ "english": 578,
+ "relationships": {
+  "Professor Grant": 20,
+  "Jordan": 30,
+  "Dr. Patel": 6,
+  "Kofi": 30,
+  "Hana": 30,
+  "Sofia": 30,
+  "Morgan": 5,
+  "Alex": 4,
+  "Officer Reyes": 4,
+  "Professor Novak": 2
+ },
+ "romance": "Sofia",
+ "dims": [
+  {
+   "key": "grade",
+   "label": "🎓 ENV 101",
+   "value": "A（98 分）",
+   "good": true,
+   "score": 98,
+   "weight": 30
+  },
+  {
+   "key": "english",
+   "label": "🗣️ 英文",
+   "value": "流利 Fluent（+578）",
+   "good": true,
+   "score": 96,
+   "weight": 25
+  },
+  {
+   "key": "friends",
+   "label": "🤝 朋友",
+   "value": "Sofia、Kofi、Hana",
+   "good": true,
+   "score": 100,
+   "weight": 20
+  },
+  {
+   "key": "romance",
+   "label": "💕 戀愛",
+   "value": "Sofia",
+   "good": true,
+   "score": 100,
+   "weight": 10
+  },
+  {
+   "key": "money",
+   "label": "💵 存款",
+   "value": "$161.00",
+   "good": true,
+   "score": 27,
+   "weight": 15
+  }
+ ],
+ "scenes": {
+  "classroom": 20,
+  "cafe": 60,
+  "clinic": 6,
+  "groupwork": 20,
+  "party": 10,
+  "date": 10,
+  "dorm": 5,
+  "phone": 5,
+  "police": 4,
+  "midterm": 1,
+  "final": 1
+ },
+ "letter": {
+  "writer": "Sofia",
+  "text": "Dear Amy,\n\nThis semester went by so fast.\nI still remember that you would like to maybe work with people from different countries.\nOur walks by the lake are my favorite memory. I can't wait to see you again.\n\nLove,\nSofia",
+  "by": "fallback"
+ },
+ "log": "scripts/semester/romantic_intermediate.jsonl",
+ "count": 142
+}
