@@ -33,6 +33,24 @@ def living_cost(data: dict) -> tuple[list[str], int]:
         HUNGRY_PENALTY
 
 
+def repay_loan(data: dict) -> list[str]:
+    """星期一早上（扣完生活費之後）還學生事務處的借款：每週 $15，錢不夠就還現在有的。"""
+    from engine import calendar
+    from scenes.loan.scene import REPAY
+    loan = data.get("loan")
+    if not loan or calendar.weekday(data["day"]) != 0:
+        return []
+    pay = round(min(loan["owed"], REPAY, max(0.0, data["money"])), 2)
+    if pay <= 0:
+        return [f"💳 這週沒錢還借款（還欠 ${loan['owed']:.0f}）"]
+    data["money"] = round(data["money"] - pay, 2)
+    loan["owed"] = round(loan["owed"] - pay, 2)
+    if loan["owed"] <= 0:
+        data["loan"] = None
+        return [f"💳 還了學生事務處 ${pay:.0f}，借款還清了！"]
+    return [f"💳 還了學生事務處 ${pay:.0f}（還欠 ${loan['owed']:.0f}）"]
+
+
 def next_bill(data: dict) -> dict:
     """給選單：下一次扣生活費是幾天後。"""
     from engine import calendar
@@ -206,8 +224,10 @@ def new_day(data: dict, rng: random.Random, chance: float = EVENT_CHANCE) -> lis
             news.append(t["note"])
     data["tomorrow"] = []
     bill, hungry = living_cost(data)
-    news += bill
+    news += bill + repay_loan(data)
     penalty += hungry
+    if hungry:
+        news.append("💡 錢不夠的時候：打工可以加班，或去學生事務處申請緊急借款")
 
     missed = data.get("event")
     if missed:  # 昨天的事件沒去處理

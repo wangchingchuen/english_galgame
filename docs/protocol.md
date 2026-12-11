@@ -54,6 +54,8 @@
 ```
 - `event` 是 `null` 或今天的突發事件；情境卡的細節（`case`）不會送給畫面，只在場景的 `state.handout` 裡給玩家看
 - `news` 是今天早上發生的事（找回錢包、生病沒看醫生的懲罰、星期一扣生活費……）
+- `loan`（2026-12-11）：學生事務處的借款 `{"owed": 25, "amount": 40, "day": 10}` 或 `null`；每週一扣完生活費後還 $15。
+  學生事務處（`loan`）只在錢少於 $40 或還有借款時出現在 `scenes`；咖啡店錢少於 $50 時可以上第二班，卡片 `subtitle` 多「加班」
 - `bill`（2026-12-11）：下一次扣生活費 `{"amount": 35.0, "in_days": 3, "short": true}`。第 2 週起每週一早上扣；`short` = 現在的錢不夠，
   到時候扣到 0、那天體力 -15
 - 突發事件的場景（`emergency: true`）只在事件發生時出現在 `scenes`，而且排在最前面
@@ -74,6 +76,7 @@
 `{"type":"scene","id":"classroom","title":"ENV 101 · Cities and Climate","subtitle":"上課","npc":"Professor Grant","goal":"回答教授的 3 個問題（可以看講義）","end_label":"下課 End class","male":true,"end_icon":"🔔","done_text":"下課了！Class is over."}`
 - `male`：瀏覽器語音備援要用男聲還是女聲；`end_icon`：離開按鈕的圖示；`done_text`：`scene_over` 時寫進 LOG 的文字
 - 上課和小組討論多一個 `board`（2026-12-11，10 週學期）：這週的白板和投影片 `{"title":["Water in","the City"],"lines":["concrete: no soak","drains overflow","sponge city","→ rain gardens!"],"tag":"FLOOD","slide":"ENV 101 · Water in the City","sub":"1. Too much water: floods"}`；`lines` 的最後一行是綠色的解決辦法。選單卡片的 `subtitle` 也會帶週數（「上課 · 第 3 週：城市的水」）
+- 約會多一個 `spot`（2026-12-11）：這週的地點 `lake` / `market` / `museum` / `aquarium`（背景跟著換）；`title` 是「Saturday · Bay Aquarium」
 - 派對多一個 `banner`（2026-12-11）：這週主題的布條文字（`"MOVIE NIGHT"`），選單卡片的 `subtitle` 是「社交派對 · 電影之夜」；開場白也跟著主題換
 - 多人場景（派對、小組討論）多一個 `cast: [{"id":"sofia","name":"Sofia","male":false}, …]`：畫面同時畫出這幾個人，`clerk` 的 `speaker` 決定是誰在說話
 
@@ -120,7 +123,8 @@
 - 期末考同上，`profile_delta` 是 `final: {"ENV 101": 80}`
 - 打工的結果多了 `pay`（薪水 + 小費）和 `tip`；`profile_delta.money` 是正的
 - 派對的 `profile_delta` 多了 `known: {"Kofi": ["home", "hobby", "news3"]}`（玩家知道的事，存進玩家檔案的 `known`）和 `relationships`（每個人最多 +2）；小組討論的 `grade` 算進 ENV 101 的課堂成績
-- 約會的 `profile_delta` 多了 `dates: {"Sofia": 1}`、`known`（這次聊到的事）、`money: -8`；告白成功多 `romance`
+- 約會的 `profile_delta` 多了 `dates: {"Sofia": 1}`、`known`（這次聊到的事）、`money`（看地點：湖邊 -8、市集 -10、美術館 -6、水族館 -15）；告白成功多 `romance`
+- 學生事務處（`loan`）的結果多了 `loan`（借到多少，沒借到是 0）；`profile_delta` 借到時多 `money`（正的）和 `loan: {"owed": 40, "amount": 40}`，存進玩家檔案的 `loan`（多 `day`）
 - 會記住玩家的場景（派對、約會）結果多了 `memories: {"Sofia": ["The student is from Taichung."]}`，`profile_delta` 也有一樣的 `memories`，`notes` 多一行「🧠 Sofia 記住了：…」
 - 手機壞了的 `profile_delta.money` 是負的維修費，沒有送修時 `event_resolved: false`（事件留著，可以再去）；宿舍漏水沒送出維修單也一樣
 - 突發事件的 `profile_delta` 會多 `event_resolved: true` 和 `tomorrow: [{"money": 45, "energy_penalty": 30, "note": "…"}]`（隔天早上才套用）；`money` 可能是正的（退回的錢）

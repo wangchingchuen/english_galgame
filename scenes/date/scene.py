@@ -5,7 +5,8 @@
   - 玩家記得他：profile["known"]（派對、上次約會聊到的事）。玩家主動提起 → 他很感動
   - 他記得玩家：profile["memories"]（ai/memory.py 從玩家說過的話抽出、驗證過的事）。開頭他會主動問起
 - 每個人除了派對的 4 件事，還有兩件只在約會時聊得到的事：夢想（dream）和心事（feelings）
-- 每週不一樣（scenes/party/weeks.py）：他這週的近況（問 How was your week?）、湖邊的季節（SCENERY）。
+- 每週不一樣（scenes/party/weeks.py）：他這週的近況（問 How was your week?）。
+- 約會地點每週換（scenes/date/spots.py）：湖邊、農夫市集、美術館、水族館輪流，季節（天氣）照週數；花費看地點
   玩家提起以前聊過的近況（news1…news10），也算「記得的事」
 - 程式從玩家的話判斷：提起記得的事、問問題、分享自己、回應或稱讚、約下次、道別、告白
 - 告白由程式決定：好感（這次約會前的關係 + 這次約會加的分）≥ 6，而且之前約會過至少一次 → 成功；
@@ -24,53 +25,54 @@ from engine.profile import english_delta
 from scenes.base import SceneDef
 from scenes.group import done_today, is_question
 from scenes.party.scene import FACTS, LEAVE, TOPIC_RE, TOPICS, WARM, fact, fact_re, first_person, player_name, week_topics
+from scenes.date.spots import bought, invite, setting, spot_for_week, strip_spot
 from scenes.party.weeks import NEWS, clamp_week, news_week
 
 MIN_REL = 2        # 關係到 2 才約得出來
 CONFESS_AT = 6     # 告白成功需要的好感
-PRICE = 8.0        # 兩支冰淇淋和飲料
+PRICE = 8.0        # 第 1 週（湖邊）的花費；每週的地點不一樣，花費見 spots.SPOTS
 
 PARTNERS = {
     "Sofia": {
         "id": "sofia", "voice": "bf_isabella", "male": False,
         "persona": "You are Sofia, an exchange student. You are outgoing, warm and a bit dramatic in a cute way. "
                    "You love places, buildings and taking photos.",
-        "greet": "Hi{name}! You came! I got us two ice creams. Want to walk by the lake?",
-        "couple": "Hi{name}! I missed you this week. Ice cream and a walk by the lake, like always?",
+        "greet": "Hi{name}! You came!",
+        "couple": "Hi{name}! I missed you this week.",
         "plan": "a photo walk downtown together, with your old film camera",
         "yes": "Oh! Honestly? I was hoping you would say that. Yes. I like you too. A lot.",
         "no": "Oh... that's really sweet. I like spending time with you, but I want to know you a little better "
               "first. Can we keep hanging out like this?",
         "bye": "Bye{name}! Today was really nice. Text me when you get home, okay?",
         "bye_next": "Bye{name}! Don't forget our photo walk. I'll bring the camera!",
-        "walk": "Come on, let's walk back together. I'm taking a photo of this sunset. Our first one!",
+        "walk": "Come here, I'm taking a photo of us. Our first one!",
     },
     "Kofi": {
         "id": "kofi", "voice": "am_adam", "male": True,
         "persona": "You are Kofi, an international student. You are funny and relaxed, you love food, you make "
                    "small jokes, and you get a little nervous when things get serious.",
-        "greet": "Hey{name}, you made it! I got ice cream, of course. Shall we walk by the lake?",
-        "couple": "Hey{name}! There you are. I saved you the chocolate one. Walk by the lake?",
+        "greet": "Hey{name}, you made it!",
+        "couple": "Hey{name}! There you are. I missed you.",
         "plan": "come to watch your Saturday soccer game, or you cook jollof rice for them",
         "yes": "Wait, really? Haha, okay, my heart is beating like a drum right now. I like you too. A lot.",
         "no": "Oh, wow. Thank you for telling me. I really like hanging out with you, but let's get to know each "
               "other a bit more first, okay?",
-        "bye": "See you{name}! This was fun. Next time, the ice cream is on you, haha.",
+        "bye": "See you{name}! This was fun. Next time, it's on you, haha.",
         "bye_next": "See you{name}! I'm already planning the menu for next time!",
-        "walk": "Okay, okay. Let's walk back together. I'm smiling like an idiot, I know.",
+        "walk": "Okay, okay. I'm smiling like an idiot, I know.",
     },
     "Hana": {
         "id": "hana", "voice": "af_nicole", "male": False,
         "persona": "You are Hana, an exchange student. You are kind and shy, but with this student you feel "
                    "comfortable, so you talk a little more than usual. You speak softly.",
-        "greet": "Oh, hi{name}... I'm glad you came. I, um, bought ice cream for us. Do you want to walk by the lake?",
-        "couple": "Hi{name}... I was looking forward to today all week. Shall we walk by the lake?",
+        "greet": "Oh, hi{name}... I'm glad you came. Um...",
+        "couple": "Hi{name}... I was looking forward to today all week.",
         "plan": "go to the aquarium downtown together and see the sea turtles",
         "yes": "I... I like you too. I was too shy to say it first. Thank you for saying it.",
         "no": "Oh... um. Thank you. I'm really happy, but I'm not ready yet. Can we be friends a little longer?",
         "bye": "Bye{name}... thank you for today. I had a really good time.",
         "bye_next": "Bye{name}... I'll look forward to it. Really.",
-        "walk": "Can we... walk back slowly? I don't want today to end yet.",
+        "walk": "Can we... stay a little longer? I don't want today to end yet.",
     },
 }
 
@@ -97,24 +99,10 @@ DEEP_TOPICS = {
 }
 DEEP_TOPIC_RE = {k: re.compile(p, re.I) for k, (_, p) in DEEP_TOPICS.items()}
 
-# 湖邊的季節：第幾週以前 → 景色（換掉 SKILL.md 第一句，也告訴他今天的天氣）
-SCENERY = [
-    (3, "It is a sunny, warm Saturday afternoon at Silver Lake Park. People are swimming and having picnics."),
-    (6, "It is a cool, bright Saturday afternoon at Silver Lake Park. The trees are red and yellow, and leaves "
-        "are falling on the path."),
-    (8, "It is a cold, windy Saturday afternoon at Silver Lake Park. You both wear scarves, and the ice cream "
-        "shop also sells hot chocolate."),
-    (10, "It is a cold Saturday afternoon at Silver Lake Park, and the first snow of the year is falling softly "
-         "on the lake. You both have hot chocolate."),
-]
-
-
-def scenery(week: int) -> str:
-    return next(text for last, text in SCENERY if clamp_week(week) <= last)
 DEEP_RE = {n: {c: re.compile(f[2], re.I) for c, f in cats.items()} for n, cats in DEEP.items()}
 CAT_ZH = {**{k: v[0] for k, v in TOPICS.items()}, **{k: v[0] for k, v in DEEP_TOPICS.items()}}
 
-# 玩家提起「記得的事」：比派對寬鬆的關鍵字會誤判（約會地點就是湖，不能用 lake）
+# 玩家提起「記得的事」：比派對寬鬆的關鍵字會誤判（約會地點本身的字先拿掉，spots.strip_spot）
 REMEMBER = {
     "Sofia": {"home": r"milan|ital", "major": r"architect", "hobby": r"photo|camera|film", "weekend": r"hik",
               "dream": r"librar", "feelings": r"grandm|sunday lunch"},
@@ -232,6 +220,7 @@ class Date(SceneDef):
     energy_cost = 20
     player_role = "the student"
     partner = "Sofia"
+    week = 1
 
     def tools(self):
         return []
@@ -247,11 +236,13 @@ class Date(SceneDef):
         d = copy.copy(self)
         d.partner, d.npc, d.voice = name, name, p["voice"]
         week = calendar.week(data.get("day", 1))
-        d.subtitle = f"約會 · 和 {name} 去湖邊散步"
-        body = re.sub(r"It is a sunny Saturday afternoon at Silver Lake Park\.", lambda _: scenery(week), self.skill.body)
+        spot = spot_for_week(week)
+        d.week, d.title = clamp_week(week), f"Saturday · {spot.name}"
+        d.subtitle = f"約會 · 和 {name} {spot.zh}"
+        body = re.sub(r"^It is a .*$", lambda _: setting(week), self.skill.body, count=1, flags=re.M)
         you = f", {data['player_name']}" if data.get("player_name") else ""
         dating = (data.get("romance") or {}).get("partner") == name
-        greeting = (p["couple"] if dating else p["greet"]).format(name=you)
+        greeting = f'{(p["couple"] if dating else p["greet"]).format(name=you)} {invite(week)}'
         d.skill = SceneSkill(self.skill.name, {**self.skill.meta, "npc": name, "voice": p["voice"], "greeting": greeting,
                                                "male": "true" if p["male"] else "false"}, body)
         return d
@@ -268,12 +259,14 @@ class Date(SceneDef):
             return False, f"先在派對或小組討論和同學變熟（關係 ≥ {MIN_REL}）"
         if done_today(profile, self.id):
             return False, "今天已經約會過了，下週末再約"
-        if profile.data["money"] < PRICE:
-            return False, f"錢不夠買冰淇淋（要 ${PRICE:.0f}）"
+        week = calendar.week(profile.data["day"])
+        price = spot_for_week(week).price
+        if profile.data["money"] < price:
+            return False, f"錢不夠（{spot_for_week(week).zh}要 ${price:.0f}：{bought(week)}）"
         return super().available(profile)
 
     def intro(self) -> dict:
-        return {**super().intro(), "person": PARTNERS[self.partner]["id"]}
+        return {**super().intro(), "person": PARTNERS[self.partner]["id"], "spot": spot_for_week(self.week).id}
 
     def new_context(self, profile=None) -> DateContext:
         data = profile.data if profile is not None else {}
@@ -302,8 +295,9 @@ class Date(SceneDef):
             if SHARE.match(s) and not s.endswith("?") and len(s.split()) >= 4 and not CONFESS.search(s):
                 ctx.shared += 1
                 ctx.share_note = ctx.share_note or s[:40]
+        said = strip_spot(text, spot_for_week(ctx.week))   # 在水族館說 aquarium 不算記得
         for c in ctx.known:
-            if (rx := remember_re(ctx.partner, c)) and rx.search(text):
+            if (rx := remember_re(ctx.partner, c)) and rx.search(said):
                 if not ctx.remembered:
                     ctx.remembered = c
                     ctx.events.append(f"The student remembered something about you: \"{fact_of(ctx.partner, c)[0]}\" "
@@ -356,7 +350,7 @@ class Date(SceneDef):
         if ctx.script == "no":
             return NpcReply(line=p["no"], emotion="sorry")
         if ctx.script == "again":
-            return NpcReply(line="Haha, you're sweet. Let's just enjoy the ice cream for now, okay?", emotion="happy")
+            return NpcReply(line="Haha, you're sweet. Let's just enjoy today for now, okay?", emotion="happy")
         if ctx.script == "love":
             return NpcReply(line="I like you too. A lot. You know that, right?", emotion="happy")
         if ctx.script == "bye":
@@ -376,7 +370,7 @@ class Date(SceneDef):
             w = news_week(c)
             return f"(Earlier this semester) {fact_of(n, c)[0]}" if w and w != ctx.week else fact_of(n, c)[0]
         lines.append("What the student already knows about you: " + (" ".join(said(c) for c in knows) or "almost nothing yet"))
-        lines.append(f"Today: {scenery(ctx.week)}")
+        lines.append(f"Today: {setting(ctx.week)}")
         lines.append(f"The student's name: {ctx.name or 'you do not know it'}.")
         if ctx.memories:
             lines.append("Things the student told you before (true; you remember them):")
@@ -409,6 +403,7 @@ class Date(SceneDef):
                                               "Do you miss home sometimes? · How do you feel about life here?"},
             {"heading": "回應、分享、稱讚", "text": "That sounds amazing! · I know how you feel. · Me too, I … · "
                                              "You're really kind. · I like spending time with you."},
+            {"heading": f"在這裡可以聊 · {spot_for_week(self.week).name}", "text": spot_for_week(self.week).phrases},
             {"heading": "約下次、告白、道別", "text": "Would you like to do this again next weekend? · I really like you. · "
                                               "Thank you for today. I had a great time. See you!"},
         ]}
@@ -459,6 +454,7 @@ class Date(SceneDef):
             if ctx.affection < CONFESS_AT:
                 why.append(f"好感要到 {CONFESS_AT}（現在 {ctx.affection}）")
             notes.append(f"🌱 告白還太早：{'、'.join(why)}。")
+        notes.append(f"💳 {spot_for_week(ctx.week).name}：{bought(ctx.week)} ${spot_for_week(ctx.week).price:.0f}")
         if ctx.mem_used:
             notes.append(f"🧠 {n} 記得你說過的事：{ctx.mem_used}")
         if ctx.known and not ctx.remembered:
@@ -471,7 +467,7 @@ class Date(SceneDef):
 
     def profile_delta(self, ctx: DateContext, outcome, score) -> dict:
         n = ctx.partner
-        delta = {"energy": -self.energy_cost, "money": -PRICE, "english": english_delta(score),
+        delta = {"energy": -self.energy_cost, "money": -spot_for_week(ctx.week).price, "english": english_delta(score),
                  "vocab_new": (score or {}).get("vocab", []), "relationships": {n: ctx.gain}, "dates": {n: 1},
                  "known": {n: list(ctx.learned)} if ctx.learned else {}}
         if ctx.confessed == "yes":

@@ -17,6 +17,8 @@ from scenes.base import SceneDef
 
 WAGE = 12.0           # 一班的薪水（點單完成）
 WAGE_UNFINISHED = 6.0  # 沒做完：店長幫你收尾，只給一半
+MAX_SHIFTS = 2           # 一天最多幾班：第二班是加班
+EXTRA_SHIFT_BELOW = 50.0  # 錢少於這個數字才可以加班（錢不夠付生活費時多賺一點）
 
 # 欄位 → (中文, 英文, 問這一欄的說法, {值: (英文, 中文, 句型)})
 SLOTS = {
@@ -321,17 +323,25 @@ class Cafe(SceneDef):
         return {}
 
     def card(self, profile) -> dict:
-        return {**super().card(profile), "pay": f"+${WAGE:.0f}~{WAGE + 3:.0f}"}
+        card = {**super().card(profile), "pay": f"+${WAGE:.0f}~{WAGE + 3:.0f}"}
+        if self.shifts_today(profile) == 1 and card["available"]:
+            card["subtitle"] += " · 加班（錢不多時可以多排一班）"
+        return card
+
+    def shifts_today(self, profile) -> int:
+        if profile is None:
+            return 0
+        day = profile.data["day"]
+        return sum(h.get("day") == day and h.get("scene") == self.id for h in profile.data.get("history", []))
 
     def worked_today(self, profile) -> bool:
-        if profile is None:
-            return False
-        day = profile.data["day"]
-        return any(h.get("day") == day and h.get("scene") == self.id for h in profile.data.get("history", []))
+        return self.shifts_today(profile) > 0
 
     def available(self, profile) -> tuple[bool, str]:
-        if self.worked_today(profile):
-            return False, "今天已經上過班了，明天再來"
+        n = self.shifts_today(profile)
+        if n >= MAX_SHIFTS or (n and profile.data["money"] >= EXTRA_SHIFT_BELOW):
+            why = "" if n >= MAX_SHIFTS else f"（錢少於 ${EXTRA_SHIFT_BELOW:.0f} 才能加班）"
+            return False, f"今天已經上過班了{why}，明天再來"
         return super().available(profile)
 
     def new_context(self, profile=None) -> CafeContext:

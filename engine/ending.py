@@ -63,7 +63,8 @@ def compute(data: dict) -> dict:
     rel = data.get("relationships", {})
     friends = [n for n in CLASSMATES if rel.get(n, 0) >= FRIEND_AT]
     partner = (data.get("romance") or {}).get("partner")
-    money = round(data.get("money", 0), 2)
+    owed = round((data.get("loan") or {}).get("owed", 0), 2)
+    money = round(data.get("money", 0) - owed, 2)     # 存款 = 錢 − 還欠學生事務處的
     good_grade = grade in ("A", "B")
 
     if partner and good_grade and eng_ok:
@@ -86,7 +87,8 @@ def compute(data: dict) -> dict:
         {"label": "🗣️ 英文", "value": f"{level}（{eng:+d}）", "good": eng_ok},
         {"label": "🤝 朋友", "value": "、".join(friends) or "還不熟", "good": bool(friends)},
         {"label": "💕 戀愛", "value": partner or "—", "good": bool(partner)},
-        {"label": "💵 存款", "value": f"${money:.2f}", "good": money >= MONEY_GOOD},
+        {"label": "💵 存款", "value": f"${money:.2f}" + (f"（還欠 ${owed:.0f}）" if owed else ""),
+         "good": money >= MONEY_GOOD},
     ]
     return {"id": eid, "icon": icon, "title": title, "title_en": title_en, "text": text, "dims": dims,
             "writer": closest(data), "letter": None, "day": data["day"]}

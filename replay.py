@@ -1,4 +1,4 @@
-"""照固定的測試劇本自動重播一場：python replay.py [balanced|quality] [supermarket|classroom|midterm|final|cafe|party|groupwork|date|clinic|police|phone|dorm]（加 _messy 是另一份腳本；<場景>_sim_<程度> 是模擬玩家產生的劇本，見 ai/simulator.py）
+"""照固定的測試劇本自動重播一場：python replay.py [balanced|quality] [supermarket|classroom|midterm|final|cafe|loan|party|groupwork|date|clinic|police|phone|dorm]（加 _messy 是另一份腳本；<場景>_sim_<程度> 是模擬玩家產生的劇本，見 ai/simulator.py）
 
 印出每句的工具呼叫、guardrail、NPC 回答，最後印出場景結果。用來比較改版前後、不同模型。
 超市用的是單元 5 的 15 句實測腳本；上課的腳本涵蓋答對、只答一半、要提示、問講義、講中文、離題提問。
@@ -141,6 +141,23 @@ SCRIPTS = {
         "Sorry, Maple Hall, not Cedar.",
         "Yes.",
     ],
+    # 學生事務處：說明原因、先要太多（$100）再改、說怎麼還、確認、道謝
+    "loan": [
+        "Hi, good afternoon. I'd like to ask about an emergency loan.",
+        "I don't have enough money for food this week, and on Monday I have to pay my phone bill.",
+        "Could I borrow one hundred dollars?",
+        "Oh, okay. Then forty dollars, please.",
+        "I work at the café on campus, so I can pay it back every week from my paycheck.",
+        "Yes, that works for me. Thank you so much for your help!",
+    ],
+    # 只講單字、講中文、沒說怎麼還就要走
+    "loan_messy": [
+        "Money.",
+        "我沒錢了",
+        "Borrow. Fifty.",
+        "Food.",
+        "Okay bye.",
+    ],
     "police": [
         "Hi, I lost my wallet.",
         "It's a black leather wallet.",
@@ -213,6 +230,7 @@ DATE_SAVES = {  # 約會需要先有關係；用暫存的玩家檔案，不動 s
              "known": {"Sofia": ["home", "hobby", "weekend"]},
              "memories": {"Sofia": ["The student is from Taichung.", "The student loves bubble tea."]}},
     "date_messy": {"relationships": {"Kofi": 2}},
+    "loan": {"money": 12.5},   # 學生事務處只在錢少的時候開
 }
 
 

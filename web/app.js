@@ -77,13 +77,13 @@ $('#titleLeaf').innerHTML = leafIcon(64);
 $('#menuLeaf').innerHTML = leafIcon(52);
 setScene('supermarket');
 
-function setScene(id, board = null, banner = '') {
-  const boardKey = (board ? board.slide : '') + '|' + (banner || '');   // 上課：每週的白板；派對：每週的布條
+function setScene(id, board = null, variant = '') {
+  const boardKey = (board ? board.slide : '') + '|' + (variant || '');   // 上課：每週的白板；派對：每週的布條；約會：每週的地點
   if (id === game.artScene && boardKey === game.artBoard) return;
   game.artScene = id;   // 立繪也用這個當場景 id，不能加別的東西
   game.artBoard = boardKey;
-  el.bg.innerHTML = renderBackground(id, { board: board || undefined, banner: banner || undefined });
-  el.counter.innerHTML = renderCounter(id);
+  el.bg.innerHTML = renderBackground(id, { board: board || undefined, variant: variant || undefined });
+  el.counter.innerHTML = renderCounter(id, variant || undefined);
   el.maya.dataset.scene = id;
   game.emotion = null;
   game.groupEmo = {};
@@ -380,7 +380,7 @@ function renderProfile(p) {
     : '<p class="muted">還沒有新單字 <span class="en">No words yet</span></p>';
   el.profileBox.innerHTML = `
     <div class="pf-top">
-      <div class="pf-money">💵 <b>${money(p.money)}</b>${p.bill ? `<small class="pf-bill ${p.bill.short ? 'short' : ''}" title="每週一早上扣生活費（餐費、手機）">🏠 ${p.bill.in_days === 1 ? '明天' : `${p.bill.in_days} 天後`}扣 ${money(p.bill.amount)}</small>` : ''}</div>
+      <div class="pf-money">💵 <b>${money(p.money)}</b>${p.bill ? `<small class="pf-bill ${p.bill.short ? 'short' : ''}" title="每週一早上扣生活費（餐費、手機）">🏠 ${p.bill.in_days === 1 ? '明天' : `${p.bill.in_days} 天後`}扣 ${money(p.bill.amount)}</small>` : ''}${p.loan ? `<small class="pf-bill" title="學生事務處的緊急借款，每週一早上還 $15">💳 還欠 ${money(p.loan.owed)}（每週一還 $15）</small>` : ''}</div>
       <div class="pf-energy" title="${energy}/${maxE}">
         <span>⚡ 體力 <span class="en">Energy</span></span>
         <div class="ebar ${pct < 25 ? 'low' : ''}"><i style="width:${pct}%"></i></div>
@@ -588,7 +588,7 @@ function onScene(msg) {
   game.sceneId = msg.id || game.sceneId;
   game.npcName = msg.npc || game.npcName;
   if (msg.person) { setScenePerson(game.sceneId, msg.person); game.artScene = null; } // date: who comes depends on the save
-  setScene(game.sceneId, msg.board || null, msg.banner || '');
+  setScene(game.sceneId, msg.board || null, msg.banner || msg.spot || '');
   document.title = `Study Abroad: ${msg.title || ''}`;
   el.hudGoal.hidden = !msg.goal;
   el.hudGoal.textContent = msg.goal ? `🎯 ${msg.goal}` : '';

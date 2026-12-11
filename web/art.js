@@ -312,10 +312,11 @@ export function renderBackground(sceneId = 'supermarket', opts = {}) {
   if (sceneId === 'police') return policeBackground();
   if (sceneId === 'cafe') return cafeBackground();
   if (sceneId === 'phone') return repairBackground();
+  if (sceneId === 'loan') return officeBackground();
   if (sceneId === 'dorm') return dormBackground();
-  if (sceneId === 'party') return partyBackground(opts.banner);
+  if (sceneId === 'party') return partyBackground(opts.variant);
   if (sceneId === 'groupwork') return classroomBackground(opts.board);
-  if (sceneId === 'date') return lakeBackground();
+  if (sceneId === 'date') return dateBackground(opts.variant);
   if (sceneId === 'midterm') return examRoomBackground('MIDTERM');
   if (sceneId === 'final') return examRoomBackground('FINAL');
   const rng = rngFrom(5);
@@ -375,16 +376,17 @@ export function renderBackground(sceneId = 'supermarket', opts = {}) {
 }
 
 // ---------- counter / foreground ----------
-export function renderCounter(sceneId = 'supermarket') {
+export function renderCounter(sceneId = 'supermarket', variant = undefined) {
   if (sceneId === 'classroom') return classroomLectern();
   if (sceneId === 'clinic') return clinicDesk();
   if (sceneId === 'police') return policeCounter();
   if (sceneId === 'cafe') return cafeCounter();
   if (sceneId === 'phone') return repairCounter();
+  if (sceneId === 'loan') return officeDesk();
   if (sceneId === 'dorm') return dormCounter();
   if (sceneId === 'party') return partyCounter();
   if (sceneId === 'groupwork') return groupworkCounter();
-  if (sceneId === 'date') return lakeRailing();
+  if (sceneId === 'date') return dateForeground(variant);
   if (sceneId === 'midterm' || sceneId === 'final') return examDesk();
   let seams = '';
   for (let x = 450; x < 1260; x += 110) seams += `<rect x="${x}" y="640" width="3" height="260" fill="#244c30" opacity=".5"/>`;
@@ -2339,6 +2341,9 @@ const PEOPLE = {
   morgan: { name: 'Morgan', skin: '#8a5a3c', skinSh: '#6e4630', faceHi: '#a06c4a', iris: ['#1a0e08', '#3e2414', '#6a4024'],
     hair: { style: 'bun', c: ['#2a1a12', '#1a100a', '#0e0806'] }, brow: '#140c08', lash: true,
     top: { style: 'overall', c1: '#e8e2d4', c2: '#3f6a8a', line: '#2c4a62' }, acc: ['cap'], badge: 'MAINT.' },
+  harper: { name: 'Ms. Harper', skin: '#e8b896', skinSh: '#cc9876', faceHi: '#f4d0b4', iris: ['#1a2a1a', '#3e5a3a', '#6a8a5a'],
+    hair: { style: 'bun', c: ['#b8aea4', '#968a7e', '#6e645a'] }, brow: '#7a6e62', lash: true,
+    top: { style: 'cardigan', c1: '#3f8a8a', c2: '#f3efe6', line: '#2c6464' }, acc: ['glasses', 'earrings'] },
   sofia: { name: 'Sofia', skin: '#f1cbaa', skinSh: '#d8a986', faceHi: '#f9dcc2', iris: ['#2a1a0c', '#6a4a1c', '#9a7a3a'],
     hair: { style: 'long', c: ['#6a3a1e', '#4a2612', '#2e160a'] }, brow: '#3a2010', lash: true,
     top: { style: 'cardigan', c1: '#e8b84a', c2: '#fbf3e6', line: '#b88a24' }, acc: ['earrings'] },
@@ -2700,6 +2705,71 @@ function repairCounter() {
 }
 
 // =====================================================================
+// Student Services — emergency loan (Ms. Harper)
+// =====================================================================
+function officeBackground() {
+  const notes = [['#f2cc8f', -4], ['#a8c6e8', 3], ['#f4a6b8', -2], ['#b8e0d2', 5], ['#fffaf0', -3], ['#f2cc8f', 2]];
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="ofWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eef0"/><stop offset="1" stop-color="#d2dfe0"/></linearGradient>
+    <linearGradient id="ofFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8a78"/><stop offset="1" stop-color="#6e604e"/></linearGradient>
+    <linearGradient id="ofWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8d0ea"/><stop offset="1" stop-color="#dcefd8"/></linearGradient>
+    <radialGradient id="ofWarm" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#fff8e0" stop-opacity=".35"/><stop offset="1" stop-color="#2a3a44" stop-opacity=".2"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#ofWall)"/>
+  <rect y="640" width="1600" height="260" fill="url(#ofFloor)"/>
+  ${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${660 + i * 28}" x2="1600" y2="${660 + i * 28}" stroke="#4e4232" stroke-width="2" opacity=".25"/>`).join('')}
+  <rect y="628" width="1600" height="12" fill="#b9c4c4"/>
+  <!-- sign -->
+  <g transform="translate(800 92)"><rect x="-260" y="-44" width="520" height="88" rx="14" fill="#3f6a8a"/>
+    <text y="-4" font-family="Nunito, sans-serif" font-size="36" font-weight="900" fill="#fffaf0" text-anchor="middle">STUDENT SERVICES</text>
+    <text y="28" font-family="Nunito, sans-serif" font-size="18" font-weight="800" fill="#bfe0f5" text-anchor="middle">Here to help · Room 104</text></g>
+  <!-- window with trees -->
+  <g><rect x="90" y="170" width="340" height="300" rx="10" fill="#7a6a58"/><rect x="104" y="184" width="312" height="272" rx="4" fill="url(#ofWin)"/>
+    <circle cx="190" cy="380" r="70" fill="#81b29a"/><circle cx="330" cy="400" r="60" fill="#6e9a7e"/>
+    <path d="M260 184 v272 M104 320 h312" stroke="#7a6a58" stroke-width="10"/></g>
+  <!-- bulletin board -->
+  <g><rect x="1110" y="180" width="400" height="280" rx="10" fill="#c99a68" stroke="#8f6544" stroke-width="8"/>
+    ${notes.map(([c, r], i) => `<g transform="translate(${1170 + (i % 3) * 125} ${240 + Math.floor(i / 3) * 120}) rotate(${r})"><rect x="-48" y="-40" width="96" height="84" fill="${c}"/>
+      <circle cy="-34" r="6" fill="#e07a5f"/><rect x="-34" y="-14" width="68" height="6" fill="#33434c" opacity=".3"/><rect x="-34" y="2" width="50" height="6" fill="#33434c" opacity=".3"/></g>`).join('')}
+    <text x="1310" y="208" font-family="Nunito, sans-serif" font-size="18" font-weight="900" fill="#5a3a28" text-anchor="middle">JOBS · HOUSING · HELP</text></g>
+  <!-- bookshelf and plant -->
+  <g><rect x="500" y="300" width="160" height="330" fill="#8f6544"/>
+    ${[340, 430, 520].map((y) => `<rect x="508" y="${y}" width="144" height="8" fill="#6a4a32"/>`).join('')}
+    ${[0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((k) => `<rect x="${516 + k * 26}" y="${282 + r * 90 + 10}" width="20" height="${48 + (k % 2) * 8}" fill="${['#e07a5f', '#3f6a8a', '#f2cc8f', '#81b29a', '#7a8ad0'][(k + r) % 5]}" transform="translate(0 ${-(k % 2) * 8})"/>`).join('')).join('')}</g>
+  <g transform="translate(980 630)"><path d="M-36 0 l8 -60 h56 l8 60 z" fill="#d9643a"/>
+    <path d="M0 -60 q-50 -60 -30 -130 M0 -60 q10 -80 50 -120 M0 -60 q40 -40 70 -60 M0 -60 q-60 -10 -80 -40" stroke="#5e7f48" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+  <!-- clock -->
+  <g transform="translate(800 230)"><circle r="44" fill="#fffaf0" stroke="#3f6a8a" stroke-width="6"/><path d="M0 0 v-28 M0 0 l20 10" stroke="#33434c" stroke-width="5" stroke-linecap="round"/></g>
+  <rect width="1600" height="900" fill="url(#ofWarm)"/>
+</svg>`;
+}
+
+function officeDesk() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="ofTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99a68"/><stop offset="1" stop-color="#a87a4c"/></linearGradient>
+    <linearGradient id="ofFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f6544"/><stop offset="1" stop-color="#6a4a32"/></linearGradient>
+    <filter id="ofShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#2a1a10" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#ofShadow)">
+    <polygon points="300,604 1300,604 1340,640 260,640" fill="url(#ofTop)"/>
+    <rect x="260" y="640" width="1080" height="260" fill="url(#ofFront)"/>
+  </g>
+  <!-- loan form and pen -->
+  <g transform="translate(640 590) rotate(-4)"><rect x="-80" y="-28" width="160" height="56" rx="4" fill="#fffaf0" stroke="#b9ab92" stroke-width="2"/>
+    <text y="-6" font-family="Nunito, sans-serif" font-size="14" font-weight="900" fill="#3f6a8a" text-anchor="middle">LOAN FORM</text>
+    <rect x="-60" y="4" width="120" height="5" fill="#b9c4c9"/><rect x="-60" y="14" width="80" height="5" fill="#b9c4c9"/></g>
+  <path d="M740 600 l60 -18" stroke="#33434c" stroke-width="6" stroke-linecap="round"/>
+  <!-- mug and name plate -->
+  <g transform="translate(470 590)"><rect x="-22" y="-34" width="44" height="40" rx="8" fill="#81b29a"/><path d="M22 -24 q18 4 0 20" stroke="#81b29a" stroke-width="6" fill="none"/></g>
+  <g transform="translate(1080 592)"><path d="M-90 10 l10 -34 h160 l10 34 z" fill="#3f6a8a"/>
+    <text y="0" font-family="Nunito, sans-serif" font-size="18" font-weight="900" fill="#fffaf0" text-anchor="middle">MS. HARPER</text></g>
+  <text x="800" y="790" font-family="Nunito, sans-serif" font-size="40" font-weight="900" fill="#fffaf0" opacity=".85" text-anchor="middle">STUDENT SERVICES</text>
+</svg>`;
+}
+
+// =====================================================================
 // Dorm room — leak emergency (Morgan on the phone)
 // =====================================================================
 function dormBackground() {
@@ -2867,7 +2937,7 @@ export function renderGroup(sceneId, emotions = {}, speaking = null, target) {
 }
 
 /** Scenes whose NPC is a generic person from PEOPLE. */
-const SCENE_PEOPLE = { cafe: 'jordan', phone: 'alex', dorm: 'morgan', date: 'sofia' };
+const SCENE_PEOPLE = { cafe: 'jordan', phone: 'alex', dorm: 'morgan', date: 'sofia', loan: 'harper' };
 
 /** The date partner comes from the save file: the server sends `person` with the scene. */
 export function setScenePerson(sceneId, id) {
@@ -2935,5 +3005,182 @@ function lakeRailing() {
   <!-- little paper bag and phone on the rail -->
   <g transform="translate(1040 770)"><path d="M-40 0 l6 -56 h68 l6 56 z" fill="#e8d2a8" stroke="#b89868" stroke-width="2"/><path d="M-20 -56 q20 -20 40 0" stroke="#b89868" stroke-width="4" fill="none"/>
     <text x="0" y="-20" font-family="Nunito, sans-serif" font-size="14" font-weight="900" fill="#b85a4a" text-anchor="middle">GELATO</text></g>
+</svg>`;
+}
+
+// =====================================================================
+// Date spots (weekly): lake, farmers' market, art museum, aquarium
+// =====================================================================
+function dateBackground(spot = 'lake') {
+  if (spot === 'market') return marketBackground();
+  if (spot === 'museum') return museumBackground();
+  if (spot === 'aquarium') return aquariumBackground();
+  return lakeBackground();
+}
+
+function dateForeground(spot = 'lake') {
+  if (spot === 'market') return marketCrates();
+  if (spot === 'museum') return museumBench();
+  if (spot === 'aquarium') return aquariumRail();
+  return lakeRailing();
+}
+
+function stall(x, w, stripe, roof, goods) {
+  const stripes = Array.from({ length: Math.ceil(w / 40) }, (_, i) =>
+    `<rect x="${x + i * 40}" y="300" width="20" height="70" fill="${stripe}"/>`).join('');
+  return `<g><rect x="${x + 10}" y="370" width="8" height="250" fill="#6a4a32"/><rect x="${x + w - 18}" y="370" width="8" height="250" fill="#6a4a32"/>
+    <rect x="${x}" y="300" width="${w}" height="70" fill="${roof}"/>${stripes}
+    <path d="M${x} 370 ${Array.from({ length: Math.ceil(w / 40) }, (_, i) => `q10 18 20 0 q10 18 20 0`).join(' ')}" fill="${roof}"/>
+    <rect x="${x}" y="520" width="${w}" height="20" rx="4" fill="#b98a5c"/><rect x="${x + 6}" y="540" width="${w - 12}" height="90" fill="#8f6544"/>
+    ${goods}</g>`;
+}
+
+function marketFruit(x, y, colors, n = 9) {
+  return Array.from({ length: n }, (_, i) => {
+    const row = i < 5 ? 0 : i < 8 ? 1 : 2, k = row === 0 ? i : row === 1 ? i - 5 : 0;
+    return `<circle cx="${x + k * 22 + row * 11}" cy="${y - row * 18}" r="12" fill="${colors[i % colors.length]}"/>`;
+  }).join('');
+}
+
+function marketBackground() {
+  const rng = rngFrom(77);
+  let bunting = '';
+  for (let i = 0; i < 24; i++) bunting += `<path d="M${i * 68} 96 l30 0 l-15 32 z" fill="${['#f2cc8f', '#81b29a', '#e07a5f', '#a8c6e8'][i % 4]}"/>`;
+  let leaves = '';
+  for (let i = 0; i < 18; i++) leaves += `<ellipse cx="${f(between(rng, 0, 1600))}" cy="${f(between(rng, 640, 880))}" rx="9" ry="5" fill="${['#e07a5f', '#f2cc8f', '#d9643a'][i % 3]}" opacity=".7" transform="rotate(${f(between(rng, 0, 180))} 0 0)"/>`;
+  const jars = Array.from({ length: 5 }, (_, i) => `<g transform="translate(${1105 + i * 44} 508)"><rect x="-14" y="-34" width="28" height="34" rx="6" fill="#f0b24a"/><rect x="-15" y="-40" width="30" height="8" rx="3" fill="#8a5a3c"/></g>`).join('');
+  const flowers = Array.from({ length: 7 }, (_, i) => `<g transform="translate(${470 + i * 34} 500)"><path d="M0 0 v-30" stroke="#5e7f48" stroke-width="3"/><circle cy="-34" r="11" fill="${['#f4a6b8', '#fffaf0', '#e07a5f', '#f2cc8f'][i % 4]}"/><circle cy="-34" r="4" fill="#f2cc8f"/></g>`).join('');
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="mkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc4e0"/><stop offset="1" stop-color="#f3e2c4"/></linearGradient>
+    <linearGradient id="mkGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b294"/><stop offset="1" stop-color="#a48a6c"/></linearGradient>
+    <radialGradient id="mkGlow" cx=".5" cy=".4" r=".85"><stop offset="0" stop-color="#fff4d8" stop-opacity=".25"/><stop offset="1" stop-color="#3a2a20" stop-opacity=".22"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#mkSky)"/>
+  <!-- brick buildings behind -->
+  <rect x="0" y="140" width="520" height="500" fill="#b9705a"/><rect x="520" y="200" width="560" height="440" fill="#d49a72"/><rect x="1080" y="120" width="520" height="520" fill="#a8604c"/>
+  ${[[60, 190], [200, 190], [340, 190], [600, 250], [760, 250], [920, 250], [1140, 170], [1290, 170], [1440, 170]].map(([x, y]) => `<rect x="${x}" y="${y}" width="90" height="70" rx="6" fill="#f6e6c8" stroke="#7a4434" stroke-width="5"/>`).join('')}
+  <path d="M0 96 Q800 140 1600 96" stroke="#f3e6d6" stroke-width="2" fill="none"/>${bunting}
+  <rect y="620" width="1600" height="280" fill="url(#mkGround)"/>
+  ${Array.from({ length: 14 }, (_, i) => `<line x1="${i * 120}" y1="620" x2="${f(800 + (i * 120 - 800) * 1.6)}" y2="900" stroke="#8a7258" stroke-width="2" opacity=".3"/>`).join('')}
+  ${stall(60, 320, '#fffaf0', '#81b29a', marketFruit(110, 508, ['#d9643a', '#e8b84a', '#c0392b']) + marketFruit(230, 508, ['#8fae6a', '#a8c85a']))}
+  ${stall(440, 280, '#fffaf0', '#e07a5f', flowers)}
+  ${stall(1080, 260, '#fffaf0', '#e8b84a', jars + `<text x="1210" y="350" font-family="Nunito, sans-serif" font-size="26" font-weight="900" fill="#6a4a32" text-anchor="middle">HONEY</text>`)}
+  ${stall(1380, 240, '#fffaf0', '#7a8ad0', `<text x="1500" y="350" font-family="Nunito, sans-serif" font-size="24" font-weight="900" fill="#fffaf0" text-anchor="middle">CIDER</text><g transform="translate(1500 500)"><rect x="-34" y="-50" width="68" height="60" rx="10" fill="#b98a5c"/><rect x="-6" y="0" width="12" height="16" fill="#6a4a32"/></g>`)}
+  <!-- chalk sign -->
+  <g transform="translate(800 250)"><rect x="-150" y="-50" width="300" height="100" rx="10" fill="#3a3e3a" stroke="#b98a5c" stroke-width="8"/>
+    <text y="-6" font-family="Nunito, sans-serif" font-size="30" font-weight="900" fill="#fffaf0" text-anchor="middle">FARMERS'</text>
+    <text y="32" font-family="Nunito, sans-serif" font-size="30" font-weight="900" fill="#f2cc8f" text-anchor="middle">MARKET</text></g>
+  ${leaves}
+  <rect width="1600" height="900" fill="url(#mkGlow)"/>
+</svg>`;
+}
+
+function marketCrates() {
+  const crate = (x, colors) => `<g transform="translate(${x} 760)"><rect x="-90" y="0" width="180" height="90" rx="6" fill="#c99a68" stroke="#8f6544" stroke-width="4"/>
+    <path d="M-90 30 h180 M-90 60 h180" stroke="#8f6544" stroke-width="3"/>${marketFruit(-62, 0, colors, 7)}</g>`;
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs><filter id="mkShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#2a1420" flood-opacity=".3"/></filter></defs>
+  <g filter="url(#mkShadow)">${crate(180, ['#d9643a', '#c0392b'])}${crate(1420, ['#e8b84a', '#f2cc8f'])}</g>
+  <!-- two cups of cider -->
+  <g transform="translate(1180 800)"><path d="M-20 -50 h40 l-5 50 h-30 z" fill="#fffaf0" stroke="#b89868" stroke-width="2"/><rect x="-21" y="-36" width="42" height="12" fill="#e07a5f"/>
+    <path d="M-6 -60 q6 -10 0 -18 M6 -58 q6 -10 0 -18" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></g>
+  <g transform="translate(1240 806)"><path d="M-20 -50 h40 l-5 50 h-30 z" fill="#fffaf0" stroke="#b89868" stroke-width="2"/><rect x="-21" y="-36" width="42" height="12" fill="#e07a5f"/></g>
+</svg>`;
+}
+
+function painting(x, y, w, h, inner) {
+  return `<g><rect x="${x - 14}" y="${y - 14}" width="${w + 28}" height="${h + 28}" fill="#c9a24a" stroke="#8a6a24" stroke-width="4"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f6efe0"/>${inner}</g>`;
+}
+
+function museumBackground() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="msWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e2d6"/><stop offset="1" stop-color="#d8cdbb"/></linearGradient>
+    <linearGradient id="msFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a87e58"/><stop offset="1" stop-color="#7a5638"/></linearGradient>
+    <radialGradient id="msSpot" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>
+    <radialGradient id="msGlow" cx=".5" cy=".35" r=".9"><stop offset="0" stop-color="#fff4d8" stop-opacity=".2"/><stop offset="1" stop-color="#3a2a20" stop-opacity=".25"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#msWall)"/>
+  <rect y="0" width="1600" height="60" fill="#cfc4b0"/><rect y="60" width="1600" height="8" fill="#b9ab92"/>
+  <rect y="640" width="1600" height="260" fill="url(#msFloor)"/>
+  ${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${660 + i * 28}" x2="1600" y2="${660 + i * 28}" stroke="#5e4028" stroke-width="2" opacity=".3"/>`).join('')}
+  <rect y="626" width="1600" height="14" fill="#b9ab92"/>
+  ${[260, 800, 1340].map((x) => `<path d="M${x - 40} 70 L${x - 220} 640 H${x + 220} L${x + 40} 70 Z" fill="url(#msSpot)"/>`).join('')}
+  <!-- left: landscape painting -->
+  ${painting(110, 220, 300, 210, `<rect x="110" y="220" width="300" height="120" fill="#a8c6e8"/><circle cx="350" cy="260" r="24" fill="#f2cc8f"/>
+    <path d="M110 340 Q190 270 260 330 T410 320 V430 H110 Z" fill="#81b29a"/><path d="M110 380 Q250 350 410 390 V430 H110 Z" fill="#5e7f48"/>`)}
+  <!-- center: big abstract painting -->
+  ${painting(620, 160, 360, 260, `<circle cx="720" cy="270" r="70" fill="#e07a5f" opacity=".85"/><rect x="780" y="210" width="150" height="150" fill="#3f6a8a" opacity=".8"/>
+    <path d="M640 400 Q780 300 960 390" stroke="#e8b84a" stroke-width="14" fill="none"/>`)}
+  <!-- right: portrait -->
+  ${painting(1220, 210, 240, 300, `<rect x="1220" y="210" width="240" height="300" fill="#5b4a6e"/><circle cx="1340" cy="320" r="52" fill="#f1cbaa"/>
+    <path d="M1288 300 q52 -70 104 0 v-20 q-52 -60 -104 0 z" fill="#3a261a"/><path d="M1270 510 q70 -110 140 0 z" fill="#81b29a"/>`)}
+  <!-- labels -->
+  ${[[260, 470], [800, 462], [1340, 548]].map(([x, y]) => `<rect x="${x - 40}" y="${y}" width="80" height="26" rx="3" fill="#fffaf0" stroke="#b9ab92" stroke-width="2"/>`).join('')}
+  <!-- statue on a plinth -->
+  <g transform="translate(560 640)"><rect x="-50" y="-140" width="100" height="140" fill="#f6efe0" stroke="#cfc4b0" stroke-width="4"/>
+    <ellipse cx="0" cy="-170" rx="26" ry="30" fill="#e6e0d4"/><path d="M-30 -140 q30 -40 60 0" fill="#e6e0d4"/></g>
+  <rect width="1600" height="900" fill="url(#msGlow)"/>
+</svg>`;
+}
+
+function museumBench() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs><filter id="msShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#2a1420" flood-opacity=".3"/></filter></defs>
+  <g filter="url(#msShadow)"><rect x="380" y="780" width="840" height="40" rx="12" fill="#5a3a28"/>
+    <rect x="420" y="820" width="30" height="80" fill="#3a261a"/><rect x="1150" y="820" width="30" height="80" fill="#3a261a"/></g>
+  <!-- two tickets and a museum map on the bench -->
+  <g transform="translate(1000 772) rotate(-6)"><rect x="-50" y="-22" width="100" height="44" rx="6" fill="#f2cc8f" stroke="#b88a24" stroke-width="2"/>
+    <text y="6" font-family="Nunito, sans-serif" font-size="14" font-weight="900" fill="#8a5a1c" text-anchor="middle">STUDENT</text></g>
+  <g transform="translate(1080 776) rotate(8)"><rect x="-50" y="-22" width="100" height="44" rx="6" fill="#f2cc8f" stroke="#b88a24" stroke-width="2"/></g>
+</svg>`;
+}
+
+function aquariumBackground() {
+  const rng = rngFrom(93);
+  let bubbles = '';
+  for (let i = 0; i < 30; i++) bubbles += `<circle cx="${f(between(rng, 120, 1480))}" cy="${f(between(rng, 120, 560))}" r="${f(between(rng, 3, 9))}" fill="none" stroke="#e8f6ff" stroke-width="2" opacity=".6"/>`;
+  const fish = (x, y, s, c, flip = 1) => `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})"><ellipse rx="34" ry="16" fill="${c}"/><path d="M30 0 l24 -16 v32 z" fill="${c}"/><circle cx="-18" cy="-4" r="4" fill="#1a2a3a"/></g>`;
+  const jelly = (x, y) => `<g transform="translate(${x} ${y})" opacity=".8"><path d="M-26 0 q26 -50 52 0 z" fill="#f4a6b8"/>
+    ${[-18, -6, 6, 18].map((dx) => `<path d="M${dx} 0 q6 20 0 40 q-6 20 0 34" stroke="#f4a6b8" stroke-width="3" fill="none"/>`).join('')}</g>`;
+  const turtle = `<g transform="translate(1120 300) rotate(-8)"><ellipse rx="70" ry="44" fill="#6e8a4e"/><ellipse rx="54" ry="32" fill="#8fae6a"/>
+    <path d="M-30 -20 l20 20 l-20 20 M10 -28 v56 M40 -20 l-14 20 l14 20" stroke="#5e7f48" stroke-width="4" fill="none"/>
+    <ellipse cx="86" cy="-6" rx="24" ry="16" fill="#a8c085"/><circle cx="96" cy="-10" r="4" fill="#1a2a3a"/>
+    <ellipse cx="-30" cy="-50" rx="34" ry="12" fill="#a8c085" transform="rotate(-30 -30 -50)"/><ellipse cx="40" cy="50" rx="30" ry="11" fill="#a8c085" transform="rotate(30 40 50)"/></g>`;
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="aqWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ab4d6"/><stop offset=".6" stop-color="#2e7aa8"/><stop offset="1" stop-color="#1e4f78"/></linearGradient>
+    <linearGradient id="aqFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a52"/><stop offset="1" stop-color="#1a2436"/></linearGradient>
+    <radialGradient id="aqGlow" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#bfeaff" stop-opacity=".25"/><stop offset="1" stop-color="#0e1a2a" stop-opacity=".35"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#1e2a3e"/>
+  <!-- the big tank -->
+  <rect x="60" y="80" width="1480" height="560" rx="30" fill="url(#aqWater)" stroke="#3a4a62" stroke-width="16"/>
+  ${[300, 700, 1100].map((x) => `<path d="M${x} 90 l-120 540 h80 l120 -540 z" fill="#e8f6ff" opacity=".07"/>`).join('')}
+  <!-- sand, rocks, seaweed -->
+  <path d="M68 560 Q400 520 800 548 T1532 540 V632 H68 Z" fill="#e8d2a8"/>
+  <ellipse cx="300" cy="580" rx="90" ry="46" fill="#7a8a9a"/><ellipse cx="1350" cy="586" rx="110" ry="50" fill="#6a7a8a"/>
+  ${[180, 230, 1250, 1460, 760].map((x, i) => `<path d="M${x} 600 q-20 -60 0 -120 q20 -60 0 -120" stroke="${i % 2 ? '#5e9a5a' : '#4f8a4a'}" stroke-width="10" fill="none" stroke-linecap="round"/>`).join('')}
+  ${fish(420, 260, 1, '#f2cc8f')}${fish(500, 300, 0.7, '#e07a5f')}${fish(880, 420, 0.9, '#f2cc8f', -1)}${fish(1380, 200, 0.8, '#fffaf0', -1)}${fish(640, 470, 0.6, '#e07a5f', -1)}
+  ${jelly(240, 200)}${jelly(1440, 380)}
+  ${turtle}
+  ${bubbles}
+  <rect y="640" width="1600" height="260" fill="url(#aqFloor)"/>
+  <rect y="636" width="1600" height="10" fill="#3a4a62"/>
+  <rect width="1600" height="900" fill="url(#aqGlow)"/>
+</svg>`;
+}
+
+function aquariumRail() {
+  return `<svg ${VB} class="scene-svg" aria-hidden="true">
+  <defs><filter id="aqShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#0e1a2a" flood-opacity=".4"/></filter></defs>
+  <g filter="url(#aqShadow)"><rect x="40" y="790" width="1520" height="22" rx="10" fill="#9aa3ab"/>
+    ${Array.from({ length: 8 }, (_, i) => `<rect x="${120 + i * 195}" y="800" width="14" height="100" fill="#7d8a91"/>`).join('')}</g>
+  <!-- info sign about sea turtles -->
+  <g transform="translate(1320 740)"><rect x="-110" y="-44" width="220" height="88" rx="10" fill="#fffaf0" stroke="#3f6a8a" stroke-width="4"/>
+    <text y="-8" font-family="Nunito, sans-serif" font-size="20" font-weight="900" fill="#3f6a8a" text-anchor="middle">GREEN SEA TURTLE</text>
+    <text y="22" font-family="Nunito, sans-serif" font-size="15" font-weight="800" fill="#5e7f48" text-anchor="middle">can live 80 years!</text></g>
 </svg>`;
 }

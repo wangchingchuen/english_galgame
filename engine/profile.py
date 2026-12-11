@@ -35,6 +35,7 @@ DEFAULT = {
     "romance": None,    # 告白成功：{"partner": 名字, "day": 第幾天}
     "player_name": "",  # 玩家自我介紹時說的名字
     "ending": None,     # 學期結束後的結局（engine/ending.py）
+    "loan": None,       # 學生事務處的緊急借款：{"owed": 還欠多少, "amount": 借了多少, "day": 第幾天借的}；每週一還
 }
 MEMORY_KEEP = 8  # 每個角色最多記得玩家幾件事（舊的先忘）
 
@@ -154,6 +155,8 @@ class Profile:
                 d.setdefault("dates", {})[name] = d["dates"].get(name, 0) + n
             if delta.get("romance"):
                 d["romance"] = delta["romance"]
+            if delta.get("loan"):
+                d["loan"] = {**delta["loan"], "day": d["day"]}
             if delta.get("player_name"):
                 d["player_name"] = delta["player_name"]
             known = {w.lower() for w in d["vocab"]}
