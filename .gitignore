@@ -16,3 +16,9 @@ build/
 dist/
 # semester sim checkpoints (in-progress runs)
 scripts/semester/*.checkpoint.json
+
+# Local trailer editing workspaces and preview exports
+/tmp/pv/
+/tmp/showcase/
+/output/showcase/*
+!/output/showcase/Study Abroad - 寬景鏡頭特效版 PV.mp4
